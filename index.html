@@ -895,6 +895,11 @@
     <!-- ============================================================== -->
     <!-- 5-TAB BOTTOM NAVIGATION BAR (แถบเมนูล่าง 5 ปุ่ม สไตล์โมบายล์แอปแท้)-->
     <!-- ============================================================== -->
+    <!-- ปุ่มลอยเปิดรายการแชท (โผล่เมื่อเลื่อนจนปุ่มบนหัวแชทพ้นจอ) -->
+    <button type="button" id="chatSidebarFab" onclick="openChatSidebar()" class="hidden fixed left-3 top-[calc(env(safe-area-inset-top)+12px)] z-50 w-11 h-11 rounded-full bg-zinc-900 border border-zinc-700 text-slate-100 shadow-lg flex items-center justify-center" aria-label="รายการแชท">
+        <i class="ph ph-list text-xl"></i>
+    </button>
+
     <!-- แถบรายการแชท (เลื่อนจากด้านซ้าย) -->
     <div id="chatSidebar" class="hidden fixed inset-0 z-[60]">
         <div class="absolute inset-0 bg-black/60" onclick="closeChatSidebar()"></div>
@@ -2010,6 +2015,43 @@
             document.getElementById('chatSidebarPanel').classList.add('-translate-x-full');
             setTimeout(() => document.getElementById('chatSidebar').classList.add('hidden'), 200);
         }
+
+        // ---------- ปุ่มลอย + ปัดเพื่อเปิด/ปิดรายการแชท ----------
+        function isChatViewOpen() {
+            const v = document.getElementById('viewChat');
+            return !!v && !v.classList.contains('hidden');
+        }
+
+        function updateChatSidebarFab() {
+            const fab = document.getElementById('chatSidebarFab');
+            if (fab) fab.classList.toggle('hidden', !(isChatViewOpen() && window.scrollY > 90));
+        }
+
+        window.addEventListener('scroll', updateChatSidebarFab, { passive: true });
+        window.addEventListener('load', () => {
+            new MutationObserver(updateChatSidebarFab)
+                .observe(document.getElementById('viewChat'), { attributes: true, attributeFilter: ['class'] });
+        });
+
+        let chatSwipeStart = null;
+        document.addEventListener('touchstart', (e) => {
+            chatSwipeStart = null;
+            if (e.touches.length !== 1 || e.target.closest('input, textarea, select')) return;
+            chatSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!chatSwipeStart) return;
+            const dx = e.changedTouches[0].clientX - chatSwipeStart.x;
+            const dy = e.changedTouches[0].clientY - chatSwipeStart.y;
+            const quick = Date.now() - chatSwipeStart.t < 600;
+            chatSwipeStart = null;
+            // ต้องปัดแนวนอนชัดเจน ไม่ใช่การเลื่อนหน้าขึ้นลง
+            if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || !isChatViewOpen()) return;
+            const closed = document.getElementById('chatSidebar').classList.contains('hidden');
+            if (dx > 0 && closed) openChatSidebar();
+            else if (dx < 0 && !closed) closeChatSidebar();
+        }, { passive: true });
 
         function startNewChat() {
             if (isChatWaiting) { alert('รอ AI ตอบให้เสร็จก่อน'); return; }
