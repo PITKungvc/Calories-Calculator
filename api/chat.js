@@ -4,6 +4,33 @@ export const config = {
   maxDuration: 30
 };
 
+// แปลง SSE ของ Gemini เป็นข้อความล้วนส่งต่อทีละส่วน; คืน true ถ้าส่งข้อความได้
+async function pipeGeminiStream(response, res) {
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let sent = false;
+  const handle = (line) => {
+    if (!line.startsWith('data:')) return;
+    let json;
+    try { json = JSON.parse(line.slice(5)); } catch (e) { return; }
+    const text = (json.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+    if (!text) return;
+    if (!sent) {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+      sent = true;
+    }
+    res.write(text);
+  };
+  for await (const chunk of response.body) {
+    buffer += decoder.decode(chunk, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    lines.forEach(handle);
+  }
+  if (buffer) handle(buffer);
+  return sent;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -22,7 +49,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { messages = [], model = 'gemini-3-flash-preview', context = {} } = req.body;
+    const { messages = [], model = 'gemini-3-flash-preview', context = {}, stream = false } = req.body;
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: 'Messages array is required' });
@@ -112,7 +139,8 @@ ${mealSummaryText}
     let lastError = null;
 
     for (const currentModel of modelsToTry) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`;
+      const method = stream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:${method}key=${apiKey}`;
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
@@ -131,6 +159,12 @@ ${mealSummaryText}
         });
 
         clearTimeout(timeoutId);
+        if (stream && response.ok) {
+          const sent = await pipeGeminiStream(response, res);
+          if (sent) return res.end();
+          lastError = `${currentModel} returned an empty stream`;
+          continue;
+        }
         const data = await response.json();
 
         if (!response.ok) {
@@ -145,6 +179,8 @@ ${mealSummaryText}
         }
       } catch (err) {
         clearTimeout(timeoutId);
+        // ส่งข้อความออกไปแล้วบางส่วน จะลองโมเดลอื่นต่อไม่ได้
+        if (res.headersSent) return res.end();
         lastError = err.name === 'AbortError' ? `${currentModel} timed out after 15s` : err.message;
         console.warn(`[Gemini Chat] ${currentModel} exception: ${lastError}`);
       }

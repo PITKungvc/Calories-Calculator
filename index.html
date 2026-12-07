@@ -23,9 +23,9 @@
 
     <!-- Tailwind CSS & Phosphor Icons & SheetJS & Html5Qrcode -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
 
     <script>
         tailwind.config = {
@@ -272,6 +272,12 @@
                     </div>
                 </div>
                 <i class="ph-bold ph-caret-right text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition text-base"></i>
+            </div>
+
+            <!-- เมนูที่กินบ่อย: แตะครั้งเดียวบันทึกซ้ำ -->
+            <div id="frequentMealsCard" class="hidden space-y-2">
+                <span class="text-xs text-slate-400 px-1">กินบ่อย แตะเพื่อบันทึกซ้ำ</span>
+                <div id="frequentMealsList" class="flex gap-2 overflow-x-auto pb-1" data-no-swipe></div>
             </div>
 
             <!-- Quick Meals Summary Row (โควต้า & เป้าหมายสารอาหารรายมื้อ) -->
@@ -899,6 +905,8 @@
     <button type="button" id="chatSidebarFab" onclick="openChatSidebar()" class="hidden fixed left-3 top-[calc(env(safe-area-inset-top)+12px)] z-50 w-11 h-11 rounded-full bg-zinc-900 border border-zinc-700 text-slate-100 shadow-lg flex items-center justify-center" aria-label="รายการแชท">
         <i class="ph ph-list text-xl"></i>
     </button>
+
+    <div id="toastHost" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[70] max-w-md mx-auto space-y-2 pointer-events-none" aria-live="polite"></div>
 
     <!-- แถบรายการแชท (เลื่อนจากด้านซ้าย) -->
     <div id="chatSidebar" class="hidden fixed inset-0 z-[60]">
@@ -2036,7 +2044,7 @@
         let chatSwipeStart = null;
         document.addEventListener('touchstart', (e) => {
             chatSwipeStart = null;
-            if (e.touches.length !== 1 || e.target.closest('input, textarea, select')) return;
+            if (e.touches.length !== 1 || e.target.closest('input, textarea, select, [data-no-swipe]')) return;
             chatSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
         }, { passive: true });
 
@@ -2315,18 +2323,22 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         messages: recentMsgs,
+                        stream: true,
                         model: config.model || 'gemini-3-flash-preview',
                         apiKey: config.apiKey || '',
                         context: contextData
                     })
                 });
 
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.error || 'เชื่อมต่อ AI Serverless ไม่สำเร็จ');
+                let aiReply = '';
+                if (res.ok && (res.headers.get('content-type') || '').includes('text/plain') && res.body) {
+                    aiReply = await readChatStream(res, typingIndicator);
+                } else {
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'เชื่อมต่อ AI Serverless ไม่สำเร็จ');
+                    aiReply = data.reply;
                 }
-
-                const aiReply = data.reply || 'ขออภัยครับ ไม่สามารถสร้างคำตอบได้ในขณะนี้';
+                aiReply = aiReply || 'ขออภัยครับ ไม่สามารถสร้างคำตอบได้ในขณะนี้';
                 chatMessages.push({
                     id: 'msg_' + Date.now(),
                     role: 'assistant',
@@ -2348,6 +2360,27 @@
                 if (btnSend) btnSend.disabled = false;
                 renderChatView();
             }
+        }
+
+        // แสดงคำตอบทีละส่วนระหว่างที่ AI กำลังพิมพ์
+        async function readChatStream(res, typingIndicator) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            const bubble = document.createElement('div');
+            bubble.className = 'rounded-2xl bg-zinc-900 border border-zinc-800 p-3 text-xs text-slate-200 leading-relaxed';
+            let text = '';
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                text += decoder.decode(value, { stream: true });
+                const list = document.getElementById('chatMessagesList');
+                if (list && !bubble.isConnected) list.appendChild(bubble);
+                if (typingIndicator) typingIndicator.classList.add('hidden');
+                const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
+                bubble.innerHTML = formatChatMarkdown(text);
+                if (nearBottom && isChatViewOpen()) window.scrollTo(0, document.body.scrollHeight);
+            }
+            return (text + decoder.decode()).trim();
         }
 
         function clearChatHistory() {
@@ -2536,6 +2569,7 @@
         }
 
         function renderHomeDashboard() {
+            try { renderFrequentMeals(); } catch (e) { console.warn('frequent meals', e); }
             const today = getLocalDateString();
             const todayMeals = meals.filter(m => m.date === today);
 
@@ -3408,7 +3442,27 @@
             alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
         }
 
-        function exportToExcel() {
+        // โหลดไลบรารีหนักเฉพาะตอนกดใช้
+        const LIB_XLSX = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+        const LIB_QRCODE = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        const loadedLibs = {};
+        function loadLib(url) {
+            if (!loadedLibs[url]) {
+                loadedLibs[url] = new Promise((resolve, reject) => {
+                    const el = document.createElement('script');
+                    el.src = url;
+                    el.onload = resolve;
+                    el.onerror = () => { delete loadedLibs[url]; el.remove(); reject(new Error('โหลดไลบรารีไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต')); };
+                    document.head.appendChild(el);
+                });
+            }
+            return loadedLibs[url];
+        }
+
+        async function exportToExcel() {
+            if (meals.length > 0) {
+                try { await loadLib(LIB_XLSX); } catch (e) { alert(e.message); return; }
+            }
             if (meals.length === 0) {
                 alert('ยังไม่มีข้อมูลมื้ออาหารสำหรับบันทึกลง Excel');
                 return;
@@ -3558,7 +3612,7 @@
         };
 
         async function pullSync() {
-            if (!syncEnabled()) return;
+            if (!syncEnabled() || window.__pendingJobs || isChatWaiting) return;
             try {
                 const res = await apiFetch('/api/sync');
                 if (!res.ok) return;
@@ -4124,79 +4178,23 @@
             input.focus();
         }
 
-        async function startNormalAnalysis() {
+        function startNormalAnalysis() {
             if (!currentNormalPhoto) return;
-
-            const extraNote = document.getElementById('normalExtraNote')?.value.trim() || '';
-
-            closeMealBuilderModal();
-            const loadingModal = document.getElementById('loadingModal');
-            loadingModal.classList.remove('hidden');
-            loadingModal.querySelector('.font-medium').innerText = extraNote
-                ? `AI กำลังวิเคราะห์รูปภาพ (${extraNote})...`
-                : 'AI กำลังวิเคราะห์รูปอาหาร...';
-
-            try {
-                const payload = {
+            const noteInput = document.getElementById('normalExtraNote');
+            const job = {
+                date: getLocalDateString(),
+                time: getLocalTimeString(),
+                payload: {
                     images: [{ data: currentNormalPhoto.data, mimeType: currentNormalPhoto.mimeType }],
-                    text: extraNote,
+                    text: noteInput?.value.trim() || '',
                     model: config.model || 'gemini-3-flash-preview',
                     meal_type: builderMealType
-                };
-
-                const res = await apiFetch('/api/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                let data = null;
-                const contentType = res.headers.get('content-type') || '';
-                if (contentType.includes('application/json')) {
-                    data = await res.json();
-                } else {
-                    const textErr = await res.text().catch(() => '');
-                    throw new Error(textErr || `Server HTTP ${res.status}`);
                 }
-                if (!res.ok) throw new Error(data?.error || `Server HTTP ${res.status}`);
-
-                loadingModal.classList.add('hidden');
-                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร...';
-
-                document.getElementById('editMealDate').value = getLocalDateString();
-                document.getElementById('editMealTime').value = getLocalTimeString();
-                document.getElementById('editName').value = data.name || (extraNote ? extraNote : 'อาหารจานนี้');
-                document.getElementById('editMealType').value = data.meal_type || builderMealType;
-                document.getElementById('editCal').value = Number(data.calories) || 0;
-                document.getElementById('editP').value = Number(data.protein_g) || 0;
-                document.getElementById('editC').value = Number(data.carbs_g) || 0;
-                document.getElementById('editF').value = Number(data.fat_g) || 0;
-                document.getElementById('editSugar').value = Number(data.sugar_g) || 0;
-                document.getElementById('editSodium').value = Number(data.sodium_mg) || 0;
-
-                currentScanMeta = {
-                    is_official: !!data.is_official,
-                    source: data.source || (extraNote ? `วิเคราะห์จากรูปภาพร่วมกับ: ${extraNote}` : 'วิเคราะห์โดย AI จากรูปถ่ายปกติ')
-                };
-
-                const officialBadge = document.getElementById('officialBadge');
-                const sourceText = document.getElementById('sourceText');
-                if (currentScanMeta.is_official) {
-                    sourceText.innerText = currentScanMeta.source;
-                    officialBadge?.classList.remove('hidden');
-                } else {
-                    officialBadge?.classList.add('hidden');
-                }
-
-                document.getElementById('reviewModal').classList.remove('hidden');
-                resetNormalPhoto();
-                const noteInput = document.getElementById('normalExtraNote');
-                if (noteInput) noteInput.value = '';
-            } catch (err) {
-                loadingModal.classList.add('hidden');
-                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร...';
-                alert('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message);
-            }
+            };
+            closeMealBuilderModal();
+            resetNormalPhoto();
+            if (noteInput) noteInput.value = '';
+            analyzeInBackground(job);
         }
 
         // ==========================================
@@ -5345,10 +5343,7 @@ Script.complete();`;
         }
 
         async function startBarcodeScanner() {
-            if (typeof Html5Qrcode === 'undefined') {
-                alert('ไลบรารีสแกนเนอร์กำลังโหลด กรุณาลองใหม่อีกครั้งใน 2-3 วินาที');
-                return;
-            }
+            try { await loadLib(LIB_QRCODE); } catch (e) { alert(e.message); return; }
 
             const placeholder = document.getElementById('barcodeScannerPlaceholder');
             const controls = document.getElementById('barcodeScanningControls');
@@ -6532,6 +6527,149 @@ Script.complete();`;
                 }, 'image/png');
             } catch (e) {
                 downloadShareCardImage();
+            }
+        }
+
+        // ==========================================
+        // TOAST + เมนูกินบ่อย + วิเคราะห์เบื้องหลัง
+        // ==========================================
+        function showToast(text, actions = [], ms = 6000) {
+            const host = document.getElementById('toastHost');
+            const box = document.createElement('div');
+            box.className = 'pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 shadow-lg text-xs text-slate-100';
+            const label = document.createElement('span');
+            label.className = 'flex-1';
+            label.textContent = text;
+            box.appendChild(label);
+            actions.forEach(a => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'text-brand-400 font-medium px-2 py-1';
+                b.textContent = a.label;
+                b.onclick = () => { box.remove(); a.run(); };
+                box.appendChild(b);
+            });
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'text-slate-400 px-1';
+            close.setAttribute('aria-label', 'ปิด');
+            close.innerHTML = '<i class="ph ph-x"></i>';
+            close.onclick = () => box.remove();
+            box.appendChild(close);
+            host.appendChild(box);
+            if (ms) setTimeout(() => box.remove(), ms);
+            return box;
+        }
+
+        function persistMeals() {
+            localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
+            renderHomeDashboard();
+            if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistoryView();
+        }
+
+        function removeMealQuietly(id) {
+            meals = meals.filter(m => m.id !== id);
+            persistMeals();
+        }
+
+        // จัดอันดับตามจำนวนครั้งใน 90 วันล่าสุด (ต้องกินอย่างน้อย 2 ครั้ง)
+        function getFrequentMeals(limit = 8) {
+            const since = new Date();
+            since.setDate(since.getDate() - 90);
+            const sinceStr = getLocalDateString(since);
+            const groups = new Map();
+            meals.forEach(m => {
+                if (!m.name || m.date < sinceStr) return;
+                const key = m.name.trim().toLowerCase();
+                const g = groups.get(key) || { count: 0, last: '', meal: m };
+                g.count++;
+                const stamp = `${m.date} ${m.time || ''}`;
+                if (stamp > g.last) { g.last = stamp; g.meal = m; }
+                groups.set(key, g);
+            });
+            return [...groups.values()]
+                .filter(g => g.count >= 2)
+                .sort((a, b) => b.count - a.count || b.last.localeCompare(a.last))
+                .slice(0, limit);
+        }
+
+        function renderFrequentMeals() {
+            const card = document.getElementById('frequentMealsCard');
+            const list = document.getElementById('frequentMealsList');
+            if (!card || !list) return;
+            const top = getFrequentMeals();
+            card.classList.toggle('hidden', top.length === 0);
+            list.innerHTML = '';
+            top.forEach(({ meal }) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'shrink-0 w-36 text-left px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 active:scale-95 transition';
+                const name = document.createElement('span');
+                name.className = 'block truncate text-xs text-slate-100';
+                name.textContent = meal.name;
+                const cal = document.createElement('span');
+                cal.className = 'block text-[11px] text-slate-400';
+                cal.textContent = `${Number(meal.calories) || 0} kcal`;
+                b.append(name, cal);
+                b.onclick = () => logMealAgain(meal);
+                list.appendChild(b);
+            });
+        }
+
+        function logMealAgain(source) {
+            const copy = { ...source, id: 'meal_' + Date.now(), date: getLocalDateString(), time: getLocalTimeString(), meal_type: getAutoMealTypeByCurrentTime() };
+            meals.unshift(copy);
+            persistMeals();
+            showToast(`บันทึกแล้ว ${copy.name} ${copy.calories} kcal`, [{ label: 'เลิกทำ', run: () => removeMealQuietly(copy.id) }]);
+        }
+
+        // วิเคราะห์รูปเบื้องหลัง: บันทึกให้อัตโนมัติ แล้วแจ้งผลพร้อมปุ่มแก้ไข
+        async function analyzeInBackground(job) {
+            window.__pendingJobs = (window.__pendingJobs || 0) + 1;
+            const pending = showToast('AI กำลังวิเคราะห์ ใช้แอปต่อได้ (อย่าปิดแอป)', [], 0);
+            try {
+                const res = await apiFetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(job.payload)
+                });
+                const type = res.headers.get('content-type') || '';
+                const data = type.includes('application/json') ? await res.json() : null;
+                if (!res.ok || !data) throw new Error((data && data.error) || `Server HTTP ${res.status}`);
+
+                const meal = {
+                    id: 'meal_' + Date.now(),
+                    date: job.date,
+                    time: job.time,
+                    name: data.name || job.payload.text || 'อาหารจานนี้',
+                    meal_type: job.payload.meal_type,
+                    calories: Number(data.calories) || 0,
+                    protein_g: Number(data.protein_g) || 0,
+                    carbs_g: Number(data.carbs_g) || 0,
+                    fat_g: Number(data.fat_g) || 0,
+                    sugar_g: Number(data.sugar_g) || 0,
+                    sodium_mg: Number(data.sodium_mg) || 0,
+                    is_official: !!data.is_official,
+                    source: data.source || 'วิเคราะห์โดย AI จากรูปถ่ายปกติ'
+                };
+                meals.unshift(meal);
+                persistMeals();
+                if (meal.is_official) {
+                    apiFetch('/api/products', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(meal)
+                    }).catch(() => {});
+                }
+                showToast(`บันทึกแล้ว ${meal.name} ${meal.calories} kcal`, [
+                    { label: 'แก้ไข', run: () => openEditMealModal(meal.id) },
+                    { label: 'ลบ', run: () => removeMealQuietly(meal.id) }
+                ], 15000);
+            } catch (err) {
+                showToast('วิเคราะห์ไม่สำเร็จ: ' + err.message, [{ label: 'ลองใหม่', run: () => analyzeInBackground(job) }], 0);
+            } finally {
+                pending.remove();
+                window.__pendingJobs--;
             }
         }
 
