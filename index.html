@@ -6611,16 +6611,56 @@ Script.complete();`;
                 cal.className = 'block text-[11px] text-slate-400';
                 cal.textContent = `${Number(meal.calories) || 0} kcal`;
                 b.append(name, cal);
-                b.onclick = () => logMealAgain(meal);
+                b.onclick = () => openMealPeriodSheet(meal);
                 list.appendChild(b);
             });
         }
 
-        function logMealAgain(source) {
-            const copy = { ...source, id: 'meal_' + Date.now(), date: getLocalDateString(), time: getLocalTimeString(), meal_type: getAutoMealTypeByCurrentTime() };
+        // แผ่นเลือกช่วงมื้อก่อนบันทึกซ้ำ (ปุ่มที่ตรงกับเวลาตอนนี้จะเน้นไว้)
+        function openMealPeriodSheet(source) {
+            const auto = getAutoMealTypeByCurrentTime();
+            const sheet = document.createElement('div');
+            sheet.id = 'mealPeriodSheet';
+            sheet.className = 'fixed inset-0 z-[70] flex items-end justify-center bg-black/60';
+            sheet.setAttribute('data-no-swipe', '');
+            sheet.onclick = (e) => { if (e.target === sheet) sheet.remove(); };
+
+            const panel = document.createElement('div');
+            panel.className = 'w-full max-w-md bg-zinc-900 border-t border-zinc-800 rounded-t-2xl p-4 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3';
+            const title = document.createElement('div');
+            title.className = 'text-sm text-white truncate';
+            title.textContent = `${source.name} ${Number(source.calories) || 0} kcal`;
+            const hint = document.createElement('div');
+            hint.className = 'text-xs text-slate-400';
+            hint.textContent = 'บันทึกเป็นมื้อไหน';
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-2 gap-2';
+            [['breakfast', 'มื้อเช้า'], ['lunch', 'มื้อกลางวัน'], ['dinner', 'มื้อเย็น'], ['snack', 'ของว่าง']].forEach(([type, label]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'h-12 rounded-xl text-sm border ' + (type === auto ? 'bg-brand-500 border-brand-500 text-zinc-950 font-medium' : 'bg-zinc-950 border-zinc-800 text-slate-100');
+                b.textContent = label;
+                b.onclick = () => { sheet.remove(); logMealAgain(source, type); };
+                grid.appendChild(b);
+            });
+
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'w-full h-11 text-sm text-slate-400';
+            cancel.textContent = 'ยกเลิก';
+            cancel.onclick = () => sheet.remove();
+
+            panel.append(title, hint, grid, cancel);
+            sheet.appendChild(panel);
+            document.body.appendChild(sheet);
+        }
+
+        function logMealAgain(source, mealType) {
+            const copy = { ...source, id: 'meal_' + Date.now(), date: getLocalDateString(), time: getLocalTimeString(), meal_type: mealType || getAutoMealTypeByCurrentTime() };
             meals.unshift(copy);
             persistMeals();
-            showToast(`บันทึกแล้ว ${copy.name} ${copy.calories} kcal`, [{ label: 'เลิกทำ', run: () => removeMealQuietly(copy.id) }]);
+            showToast(`บันทึกแล้ว ${copy.name} ${copy.calories} kcal (${getMealTypeName(copy.meal_type)})`, [{ label: 'เลิกทำ', run: () => removeMealQuietly(copy.id) }]);
         }
 
         // วิเคราะห์รูปเบื้องหลัง: บันทึกให้อัตโนมัติ แล้วแจ้งผลพร้อมปุ่มแก้ไข
