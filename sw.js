@@ -1,5 +1,5 @@
-// CalSnap Service Worker - PWA standalone + ใช้งานออฟไลน์ (network-first, cache สำรอง)
-const CACHE_NAME = 'calsnap-v2';
+// CalSnap Service Worker - PWA standalone + ใช้งานออฟไลน์ (cache ก่อน อัปเดตเบื้องหลัง)
+const CACHE_NAME = 'calsnap-v3';
 const PRECACHE = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,24 +19,25 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// ใช้ของในเครื่องก่อนแล้วอัปเดตเบื้องหลัง (เวอร์ชันใหม่จะเห็นในการเปิดครั้งถัดไป)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || !req.url.startsWith('http')) return;
   const url = new URL(req.url);
   // ไม่แคช API เพราะต้องเป็นข้อมูลสดเสมอ
   if (url.origin === location.origin && url.pathname.startsWith('/api/')) return;
 
+  const cached = caches.match(req);
+  const fresh = fetch(req).then((res) => {
+    if (res && (res.ok || res.type === 'opaque')) {
+      const copy = res.clone();
+      return caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {}).then(() => res);
+    }
+    return res;
+  });
+
+  event.waitUntil(fresh.catch(() => {}));
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/') : undefined))
-      )
+    cached.then((hit) => hit || fresh.catch(() => (req.mode === 'navigate' ? caches.match('/') : Response.error())))
   );
 });
