@@ -1018,9 +1018,9 @@
 
     <!-- Multi-Item Meal Scanner Modal (ช่องสินค้า 1, 2, 3... ถ่ายได้หลายรูปต่อสินค้า) -->
     <div id="mealBuilderModal" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)]">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full overflow-y-auto overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full flex flex-col">
             <!-- Modal Header -->
-            <div class="sticky -top-5 z-10 -mx-5 -mt-5 px-5 pt-5 bg-zinc-900 flex justify-between items-center pb-3 border-b border-zinc-800">
+            <div class="shrink-0 flex justify-between items-center pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
                         <i class="ph-bold ph-camera-plus text-lg"></i>
@@ -1034,6 +1034,9 @@
                     <i class="ph-bold ph-x text-base"></i>
                 </button>
             </div>
+
+            <!-- ส่วนที่เลื่อนได้: หัวแผ่นอยู่นอกส่วนนี้ จะไม่ขยับตามการเด้งของ iOS -->
+            <div id="mealBuilderBody" class="min-h-0 overflow-y-auto overscroll-contain space-y-4 -mx-5 px-5">
 
             <!-- Mode Switcher: 1. Normal (ทั่วไป) | 2. Advance (สินค้า+ฉลาก) | 3. Text (พิมพ์ข้อความ) | 4. Barcode (สแกนบาร์โค้ด) -->
             <div class="grid grid-cols-4 gap-1 p-1 bg-zinc-950 rounded-2xl border border-zinc-800/80">
@@ -1246,6 +1249,7 @@
                         </button>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
