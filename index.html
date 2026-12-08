@@ -1017,10 +1017,10 @@
     <input id="slotGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleSlotPhotoCaptured(event)">
 
     <!-- Multi-Item Meal Scanner Modal (ช่องสินค้า 1, 2, 3... ถ่ายได้หลายรูปต่อสินค้า) -->
-    <div id="mealBuilderModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+    <div id="mealBuilderModal" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] max-h-[90dvh] overflow-y-auto overscroll-contain">
             <!-- Modal Header -->
-            <div class="flex justify-between items-center pb-3 border-b border-zinc-800">
+            <div class="sticky -top-5 z-10 -mx-5 -mt-5 px-5 pt-5 bg-zinc-900 flex justify-between items-center pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
                         <i class="ph-bold ph-camera-plus text-lg"></i>
@@ -1142,7 +1142,7 @@
                 </div>
 
                 <!-- Item Slots List (Scrollable) -->
-                <div id="mealBuilderSlots" class="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar min-h-[180px]">
+                <div id="mealBuilderSlots" class="space-y-3 min-h-[180px]">
                     <!-- Dynamic Slots injected by JS -->
                 </div>
 
@@ -1171,7 +1171,7 @@
             </div>
 
             <!-- 2. TEXT INPUT SECTION (เมื่อลืมถ่าย/กินหมดแล้ว) -->
-            <div id="builderTextSection" class="hidden flex-1 overflow-y-auto space-y-3.5 pr-1 custom-scrollbar min-h-[220px]">
+            <div id="builderTextSection" class="hidden space-y-3.5">
                 <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-medium text-white flex items-center gap-1.5">
@@ -4437,6 +4437,14 @@ ${lines.join('\n')}
                 return 'snack'; // 21:30 - 03:59 -> ของว่าง/มื้อดึก
             }
         }
+
+        // ล็อกหน้าหลังไม่ให้เลื่อนตามนิ้วขณะเปิดแผ่นเพิ่มมื้อ (ครอบคลุมทุกทางที่ปิดแผ่น)
+        window.addEventListener('load', () => {
+            const modal = document.getElementById('mealBuilderModal');
+            new MutationObserver(() => {
+                document.body.style.overflow = modal.classList.contains('hidden') ? '' : 'hidden';
+            }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+        });
 
         function openMealBuilderModal(preselectedMealType) {
             if (mealBuilderItems.length === 0) {
