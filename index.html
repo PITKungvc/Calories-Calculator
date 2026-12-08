@@ -1017,8 +1017,8 @@
     <input id="slotGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleSlotPhotoCaptured(event)">
 
     <!-- Multi-Item Meal Scanner Modal (ช่องสินค้า 1, 2, 3... ถ่ายได้หลายรูปต่อสินค้า) -->
-    <div id="mealBuilderModal" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] max-h-[90dvh] overflow-y-auto overscroll-contain">
+    <div id="mealBuilderModal" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)]">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full overflow-y-auto overscroll-contain">
             <!-- Modal Header -->
             <div class="sticky -top-5 z-10 -mx-5 -mt-5 px-5 pt-5 bg-zinc-900 flex justify-between items-center pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
@@ -4441,8 +4441,19 @@ ${lines.join('\n')}
         // ล็อกหน้าหลังไม่ให้เลื่อนตามนิ้วขณะเปิดแผ่นเพิ่มมื้อ (ครอบคลุมทุกทางที่ปิดแผ่น)
         window.addEventListener('load', () => {
             const modal = document.getElementById('mealBuilderModal');
+            // ให้ฉากพอดีกับพื้นที่ที่มองเห็นจริง: แถบของเบราว์เซอร์/คีย์บอร์ดจะได้ไม่ทับปุ่มปิด
+            const fit = () => {
+                const vv = window.visualViewport;
+                const open = !modal.classList.contains('hidden');
+                modal.style.top = open && vv ? `${vv.offsetTop}px` : '';
+                modal.style.height = open && vv ? `${vv.height}px` : '';
+                modal.style.bottom = open && vv ? 'auto' : '';
+            };
+            window.visualViewport?.addEventListener('resize', fit);
+            window.visualViewport?.addEventListener('scroll', fit);
             new MutationObserver(() => {
                 document.body.style.overflow = modal.classList.contains('hidden') ? '' : 'hidden';
+                fit();
             }).observe(modal, { attributes: true, attributeFilter: ['class'] });
         });
 
