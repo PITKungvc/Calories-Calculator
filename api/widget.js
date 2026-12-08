@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { denyAccess } from './_guard.js';
+import { identify } from './_auth.js';
 
 const TMP_FILE = '/tmp/calsnap_widget.json';
 
@@ -30,13 +30,15 @@ let widgetCache = {
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-calsnap-token');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-calsnap-token, Authorization');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
-  if (denyAccess(req, res)) return;
+  const who = await identify(req, res);
+  if (!who) return;
+  if (!who.isOwner) return res.status(403).json({ error: 'ใช้ได้เฉพาะเจ้าของแอป' });
 
   // ดึงข้อมูลล่าสุดจาก /tmp ถ้ามี
   try {

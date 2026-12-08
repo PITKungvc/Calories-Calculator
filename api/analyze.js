@@ -1,6 +1,7 @@
 // ฐานข้อมูลสินค้าทางการร้านสะดวกซื้อ (7-Eleven, Lawson, Supermarket ในประเทศไทย)
 import { matchOfficialProduct } from '../data/products.js';
-import { isRateLimited, denyAccess } from './_guard.js';
+import { isRateLimited } from './_guard.js';
+import { identify, consumeQuota } from './_auth.js';
 
 export const config = {
   maxDuration: 30
@@ -11,7 +12,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  if (denyAccess(req, res)) return;
+  const who = await identify(req, res);
+  if (!who) return;
 
   if (isRateLimited(req)) {
     return res.status(429).json({ error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่' });
@@ -50,6 +52,8 @@ export default async function handler(req, res) {
     if (inputImages.length === 0 && !trimmedText) {
       return res.status(400).json({ error: 'Image data or text description is required' });
     }
+
+    if (!(await consumeQuota(who, res))) return;
 
     const isTextMode = inputImages.length === 0 && trimmedText.length > 0;
 

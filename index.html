@@ -66,6 +66,18 @@
     </style>
 </head>
 <body class="bg-[#0e0e10] text-slate-100 min-h-screen pb-24 antialiased selection:bg-brand-500 selection:text-white">
+    <!-- หน้าเข้าสู่ระบบ -->
+    <div id="loginScreen" class="hidden fixed inset-0 z-[100] bg-[#0e0e10] flex items-center justify-center px-8">
+        <div class="w-full max-w-xs text-center space-y-4">
+            <h1 class="text-2xl font-semibold text-white">CalSnap</h1>
+            <p class="text-xs text-slate-400">บันทึกอาหารและแคลอรี่ของคุณ</p>
+            <p id="loginMessage" class="text-xs text-amber-400"></p>
+            <button type="button" onclick="signInWithGoogle()" class="w-full h-12 rounded-xl bg-white text-zinc-900 text-sm font-medium flex items-center justify-center gap-2"><i class="ph-bold ph-google-logo"></i> เข้าสู่ระบบด้วย Google</button>
+            <button type="button" id="loginSwitch" onclick="switchAccount()" class="hidden w-full h-11 text-sm text-slate-300">ออกจากระบบ</button>
+            <button type="button" onclick="useAccessToken()" class="text-xs text-slate-500 underline py-2">ใช้ Access Token</button>
+        </div>
+    </div>
+
 
     <div class="max-w-md mx-auto px-5 pt-3 space-y-4">
         
@@ -750,8 +762,16 @@
                 </div>
             </div>
 
+            <!-- บัญชี -->
+            <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
+                <span class="text-xs font-medium text-slate-400">บัญชี</span>
+                <div id="accountEmail" class="text-sm text-white break-all"></div>
+                <button type="button" id="accountSignIn" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium">เข้าสู่ระบบด้วย Google</button>
+                <button type="button" id="accountSignOut" onclick="signOutAndWipe()" class="hidden w-full py-2.5 rounded-xl border border-zinc-800 text-slate-300 text-xs">ออกจากระบบ</button>
+            </div>
+
             <!-- iOS Home Screen Widget Setup Card -->
-            <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3 glow-card">
+            <div id="widgetSetupCard" class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3 glow-card">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-xl flex-shrink-0">
                         <i class="ph-bold ph-layout"></i>
@@ -882,7 +902,7 @@
                     <label class="text-xs text-slate-400 font-medium">เป้าหมายแคลอรี่ประจำวัน (kcal)</label>
                     <input id="calorieGoalInput" type="number" value="2000" class="w-full mt-1.5 p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs focus:border-brand-500 outline-none text-white">
                 </div>
-                <div>
+                <div id="accessTokenField">
                     <label class="text-xs text-slate-400 font-medium">Access Token (ต้องตรงกับ ACCESS_TOKEN บน Vercel)</label>
                     <input id="accessTokenInput" type="password" autocomplete="off" placeholder="ปล่อยว่างถ้ายังไม่ได้ตั้งค่า" class="w-full mt-1.5 p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs">
                 </div>
@@ -1819,12 +1839,135 @@
 
         let config = { apiKey: '', accessToken: '', model: 'gemini-3-flash-preview', goal: 2000 };
 
-        // เรียก API ของแอปพร้อม access token ส่วนตัว (ตรงกับ ACCESS_TOKEN บน Vercel)
-        function apiFetch(url, opts = {}) {
+        // ==========================================
+        // LOGIN (Google ผ่าน Supabase Auth) - publishable key เปิดเผยได้ ห้ามใส่ secret key
+        // ==========================================
+        const LIB_SUPABASE = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+        const SUPABASE_URL = 'https://fhbyqjqzktbtsirbksax.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4_UOv78fMf3uh9oUCLBnBw_9ToKNdrF';
+        const DATA_OWNER_KEY = 'calsnap_data_owner';
+        let authClient = null;
+        let authSession = null;
+        let authReady = Promise.resolve();
+
+        function currentUser() {
+            return authSession ? { id: authSession.user.id, email: authSession.user.email } : null;
+        }
+
+        async function initAuth() {
+            try {
+                if (!window.supabase) await loadLib(LIB_SUPABASE);
+                authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { flowType: 'pkce' } });
+                const { data } = await authClient.auth.getSession();
+                authSession = data.session || null;
+                authClient.auth.onAuthStateChange((event, session) => {
+                    authSession = session || null;
+                    setTimeout(renderAccount, 0);
+                });
+            } catch (e) { console.warn('auth init', e); }
+            renderAccount();
+            // ยังไม่มีทางยืนยันตัวตนเลย: แสดงหน้า login (ออฟไลน์ที่เคยใช้อยู่แล้วให้เปิดแอปได้ตามเดิม)
+            if (!authSession && !config.accessToken && (!localStorage.getItem(DATA_OWNER_KEY) || navigator.onLine)) showLoginScreen('');
+        }
+
+        // เรียก API ของแอป: ล็อกอินอยู่ใช้ token ของ Google เท่านั้น ไม่งั้นใช้ Access Token ของเจ้าของ
+        async function apiFetch(url, opts = {}) {
+            await authReady;
+            if (authClient) {
+                try {
+                    const { data } = await authClient.auth.getSession();
+                    authSession = data.session || null;
+                } catch (e) { /* ออฟไลน์ */ }
+            }
             const headers = Object.assign({}, opts.headers || {});
-            if (config.accessToken) headers['x-calsnap-token'] = config.accessToken;
+            if (authSession) headers.Authorization = `Bearer ${authSession.access_token}`;
+            else if (config.accessToken) headers['x-calsnap-token'] = config.accessToken;
             return fetch(url, Object.assign({}, opts, { headers }));
         }
+
+        function showLoginScreen(message) {
+            document.getElementById('loginMessage').textContent = message;
+            document.getElementById('loginSwitch').classList.toggle('hidden', !authSession);
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        async function signInWithGoogle() {
+            await authReady;
+            if (!authClient) { alert('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่'); return; }
+            const { error } = await authClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
+            if (error) showLoginScreen(error.message);
+        }
+
+        function useAccessToken() {
+            const value = (prompt('วาง Access Token (สำหรับเจ้าของแอป)') || '').trim();
+            if (!value) return;
+            config.accessToken = value;
+            localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            location.reload();
+        }
+
+        // ลบข้อมูลของแอปในเครื่องทั้งหมด (session ของ Supabase ใช้คีย์ sb- จึงไม่โดน)
+        function wipeLocalData(newOwner) {
+            syncReady = false;
+            clearTimeout(syncTimer);
+            Object.keys(localStorage)
+                .filter(k => k.startsWith('calsnap') || k.startsWith('kalguroo'))
+                .forEach(k => localStorage.removeItem(k));
+            if (newOwner) rawSetItem.call(localStorage, DATA_OWNER_KEY, newOwner);
+        }
+
+        function hasLocalRecords() {
+            const count = k => { try { const v = JSON.parse(localStorage.getItem(k)); return (v && v.threads ? v.threads : v || []).length; } catch (e) { return 0; } };
+            return [STORAGE_MEALS, 'calsnap_v1_weights', 'calsnap_v1_ai_threads', 'kalguroo_v3_meals'].some(k => count(k) > 0);
+        }
+
+        // กันข้อมูลปนกันเมื่อสลับบัญชี: คืน false ถ้าล้างข้อมูลแล้วกำลังโหลดหน้าใหม่
+        function claimLocalData(isOwner) {
+            const me = isOwner ? 'owner' : currentUser().id;
+            const tag = localStorage.getItem(DATA_OWNER_KEY);
+            if (tag === me) return true;
+            if (!tag && (isOwner || !hasLocalRecords())) {
+                rawSetItem.call(localStorage, DATA_OWNER_KEY, me);
+                renderAccount();
+                return true;
+            }
+            // ข้อมูลที่ยังไม่ขึ้น cloud ลบแล้วกู้ไม่ได้ ต้องถามก่อน
+            const unsynced = hasLocalRecords() && (!localStorage.getItem(SYNC_TS_KEY) || localStorage.getItem(SYNC_DIRTY_KEY) === '1');
+            if (unsynced && !confirm('เครื่องนี้มีข้อมูลของบัญชีอื่นที่ยังไม่ขึ้น cloud\nOK = ลบแล้วใช้บัญชีนี้\nCancel = ออกจากระบบ เก็บข้อมูลไว้')) {
+                switchAccount();
+                return false;
+            }
+            wipeLocalData(me);
+            location.reload();
+            return false;
+        }
+
+        async function signOutAndWipe() {
+            const pushed = await pushSync();
+            if (!pushed && localStorage.getItem(SYNC_DIRTY_KEY) === '1' &&
+                !confirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าออกจากระบบตอนนี้จะหาย ออกเลยไหม?')) return;
+            try { await authClient?.auth.signOut({ scope: 'local' }); } catch (e) {}
+            wipeLocalData(null);
+            location.reload();
+        }
+
+        async function switchAccount() {
+            try { await authClient?.auth.signOut({ scope: 'local' }); } catch (e) {}
+            location.reload();
+        }
+
+        function renderAccount() {
+            const tag = localStorage.getItem(DATA_OWNER_KEY);
+            const guest = !!tag && tag !== 'owner';
+            const user = currentUser();
+            if (user || config.accessToken) document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('accountEmail').textContent = user ? user.email : (config.accessToken ? 'ใช้ Access Token' : 'ยังไม่ได้เข้าสู่ระบบ');
+            document.getElementById('accountSignIn').classList.toggle('hidden', !!user);
+            document.getElementById('accountSignOut').classList.toggle('hidden', !user);
+            document.getElementById('widgetSetupCard').classList.toggle('hidden', guest);
+            document.getElementById('accessTokenField').classList.toggle('hidden', guest);
+        }
+
         let meals = [];
         let currentScanMeta = { is_official: false, source: '' };
         let selectedHistoryDate = getLocalDateString();
@@ -1839,6 +1982,8 @@
             if (savedConfig) config = JSON.parse(savedConfig);
             const tokenEl = document.getElementById('accessTokenInput');
             if (tokenEl) tokenEl.value = config.accessToken || '';
+            authReady = initAuth();
+            authReady.then(pullSync);
 
             // Auto-migrate from deprecated gemini-2.5 or non-existent 3.0 to gemini-3-flash-preview
             if (!config.model || config.model.includes('2.5') || config.model.includes('3.0')) {
@@ -3676,7 +3821,8 @@
         const rawSetItem = Storage.prototype.setItem;
         let syncTimer = null;
 
-        function syncEnabled() { return !!(config && config.accessToken); }
+        let syncReady = false; // push ได้หลังยืนยันแล้วว่าข้อมูลในเครื่องเป็นของคนที่ล็อกอินอยู่
+        function syncEnabled() { return !!(authSession || (config && config.accessToken)); }
 
         function collectBackupData() {
             const data = {};
@@ -3688,7 +3834,7 @@
         }
 
         async function pushSync(consumedInboxIds) {
-            if (!syncEnabled()) return false;
+            if (!syncEnabled() || !syncReady) return false;
             try {
                 const res = await apiFetch('/api/sync', {
                     method: 'POST',
@@ -3730,28 +3876,38 @@
         };
 
         async function pullSync() {
+            await authReady;
             if (!syncEnabled() || window.__pendingJobs || isChatWaiting) return;
             try {
                 const res = await apiFetch('/api/sync');
-                if (!res.ok) return;
-                const out = await res.json();
-                const localDirty = localStorage.getItem(SYNC_DIRTY_KEY) === '1';
-                const inbox = Array.isArray(out.inbox) ? out.inbox : [];
-                if (!out.exists) { await pushSync(); return; }
-                if (localDirty) { await (inbox.length ? mergeInbox(inbox) : pushSync()); return; } // เครื่องนี้มีของใหม่ที่ยังไม่ขึ้น cloud
-                const lastTs = localStorage.getItem(SYNC_TS_KEY);
-                if (lastTs && new Date(out.updatedAt) <= new Date(lastTs)) {
-                    if (inbox.length) await mergeInbox(inbox); // เครื่องนี้ตรงกับ cloud แล้ว รวมมื้อจาก Shortcut ได้เลย
+                if (res.status === 401 || res.status === 403) {
+                    const body = await res.json().catch(() => ({}));
+                    showLoginScreen(body.error || 'เข้าสู่ระบบไม่สำเร็จ');
                     return;
                 }
-                const hasLocal = localStorage.getItem(STORAGE_MEALS) !== null;
-                if (!lastTs && hasLocal) {
+                if (!res.ok) return;
+                const out = await res.json();
+                if (!claimLocalData(out.isOwner !== false)) return;
+                const inbox = Array.isArray(out.inbox) ? out.inbox : [];
+                if (!out.exists) { syncReady = true; await pushSync(); return; }
+                const lastTs = localStorage.getItem(SYNC_TS_KEY);
+                if (lastTs) {
+                    // เครื่องนี้มีของใหม่ที่ยังไม่ขึ้น cloud
+                    if (localStorage.getItem(SYNC_DIRTY_KEY) === '1') { syncReady = true; await (inbox.length ? mergeInbox(inbox) : pushSync()); return; }
+                    if (new Date(out.updatedAt) <= new Date(lastTs)) {
+                        syncReady = true;
+                        if (inbox.length) await mergeInbox(inbox); // ตรงกับ cloud แล้ว รวมมื้อจาก Shortcut ได้เลย
+                        return;
+                    }
+                } else if (hasLocalRecords()) {
                     // เครื่องนี้มีข้อมูลเดิมแต่ไม่เคย sync: ให้เลือกอย่างระวัง
                     if (!confirm('พบข้อมูลบน cloud และข้อมูลในเครื่องนี้ด้วย\nOK = ใช้ข้อมูลจาก cloud (ทับเครื่องนี้)\nCancel = ใช้ข้อมูลเครื่องนี้ (ทับ cloud)')) {
+                        syncReady = true;
                         await pushSync();
                         return;
                     }
                 }
+                clearTimeout(syncTimer);
                 Object.keys(out.data || {}).filter(k => BACKUP_KEYS.includes(k)).forEach(k => {
                     if (k === STORAGE_CONFIG) {
                         // คง token ของเครื่องนี้ไว้ ไม่ให้ถูกทับ
@@ -3770,7 +3926,7 @@
             } catch (e) { /* ออฟไลน์: ข้าม */ }
         }
 
-        window.addEventListener('load', () => setTimeout(pullSync, 800));
+        window.addEventListener('online', pullSync);
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden' && localStorage.getItem(SYNC_DIRTY_KEY) === '1') pushSync();
             // กลับมาเปิดแอปจากพื้นหลัง: ดึงมื้อจาก Shortcut (ไม่เกิน 1 ครั้งต่อ 10 วินาที)
@@ -5171,6 +5327,7 @@
 // ==========================================
 const API_URL = "${origin}/api/widget?goal=${userGoal}&streak=${userStreak}";
 const APP_URL = "${origin}";
+const ACCESS_TOKEN = ${JSON.stringify(config.accessToken || '')}; // ห้ามแชร์สคริปต์นี้ให้คนอื่น
 
 function getTodayThaiDate() {
   const d = new Date();
@@ -5286,6 +5443,7 @@ async function createWidget() {
   try {
     const req = new Request(API_URL);
     req.timeoutInterval = 5;
+    req.headers = { "x-calsnap-token": ACCESS_TOKEN };
     const res = await req.loadJSON();
     if (res && typeof res === "object") {
       data = { ...data, ...res };

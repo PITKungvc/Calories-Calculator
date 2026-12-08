@@ -24,14 +24,3 @@ export function isRateLimited(req) {
   }
   return recent.length > MAX_REQUESTS;
 }
-
-// ตรวจ token ส่วนตัว: ตั้ง ACCESS_TOKEN ใน Vercel แล้วแอปจะส่ง header x-calsnap-token
-// ถ้าไม่ได้ตั้ง ACCESS_TOKEN จะไม่บังคับ (กันแอปพังก่อนตั้งค่า) คืน true ถ้าไม่ผ่าน
-export function denyAccess(req, res) {
-  const expected = process.env.ACCESS_TOKEN;
-  if (!expected) return false;
-  const got = req.headers['x-calsnap-token'];
-  if (typeof got === 'string' && got === expected) return false;
-  res.status(401).json({ error: 'Access token ไม่ถูกต้อง ใส่ token ในหน้าตั้งค่า' });
-  return true;
-}
