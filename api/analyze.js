@@ -1,6 +1,6 @@
 // ฐานข้อมูลสินค้าทางการร้านสะดวกซื้อ (7-Eleven, Lawson, Supermarket ในประเทศไทย)
 import { matchOfficialProduct } from '../data/products.js';
-import { isRateLimited } from './_guard.js';
+import { isRateLimited, geminiModels, GEMINI_BUDGET_MS, GEMINI_FIRST_MS, GEMINI_ATTEMPT_MS } from './_guard.js';
 import { identify, consumeQuota } from './_auth.js';
 
 export const config = {
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model = 'gemini-3-flash-preview', text = '', meal_type = 'lunch' } = req.body;
+    const { model = 'gemini-4-hydrogen', text = '', meal_type = 'lunch' } = req.body;
 
     // รองรับทั้งภาพเดี่ยว (image, mimeType), หลายภาพต่อสินค้า (images) และโหมดข้อความ (text)
     let inputImages = [];
@@ -117,28 +117,18 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
   "source": "ฉลากทางการ 7-Eleven / AJE Thai"
 }`;
 
-    let cleanModel = (model || '').trim();
-    if (!cleanModel || cleanModel.includes('2.5') || cleanModel.includes('3.0')) {
-      cleanModel = 'gemini-3-flash-preview';
-    }
-
-    const candidateModels = [
-      cleanModel,
-      'gemini-3-flash-preview',
-      'gemini-3.5-flash',
-      'gemini-3.6-flash',
-      'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest'
-    ].filter(Boolean);
-    const modelsToTry = [...new Set(candidateModels)];
+    const modelsToTry = geminiModels(model);
 
     let lastError = null;
+    const deadline = Date.now() + GEMINI_BUDGET_MS;
 
     for (const currentModel of modelsToTry) {
+      const attemptMs = Math.min(currentModel === modelsToTry[0] ? GEMINI_FIRST_MS : GEMINI_ATTEMPT_MS, deadline - Date.now());
+      if (attemptMs < 1000) break;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`;
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const timeoutId = setTimeout(() => controller.abort(), attemptMs);
 
       // สร้าง content parts รวมข้อความและรูปภาพทั้งหมดในชุด
       const contentParts = [{ text: prompt }];
@@ -235,7 +225,7 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
         }
       } catch (err) {
         clearTimeout(timeoutId);
-        lastError = err.name === 'AbortError' ? `${currentModel} timed out after 12s` : err.message;
+        lastError = err.name === 'AbortError' ? `${currentModel} timed out` : err.message;
         console.warn(`[Gemini API] ${currentModel} exception: ${lastError}. Trying fallback model...`);
       }
     }

@@ -108,3 +108,50 @@ test('quicklog forwards owner token to analyze', async () => {
   const inner = calls.find(c => c.url.includes('/api/analyze'));
   assert.equal(inner.opts.headers['x-calsnap-token'], 'tok');
 });
+
+for (const [name, handler, body] of [
+  ['analyze', analyze, { text: 'rice', model: 'gemini-3.8-flash' }],
+  ['chat', chat, { messages: [{ role: 'user', content: 'hi' }], model: 'gemini-3.8-flash' }]
+]) {
+  test(`${name} falls back to a lite model right after the chosen one fails`, async () => {
+    const base = globalThis.fetch;
+    globalThis.fetch = async (url, opts) => {
+      const res = await base(url, opts);
+      return String(url).includes('3.8-flash') ? json({ error: { message: 'busy' } }, 503) : res;
+    };
+    await call(handler, 'POST', owner, body);
+    assert.match(gemini()[1].url, /flash-lite/);
+  });
+
+  test(`${name} answers with JSON before the 30s function limit when Gemini hangs`, async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    const base = globalThis.fetch;
+    globalThis.fetch = async (url, opts) => {
+      const res = await base(url, opts);
+      if (!String(url).includes('generativelanguage')) return res;
+      return new Promise((_, reject) => opts.signal.addEventListener('abort', () =>
+        reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
+    };
+    let done = null;
+    const pending = call(handler, 'POST', owner, body).then(r => { done = r; });
+    let elapsed = 0;
+    while (!done && elapsed < 60000) {
+      await new Promise(r => setImmediate(r));
+      t.mock.timers.tick(500);
+      elapsed += 500;
+    }
+    await pending;
+    assert.equal(done.code, 503);
+    assert.ok(elapsed < 29000, `took ${elapsed}ms`);
+  });
+}
+
+for (const [name, handler, body] of [
+  ['analyze', analyze, { text: 'rice' }],
+  ['chat', chat, { messages: [{ role: 'user', content: 'hi' }] }]
+]) {
+  test(`${name} uses gemini-4-hydrogen when no model is sent`, async () => {
+    await call(handler, 'POST', owner, body);
+    assert.match(gemini()[0].url, /gemini-4-hydrogen/);
+  });
+}
