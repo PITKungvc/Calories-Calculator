@@ -1,5 +1,5 @@
 // CalSnap Service Worker - PWA standalone + ใช้งานออฟไลน์ (cache ก่อน อัปเดตเบื้องหลัง)
-const CACHE_NAME = 'calsnap-v3';
+const CACHE_NAME = 'calsnap-v4';
 const PRECACHE = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -26,6 +26,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // ไม่แคช API เพราะต้องเป็นข้อมูลสดเสมอ
   if (url.origin === location.origin && url.pathname.startsWith('/api/')) return;
+  // ไม่แคชเรื่อง login: คำตอบจาก Supabase และ URL ขากลับที่มี ?code=
+  if (url.hostname.endsWith('.supabase.co') || url.searchParams.has('code')) return;
 
   const cached = caches.match(req);
   const fresh = fetch(req).then((res) => {
