@@ -1,6 +1,6 @@
 // ฐานข้อมูลสินค้าทางการร้านสะดวกซื้อ (7-Eleven, Lawson, Supermarket ในประเทศไทย)
 import { matchOfficialProduct } from '../data/products.js';
-import { isRateLimited, geminiModels, GEMINI_BUDGET_MS, GEMINI_ATTEMPT_MS } from './_guard.js';
+import { isRateLimited, geminiModels, GEMINI_BUDGET_MS, GEMINI_FIRST_MS, GEMINI_ATTEMPT_MS } from './_guard.js';
 import { identify, consumeQuota } from './_auth.js';
 
 export const config = {
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model = 'gemini-3-flash-preview', text = '', meal_type = 'lunch' } = req.body;
+    const { model = 'gemini-4-hydrogen', text = '', meal_type = 'lunch' } = req.body;
 
     // รองรับทั้งภาพเดี่ยว (image, mimeType), หลายภาพต่อสินค้า (images) และโหมดข้อความ (text)
     let inputImages = [];
@@ -123,7 +123,7 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
     const deadline = Date.now() + GEMINI_BUDGET_MS;
 
     for (const currentModel of modelsToTry) {
-      const attemptMs = Math.min(GEMINI_ATTEMPT_MS, deadline - Date.now());
+      const attemptMs = Math.min(currentModel === modelsToTry[0] ? GEMINI_FIRST_MS : GEMINI_ATTEMPT_MS, deadline - Date.now());
       if (attemptMs < 1000) break;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`;
 

@@ -145,3 +145,13 @@ for (const [name, handler, body] of [
     assert.ok(elapsed < 29000, `took ${elapsed}ms`);
   });
 }
+
+for (const [name, handler, body] of [
+  ['analyze', analyze, { text: 'rice' }],
+  ['chat', chat, { messages: [{ role: 'user', content: 'hi' }] }]
+]) {
+  test(`${name} uses gemini-4-hydrogen when no model is sent`, async () => {
+    await call(handler, 'POST', owner, body);
+    assert.match(gemini()[0].url, /gemini-4-hydrogen/);
+  });
+}
