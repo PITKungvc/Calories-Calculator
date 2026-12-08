@@ -59,6 +59,10 @@
             box-shadow: none;
         }
         .tabular-nums, body { font-variant-numeric: tabular-nums; }
+        /* คีย์บอร์ดเปิด: ซ่อนแถบเมนูล่าง ให้ช่องพิมพ์ได้พื้นที่คืน */
+        body.kb-open > nav, body.kb-open #chatSidebarFab { display: none; }
+        body.kb-open #viewChat .sticky.bottom-20 { bottom: 0.5rem; }
+        body.kb-open #mealBuilderModal h3 + p { display: none; }
         button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
         .{
             box-shadow: 0 8px 24px -2px rgba(249, 115, 22, 0.55);
@@ -7132,6 +7136,30 @@ Script.complete();`;
                 pending.remove();
                 window.__pendingJobs--;
             }
+        }
+
+        // ---------- คีย์บอร์ดมือถือ: กันช่องพิมพ์โดนดันหายจากจอ ----------
+        const TYPING_FIELD = 'textarea, input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="password"], input[type="email"]';
+        const isTyping = () => !!document.activeElement?.matches?.(TYPING_FIELD);
+
+        function revealTypingField() {
+            // รอให้คีย์บอร์ดเลื่อนขึ้นเสร็จก่อนค่อยจัดตำแหน่ง
+            clearTimeout(window.__revealTimer);
+            window.__revealTimer = setTimeout(() => {
+                if (isTyping()) document.activeElement.scrollIntoView({ block: 'center' });
+            }, 300);
+        }
+
+        if (window.matchMedia('(pointer: coarse)').matches) {
+            document.addEventListener('focusin', () => {
+                if (!isTyping()) return;
+                document.body.classList.add('kb-open');
+                revealTypingField();
+            });
+            document.addEventListener('focusout', () => {
+                setTimeout(() => { if (!isTyping()) document.body.classList.remove('kb-open'); }, 150);
+            });
+            window.visualViewport?.addEventListener('resize', () => { if (isTyping()) revealTypingField(); });
         }
 
         window.onload = initApp;
