@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ทดลอง Login">
+    <title>ทดลอง Login</title>
+    <style>
+        body { background: #09090b; color: #f4f4f5; font-family: system-ui, sans-serif; padding: calc(env(safe-area-inset-top) + 24px) 20px; }
+        button { width: 100%; height: 48px; border-radius: 12px; border: 0; font-size: 16px; margin-top: 12px; }
+        pre { white-space: pre-wrap; background: #18181b; padding: 12px; border-radius: 12px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>ทดลอง Google Login</h1>
+    <pre id="out">กำลังโหลด...</pre>
+    <button id="in">เข้าสู่ระบบด้วย Google</button>
+    <button id="off">ออกจากระบบ</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script>
+        // หน้าชั่วคราว ใช้ตรวจว่า login ในแอปบน Home Screen ได้ไหม (ลบทิ้งหลังทดลอง)
+        // publishable key เปิดเผยได้ ห้ามใส่ secret key
+        const SUPABASE_URL = 'https://fhbyqjqzktbtsirbksax.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'PUBLISHABLE_KEY_HERE';
+        const out = document.getElementById('out');
+        const fromUrl = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+
+        const client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { flowType: 'pkce' } });
+
+        async function show(note) {
+            const { data, error } = await client.auth.getSession();
+            out.textContent = [
+                'เปิดแบบ Home Screen: ' + (navigator.standalone ? 'ใช่' : 'ไม่ใช่'),
+                'ล็อกอินเป็น: ' + (data.session ? data.session.user.email : '(ยังไม่ล็อกอิน)'),
+                error ? 'error: ' + error.message : '',
+                fromUrl.get('error_description') ? 'error: ' + fromUrl.get('error_description') : '',
+                note || ''
+            ].filter(Boolean).join('\n');
+        }
+
+        document.getElementById('in').onclick = async () => {
+            const { error } = await client.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: location.origin + '/auth-test.html' }
+            });
+            if (error) show('error: ' + error.message);
+        };
+        document.getElementById('off').onclick = async () => { await client.auth.signOut(); show(); };
+
+        client.auth.onAuthStateChange(() => setTimeout(show, 0));
+        show();
+    </script>
+</body>
+</html>
