@@ -5171,6 +5171,7 @@
 // ==========================================
 const API_URL = "${origin}/api/widget?goal=${userGoal}&streak=${userStreak}";
 const APP_URL = "${origin}";
+const ACCESS_TOKEN = ${JSON.stringify(config.accessToken || '')}; // ห้ามแชร์สคริปต์นี้ให้คนอื่น
 
 function getTodayThaiDate() {
   const d = new Date();
@@ -5286,6 +5287,7 @@ async function createWidget() {
   try {
     const req = new Request(API_URL);
     req.timeoutInterval = 5;
+    req.headers = { "x-calsnap-token": ACCESS_TOKEN };
     const res = await req.loadJSON();
     if (res && typeof res === "object") {
       data = { ...data, ...res };

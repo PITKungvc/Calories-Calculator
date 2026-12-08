@@ -1,7 +1,7 @@
 // บันทึกมื้อแบบเร็วจาก iOS Shortcuts / Action Button
 // POST /api/quicklog  body: { image?: base64, mimeType?, text?, meal_type? }
 // วิเคราะห์ด้วย /api/analyze แล้วเก็บมื้อไว้ใน inbox; แอปจะดึง inbox เข้าประวัติเองเมื่อเปิด
-import { denyAccess } from './_guard.js';
+import { identify } from './_auth.js';
 import { storeConfig, getRow, putRow, bangkokNow, mealTypeForHour, computeSummary } from './_store.js';
 
 export const config = {
@@ -13,8 +13,9 @@ const MAX_INBOX = 100;
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
-  if (!process.env.ACCESS_TOKEN) return res.status(500).json({ error: 'ACCESS_TOKEN is not configured on the server' });
-  if (denyAccess(req, res)) return;
+  const who = await identify(req, res);
+  if (!who) return;
+  if (!who.isOwner) return res.status(403).json({ error: 'ใช้ได้เฉพาะเจ้าของแอป' });
 
   const cfg = storeConfig();
   if (!cfg) return res.status(500).json({ error: 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY is not configured' });
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
     const origin = `https://${req.headers.host}`;
     const ar = await fetch(`${origin}/api/analyze`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-calsnap-token': req.headers['x-calsnap-token'] || '' },
+      headers: { 'Content-Type': 'application/json', 'x-calsnap-token': req.headers['x-calsnap-token'] || '', Authorization: req.headers.authorization || '' },
       body: JSON.stringify({
         image: hasImage ? body.image : undefined,
         mimeType: body.mimeType || 'image/jpeg',

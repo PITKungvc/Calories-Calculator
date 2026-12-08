@@ -1,4 +1,5 @@
-import { isRateLimited, denyAccess } from './_guard.js';
+import { isRateLimited } from './_guard.js';
+import { identify, consumeQuota } from './_auth.js';
 
 export const config = {
   maxDuration: 30
@@ -36,7 +37,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  if (denyAccess(req, res)) return;
+  const who = await identify(req, res);
+  if (!who) return;
 
   // จำกัดอัตราเฉพาะเมื่อใช้ key ของเซิร์ฟเวอร์ (ผู้ใช้ที่ใส่ key ของตัวเองไม่ถูกจำกัด)
   if (!req.body.apiKey && isRateLimited(req)) {
@@ -54,6 +56,8 @@ export default async function handler(req, res) {
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: 'Messages array is required' });
     }
+
+    if (!req.body.apiKey && !(await consumeQuota(who, res))) return;
 
     // สร้างบริบทข้อมูลโภชนาการและอาหารที่กินในวันนี้ของผู้ใช้
     const { todayMeals = [], todayTotals = {}, targets = {}, userProfile = {} } = context;
