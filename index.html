@@ -566,6 +566,21 @@
                 </div>
             </div>
 
+            <!-- บันทึกน้ำหนัก -->
+            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
+                <div class="flex justify-between items-center gap-2">
+                    <span class="text-xs font-medium text-slate-400">น้ำหนักตัว</span>
+                    <span id="weightSummary" class="text-[11px] text-slate-400"></span>
+                </div>
+                <form onsubmit="saveWeightEntry(event)" class="flex gap-2">
+                    <input id="weightDate" type="date" required class="flex-1 min-w-0 h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none focus:border-brand-500" aria-label="วันที่ชั่ง">
+                    <input id="weightKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" required placeholder="kg" class="w-20 h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-base outline-none focus:border-brand-500" aria-label="น้ำหนัก กิโลกรัม">
+                    <button type="submit" class="h-10 px-4 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium">บันทึก</button>
+                </form>
+                <div id="weightChartBox" class="w-full"></div>
+                <div id="weightList" class="divide-y divide-zinc-800/80"></div>
+            </div>
+
             <!-- Trend Chart (กราฟแนวโน้มรายวัน) -->
             <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
                 <div class="flex flex-wrap justify-between items-center gap-2">
@@ -2504,6 +2519,7 @@
                                 <span class="text-slate-300 font-medium">${getMealTypeName(m.meal_type)}</span>
                                 <span class="text-slate-600">•</span>
                                 <span>${m.time || ''}</span>
+                                ${m.portion && m.portion !== 1 ? `<span class="text-slate-600">•</span><span>${Number(m.portion)} จาน</span>` : ''}
                             </div>
                         </div>
                     </div>
@@ -3094,6 +3110,108 @@
         function renderInsightsView() {
             renderInsightsViewBase();
             try { renderTrendChart(); } catch (e) { console.warn('trend chart', e); }
+            try { renderWeightCard(); } catch (e) { console.warn('weight card', e); }
+        }
+
+        // ---------- น้ำหนักตัว: [{ date, kg }] วันละ 1 ค่า เรียงจากเก่าไปใหม่ ----------
+        const STORAGE_WEIGHTS = 'calsnap_v1_weights';
+
+        function loadWeights() {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_WEIGHTS));
+                return Array.isArray(list) ? list : [];
+            } catch (e) { return []; }
+        }
+
+        function storeWeights(list) {
+            list.sort((a, b) => a.date.localeCompare(b.date));
+            localStorage.setItem(STORAGE_WEIGHTS, JSON.stringify(list));
+            renderWeightCard();
+        }
+
+        function saveWeightEntry(event) {
+            event.preventDefault();
+            const date = document.getElementById('weightDate').value;
+            const kg = Math.round(Number(document.getElementById('weightKg').value) * 10) / 10;
+            if (!date || !(kg >= 20 && kg <= 300)) return;
+            storeWeights([...loadWeights().filter(w => w.date !== date), { date, kg }]);
+            document.getElementById('weightKg').value = '';
+            document.getElementById('weightKg').blur();
+            showToast(`บันทึกน้ำหนัก ${kg} kg แล้ว`);
+        }
+
+        function renderWeightCard() {
+            const box = document.getElementById('weightChartBox');
+            if (!box) return;
+            const dateInput = document.getElementById('weightDate');
+            dateInput.max = getLocalDateString();
+            if (!dateInput.value) dateInput.value = getLocalDateString();
+
+            const list = loadWeights();
+            const summary = document.getElementById('weightSummary');
+            const rows = document.getElementById('weightList');
+            rows.innerHTML = '';
+            if (!list.length) {
+                summary.textContent = '';
+                box.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">ยังไม่มีข้อมูล ชั่งแล้วบันทึกได้เลย</div>';
+                return;
+            }
+
+            const first = list[0], latest = list[list.length - 1];
+            const diff = Math.round((latest.kg - first.kg) * 10) / 10;
+            const target = Number(document.getElementById('userTargetWeight')?.value) || 0;
+            summary.textContent = `ล่าสุด ${latest.kg} kg` +
+                (list.length > 1 ? ` (${diff > 0 ? '+' : ''}${diff} จาก ${first.date.slice(8)}/${first.date.slice(5, 7)})` : '');
+
+            // กราฟเส้น 90 จุดล่าสุด แกน x ตามวันจริง
+            const pts = list.slice(-90);
+            const W = 340, H = 140, padL = 30, padR = 8, padT = 12, padB = 20;
+            const values = pts.map(w => w.kg);
+            if (target) values.push(target);
+            const lo = Math.floor(Math.min(...values) - 1), hi = Math.ceil(Math.max(...values) + 1);
+            const day = d => new Date(d + 'T00:00:00').getTime();
+            const t0 = day(pts[0].date), span = day(pts[pts.length - 1].date) - t0;
+            const x = w => span ? padL + (day(w.date) - t0) / span * (W - padL - padR) : (padL + W - padR) / 2;
+            const y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB);
+
+            let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="กราฟน้ำหนัก">`;
+            [lo, (lo + hi) / 2, hi].forEach(v => {
+                svg += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="#27272a"/>`;
+                svg += `<text x="${padL - 4}" y="${y(v) + 3}" text-anchor="end" font-size="8" fill="#71717a">${Math.round(v * 10) / 10}</text>`;
+            });
+            if (target) {
+                svg += `<line x1="${padL}" y1="${y(target)}" x2="${W - padR}" y2="${y(target)}" stroke="#10b981" stroke-dasharray="4 3"/>`;
+                svg += `<text x="${W - padR}" y="${y(target) - 3}" text-anchor="end" font-size="8" fill="#10b981">เป้า ${target}</text>`;
+            }
+            if (pts.length > 1) svg += `<polyline points="${pts.map(w => `${x(w)},${y(w.kg)}`).join(' ')}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>`;
+            pts.forEach(w => { svg += `<circle cx="${x(w)}" cy="${y(w.kg)}" r="2.5" fill="#38bdf8"/>`; });
+            const ends = pts.length > 1 ? [pts[0], pts[pts.length - 1]] : [pts[0]];
+            ends.forEach((w, i) => {
+                const anchor = ends.length === 1 ? 'middle' : i === 0 ? 'start' : 'end';
+                svg += `<text x="${x(w)}" y="${H - 5}" text-anchor="${anchor}" font-size="8" fill="#71717a">${w.date.slice(8)}/${w.date.slice(5, 7)}</text>`;
+            });
+            box.innerHTML = svg + '</svg>';
+
+            list.slice(-5).reverse().forEach(w => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between text-xs';
+                const label = document.createElement('span');
+                label.className = 'text-slate-400';
+                label.textContent = new Date(w.date + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+                const kg = document.createElement('span');
+                kg.className = 'ml-auto text-slate-100';
+                kg.textContent = `${w.kg} kg`;
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'p-2.5 ml-1 text-slate-500';
+                del.setAttribute('aria-label', 'ลบน้ำหนักวันที่ ' + w.date);
+                del.innerHTML = '<i class="ph ph-trash"></i>';
+                del.onclick = () => {
+                    if (confirm(`ลบน้ำหนัก ${w.kg} kg ของ ${label.textContent}?`)) storeWeights(loadWeights().filter(o => o.date !== w.date));
+                };
+                row.append(label, kg, del);
+                rows.appendChild(row);
+            });
         }
 
         function renderInsightsViewBase() {
@@ -3490,7 +3608,7 @@
         }
 
         // สำรองข้อมูลทั้งหมด (มื้ออาหาร, โปรไฟล์, ตั้งค่า, ธนาคารแคลอรี่, แชต AI)
-        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads'];
+        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights'];
 
         async function backupJsonData() {
             const data = {};
@@ -6600,7 +6718,8 @@ Script.complete();`;
             const top = getFrequentMeals();
             card.classList.toggle('hidden', top.length === 0);
             list.innerHTML = '';
-            top.forEach(({ meal }) => {
+            top.forEach(({ meal: lastMeal }) => {
+                const meal = oneServing(lastMeal);
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'shrink-0 w-36 text-left px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 active:scale-95 transition';
@@ -6616,8 +6735,25 @@ Script.complete();`;
             });
         }
 
+        // คูณค่าสารอาหารตามจำนวนจาน (portion เทียบกับ 1 จาน)
+        function scaleMeal(meal, factor) {
+            const out = { ...meal };
+            ['calories', 'protein_g', 'carbs_g', 'fat_g', 'sugar_g', 'sodium_mg'].forEach(k => {
+                if (out[k] === undefined || out[k] === null) return;
+                const v = (Number(out[k]) || 0) * factor;
+                out[k] = (k === 'calories' || k === 'sodium_mg') ? Math.round(v) : Math.round(v * 10) / 10;
+            });
+            out.portion = (Number(meal.portion) || 1) * factor;
+            return out;
+        }
+
+        function oneServing(meal) {
+            return scaleMeal(meal, 1 / (Number(meal.portion) || 1));
+        }
+
         // แผ่นเลือกช่วงมื้อก่อนบันทึกซ้ำ (ปุ่มที่ตรงกับเวลาตอนนี้จะเน้นไว้)
         function openMealPeriodSheet(source) {
+            let portion = 1;
             const auto = getAutoMealTypeByCurrentTime();
             const sheet = document.createElement('div');
             sheet.id = 'mealPeriodSheet';
@@ -6629,7 +6765,25 @@ Script.complete();`;
             panel.className = 'w-full max-w-md bg-zinc-900 border-t border-zinc-800 rounded-t-2xl p-4 pb-[max(env(safe-area-inset-bottom),16px)] space-y-3';
             const title = document.createElement('div');
             title.className = 'text-sm text-white truncate';
-            title.textContent = `${source.name} ${Number(source.calories) || 0} kcal`;
+            const showTitle = () => { title.textContent = `${source.name} ${scaleMeal(source, portion).calories || 0} kcal`; };
+            showTitle();
+
+            const portions = document.createElement('div');
+            portions.className = 'grid grid-cols-4 gap-2';
+            const paint = () => [...portions.children].forEach(b => {
+                const on = Number(b.dataset.p) === portion;
+                b.className = 'h-10 rounded-lg text-xs border ' + (on ? 'bg-zinc-700 border-zinc-500 text-white' : 'bg-zinc-950 border-zinc-800 text-slate-400');
+                b.setAttribute('aria-pressed', String(on));
+            });
+            [[0.5, '½ จาน'], [1, '1 จาน'], [1.5, '1½ จาน'], [2, '2 จาน']].forEach(([p, label]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.p = p;
+                b.textContent = label;
+                b.onclick = () => { portion = p; paint(); showTitle(); };
+                portions.appendChild(b);
+            });
+            paint();
             const hint = document.createElement('div');
             hint.className = 'text-xs text-slate-400';
             hint.textContent = 'บันทึกเป็นมื้อไหน';
@@ -6641,7 +6795,7 @@ Script.complete();`;
                 b.type = 'button';
                 b.className = 'h-12 rounded-xl text-sm border ' + (type === auto ? 'bg-brand-500 border-brand-500 text-zinc-950 font-medium' : 'bg-zinc-950 border-zinc-800 text-slate-100');
                 b.textContent = label;
-                b.onclick = () => { sheet.remove(); logMealAgain(source, type); };
+                b.onclick = () => { sheet.remove(); logMealAgain(scaleMeal(source, portion), type); };
                 grid.appendChild(b);
             });
 
@@ -6651,7 +6805,7 @@ Script.complete();`;
             cancel.textContent = 'ยกเลิก';
             cancel.onclick = () => sheet.remove();
 
-            panel.append(title, hint, grid, cancel);
+            panel.append(title, portions, hint, grid, cancel);
             sheet.appendChild(panel);
             document.body.appendChild(sheet);
         }
