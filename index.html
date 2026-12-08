@@ -578,6 +578,16 @@
                 </div>
             </div>
 
+            <!-- สรุปรายสัปดาห์จาก AI -->
+            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
+                <div class="flex justify-between items-center gap-2">
+                    <span class="text-xs font-medium text-slate-400">สรุป 7 วันจาก AI</span>
+                    <span id="weeklySummaryRange" class="text-[11px] text-slate-500"></span>
+                </div>
+                <div id="weeklySummaryText" class="text-xs text-slate-300 leading-relaxed"></div>
+                <button type="button" id="weeklySummaryBtn" onclick="generateWeeklySummary()" class="w-full py-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium disabled:opacity-60">สรุปให้หน่อย</button>
+            </div>
+
             <!-- บันทึกน้ำหนัก -->
             <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
                 <div class="flex justify-between items-center gap-2">
@@ -2308,7 +2318,7 @@
             html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="font-medium text-white">$1</strong>');
             html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-zinc-800 text-brand-400 font-mono text-[11px]">$1</code>');
             html = html.replace(/^[•\-\*]\s+(.*)$/gm, '<li class="ml-4 list-disc text-slate-300">$1</li>');
-            html = html.replace(/^(\d+)\.\s+(.*)$/gm, '<li class="ml-4 list-decimal text-slate-300"><span class="font-semibold text-brand-400">$1.</span> $2</li>');
+            html = html.replace(/^(\d+)\.\s+(.*)$/gm, '<li class="ml-4 list-none text-slate-300"><span class="font-semibold text-brand-400">$1.</span> $2</li>');
             html = html.replace(/\n/g, '<br>');
             return html;
         }
@@ -3256,6 +3266,82 @@
             renderInsightsViewBase();
             try { renderTrendChart(); } catch (e) { console.warn('trend chart', e); }
             try { renderWeightCard(); } catch (e) { console.warn('weight card', e); }
+            try { renderWeeklySummary(); } catch (e) { console.warn('weekly summary', e); }
+        }
+
+        // ---------- สรุปรายสัปดาห์: 7 วันล่าสุดถึงเมื่อวาน (วันนี้ยังกินไม่ครบ) ----------
+        const STORAGE_WEEKLY = 'calsnap_v1_weekly_summary';
+
+        // คืน null ถ้าช่วงนั้นไม่มีบันทึกเลย
+        function buildWeeklyPrompt() {
+            const days = [];
+            for (let i = 7; i >= 1; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                days.push(getLocalDateString(d));
+            }
+            let logged = 0;
+            const lines = days.map(date => {
+                const list = meals.filter(m => m.date === date);
+                if (!list.length) return `${date}: ไม่ได้บันทึก`;
+                logged++;
+                const sum = k => Math.round(list.reduce((t, m) => t + (Number(m[k]) || 0), 0));
+                const names = list.slice(0, 8).map(m => String(m.name).slice(0, 40)).join(', ');
+                return `${date}: ${sum('calories')} kcal, P ${sum('protein_g')}g, C ${sum('carbs_g')}g, F ${sum('fat_g')}g, น้ำตาล ${sum('sugar_g')}g, โซเดียม ${sum('sodium_mg')}mg | ${names}`;
+            });
+            if (!logged) return null;
+
+            const since = new Date();
+            since.setDate(since.getDate() - 30);
+            const weights = loadWeights().filter(w => w.date >= getLocalDateString(since)).map(w => `${w.date} ${w.kg}kg`).join(', ');
+            const t = getMacroTargets(config.goal);
+            const prompt = `สรุปการกิน 7 วันของฉัน
+เป้าต่อวัน: ${t.goal} kcal, โปรตีน ${t.protein}g, น้ำตาลไม่เกิน ${t.sugar}g, โซเดียมไม่เกิน ${t.sodium}mg
+${lines.join('\n')}
+น้ำหนัก 30 วันล่าสุด: ${weights || 'ไม่มีข้อมูล'}
+
+ตอบสั้นไม่เกิน 150 คำ มี 3 หัวข้อ: **ภาพรวม**, **จุดที่ควรแก้** (บอกวันและเมนู), **สัปดาห์หน้าลองทำ** (ไม่เกิน 3 ข้อ)
+วันที่ "ไม่ได้บันทึก" ห้ามนับเป็นกิน 0 และถ้าข้อมูลน้อยให้บอกตรงๆ`;
+            return { prompt, from: days[0], to: days[6], logged };
+        }
+
+        function renderWeeklySummary() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(STORAGE_WEEKLY)); } catch (e) {}
+            const short = d => `${d.slice(8)}/${d.slice(5, 7)}`;
+            document.getElementById('weeklySummaryRange').textContent = saved ? `${short(saved.from)} - ${short(saved.to)}` : '';
+            document.getElementById('weeklySummaryText').innerHTML = saved ? formatChatMarkdown(saved.text) : '';
+            document.getElementById('weeklySummaryBtn').textContent = saved ? 'สรุปใหม่' : 'สรุปให้หน่อย';
+        }
+
+        async function generateWeeklySummary() {
+            const week = buildWeeklyPrompt();
+            if (!week) { showToast('7 วันที่ผ่านมายังไม่มีบันทึกให้สรุป'); return; }
+            const btn = document.getElementById('weeklySummaryBtn');
+            btn.disabled = true;
+            btn.textContent = 'AI กำลังสรุป...';
+            try {
+                let profile = {};
+                try { profile = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || {}; } catch (e) {}
+                const res = await apiFetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: week.prompt }],
+                        model: config.model,
+                        apiKey: config.apiKey || '',
+                        context: { targets: getMacroTargets(config.goal), userProfile: profile }
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.reply) throw new Error(data.error || `Server HTTP ${res.status}`);
+                localStorage.setItem(STORAGE_WEEKLY, JSON.stringify({ from: week.from, to: week.to, text: data.reply }));
+            } catch (err) {
+                showToast('สรุปไม่สำเร็จ: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                renderWeeklySummary();
+            }
         }
 
         // ---------- น้ำหนักตัว: [{ date, kg }] วันละ 1 ค่า เรียงจากเก่าไปใหม่ ----------
