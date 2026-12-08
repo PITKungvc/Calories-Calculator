@@ -1,4 +1,4 @@
-import { isRateLimited } from './_guard.js';
+import { isRateLimited, geminiModels, GEMINI_BUDGET_MS, GEMINI_ATTEMPT_MS } from './_guard.js';
 import { identify, consumeQuota } from './_auth.js';
 
 export const config = {
@@ -91,20 +91,7 @@ ${mealSummaryText}
 3. ใช้การจัดรูปแบบ Markdown (เช่น ตัวหนา **คำสำคัญ** หรือ Bullet point) ให้อ่านง่ายบนจอมือถือ ห้ามตอบน้ำท่วมทุ่ง
 4. ให้กำลังใจและคำแนะนำที่เป็นมิตร`;
 
-    let cleanModel = (model || '').trim();
-    if (!cleanModel || cleanModel.includes('2.5') || cleanModel.includes('3.0')) {
-      cleanModel = 'gemini-3-flash-preview';
-    }
-
-    const candidateModels = [
-      cleanModel,
-      'gemini-3-flash-preview',
-      'gemini-3.5-flash',
-      'gemini-3.6-flash',
-      'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest'
-    ].filter(Boolean);
-    const modelsToTry = [...new Set(candidateModels)];
+    const modelsToTry = geminiModels(model);
 
     // จัดโครงสร้างให้สลับ role: 'user' และ 'model' ตามข้อกำหนดของ Gemini API
     const contents = [
@@ -141,12 +128,15 @@ ${mealSummaryText}
     }
 
     let lastError = null;
+    const deadline = Date.now() + GEMINI_BUDGET_MS;
 
     for (const currentModel of modelsToTry) {
+      const attemptMs = Math.min(GEMINI_ATTEMPT_MS, deadline - Date.now());
+      if (attemptMs < 1000) break;
       const method = stream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:${method}key=${apiKey}`;
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), attemptMs);
 
       try {
         const response = await fetch(endpoint, {
@@ -185,7 +175,7 @@ ${mealSummaryText}
         clearTimeout(timeoutId);
         // ส่งข้อความออกไปแล้วบางส่วน จะลองโมเดลอื่นต่อไม่ได้
         if (res.headersSent) return res.end();
-        lastError = err.name === 'AbortError' ? `${currentModel} timed out after 15s` : err.message;
+        lastError = err.name === 'AbortError' ? `${currentModel} timed out` : err.message;
         console.warn(`[Gemini Chat] ${currentModel} exception: ${lastError}`);
       }
     }

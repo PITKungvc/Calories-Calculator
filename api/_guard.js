@@ -24,3 +24,21 @@ export function isRateLimited(req) {
   }
   return recent.length > MAX_REQUESTS;
 }
+
+// เผื่อเวลาให้ตอบ JSON ได้ก่อน Vercel ตัดฟังก์ชันที่ 30 วินาที
+export const GEMINI_BUDGET_MS = 26000;
+export const GEMINI_ATTEMPT_MS = 12000;
+
+// รุ่น lite ตอบเร็วและไม่ค่อยล่ม จึงเป็นตัวสำรองลำดับแรก
+export function geminiModels(requested) {
+  let first = (requested || '').trim();
+  if (!first || first.includes('2.5') || first.includes('3.0')) first = 'gemini-3-flash-preview';
+  return [...new Set([
+    first,
+    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3-flash-preview',
+    'gemini-3.5-flash',
+    'gemini-3.6-flash'
+  ])];
+}
