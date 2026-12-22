@@ -1,32 +1,32 @@
 {
   "manifest.json": {
-    "mtime": 1792744530.7797008,
-    "seen": 1792744851.3054833,
-    "ast_hash": "169b77b72c4b713a0d67cc5aa121bf37",
+    "mtime": 1797905892.5679016,
+    "seen": 1797905933.314838,
+    "ast_hash": "5fe3f7863a818a2888880dae63b8f896",
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1792698685.1275067,
-    "seen": 1792698788.4467094,
-    "ast_hash": "d1f56762094d119f84de5680f9d31f22",
+    "mtime": 1797905892.5704985,
+    "seen": 1797905933.314838,
+    "ast_hash": "65924463621604922f9ff386554ec2d6",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1793680618.4731114,
-    "seen": 1793680636.9890475,
-    "ast_hash": "d2ee09c2651a93c04993f05962d32057",
+    "mtime": 1797905918.9665685,
+    "seen": 1797905933.314838,
+    "ast_hash": "e3a555a3ed3b21ea7c508c3334bf02ec",
     "semantic_hash": ""
   },
   "api/analyze.js": {
-    "mtime": 1792768334.6159854,
-    "seen": 1792768432.5485075,
-    "ast_hash": "ea2e27643ffd34f5f11f97b8e4db017a",
+    "mtime": 1797905892.5567708,
+    "seen": 1797905933.3138359,
+    "ast_hash": "4f0788eb46b0bea31ddda0df971840e0",
     "semantic_hash": ""
   },
   "api/products.js": {
-    "mtime": 1792735884.0408547,
-    "seen": 1792736096.7893891,
-    "ast_hash": "f0d07446a6f8f311e996b0a64dfec6a4",
+    "mtime": 1797905892.5583692,
+    "seen": 1797905933.3138359,
+    "ast_hash": "8563dff935a673b416e58dd72ec93ee9",
     "semantic_hash": ""
   },
   "data/products.js": {
@@ -48,21 +48,117 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1792744537.5151145,
-    "seen": 1792744851.3054833,
-    "ast_hash": "66249b68a7842e90f979ffa4e2e894d2",
+    "mtime": 1797905892.569474,
+    "seen": 1797905933.314838,
+    "ast_hash": "45e41d66891f0f78e67aaf9d93772edc",
     "semantic_hash": ""
   },
   "api/chat.js": {
-    "mtime": 1792772052.5494037,
-    "seen": 1792772414.4012158,
-    "ast_hash": "9da92c1f7907b3cdf7472c2606875580",
+    "mtime": 1797905892.557856,
+    "seen": 1797905933.3138359,
+    "ast_hash": "85f1d223309f02fe6de50037fd301071",
     "semantic_hash": ""
   },
   "api/widget.js": {
-    "mtime": 1792785236.1995265,
-    "seen": 1792785417.0458493,
-    "ast_hash": "d354881445547faee10cfca751a31fcf",
+    "mtime": 1797905892.5599196,
+    "seen": 1797905933.3138359,
+    "ast_hash": "da0522c7cee9a9b5dc7931fdde275f97",
+    "semantic_hash": ""
+  },
+  "api/_auth.js": {
+    "mtime": 1797905892.555741,
+    "seen": 1797905933.3138359,
+    "ast_hash": "31c2585f15c97759fc56e66e6c892071",
+    "semantic_hash": ""
+  },
+  "api/_guard.js": {
+    "mtime": 1797905892.555741,
+    "seen": 1797905933.3138359,
+    "ast_hash": "834bb9275d9e0b4c3277208dca9854f5",
+    "semantic_hash": ""
+  },
+  "api/_store.js": {
+    "mtime": 1797905892.5562468,
+    "seen": 1797905933.3138359,
+    "ast_hash": "8e3e5a07e057dc8983e0ac19b285c73f",
+    "semantic_hash": ""
+  },
+  "api/keepalive.js": {
+    "mtime": 1797905892.557856,
+    "seen": 1797905933.3138359,
+    "ast_hash": "b9e7f44b06536b77850de14072d91634",
+    "semantic_hash": ""
+  },
+  "api/quicklog.js": {
+    "mtime": 1797905892.5588777,
+    "seen": 1797905933.3138359,
+    "ast_hash": "9692c327d548cfcbba197395d6f6af53",
+    "semantic_hash": ""
+  },
+  "api/summary.js": {
+    "mtime": 1797905892.5588777,
+    "seen": 1797905933.3138359,
+    "ast_hash": "2d0d57101f9c1ebd9490fdbe71b0f485",
+    "semantic_hash": ""
+  },
+  "api/sync.js": {
+    "mtime": 1797905892.5593946,
+    "seen": 1797905933.3138359,
+    "ast_hash": "1e97ee7844c4c930f4b3f6113a767cb5",
+    "semantic_hash": ""
+  },
+  "tests/auth.test.mjs": {
+    "mtime": 1797905892.5699894,
+    "seen": 1797905933.314838,
+    "ast_hash": "df5248a190e3bb1c20def516ac888d1f",
+    "semantic_hash": ""
+  },
+  "tests/endpoints.test.mjs": {
+    "mtime": 1797905892.5699894,
+    "seen": 1797905933.314838,
+    "ast_hash": "84a45c437f2fb15a61ba7681da69240f",
+    "semantic_hash": ""
+  },
+  "docs/google-login-setup.md": {
+    "mtime": 1797905892.5604327,
+    "seen": 1797905933.314838,
+    "ast_hash": "48ccf50b6677c9869d451498f75d34fb",
+    "semantic_hash": ""
+  },
+  "docs/ios-shortcuts.md": {
+    "mtime": 1797905892.5610263,
+    "seen": 1797905933.314838,
+    "ast_hash": "7f0912e21a9914126c666bc4615c694f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-08-google-login.md": {
+    "mtime": 1797905892.5620582,
+    "seen": 1797905933.314838,
+    "ast_hash": "bd6c02abfb9247a993440810b72f6118",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-08-google-login-design.md": {
+    "mtime": 1797905892.5625758,
+    "seen": 1797905933.314838,
+    "ast_hash": "85a6c7c0c565d00205ff21f3b7992c35",
+    "semantic_hash": ""
+  },
+  "apple-touch-icon.png": {
+    "mtime": 1797905892.5599196,
+    "seen": 1797905933.314838,
+    "ast_hash": "241c7fc889d6bf64301305e50bc21ac9",
+    "semantic_hash": ""
+  },
+  "icon-192.png": {
+    "mtime": 1797905892.5636249,
+    "seen": 1797905933.314838,
+    "ast_hash": "f6c8952fee5709345ad8424ddf50f3e1",
+    "semantic_hash": ""
+  },
+  "icon-512.png": {
+    "mtime": 1797905892.5641863,
+    "seen": 1797905933.314838,
+    "ast_hash": "a8115cbfb20cf98b3e8ff8d67aba49cd",
     "semantic_hash": ""
   }
 }
