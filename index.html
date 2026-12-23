@@ -3214,8 +3214,8 @@
             if (sugarBar) {
                 sugarBar.style.width = `${sugarPct}%`;
                 if (totalSugar > targets.sugar) {
-                    sugarBar.className = "bg-rose-500 h-full rounded-full transition duration-500";
-                    document.getElementById('sugarLimitText').innerHTML = `<span class="text-rose-400 font-medium">เกิน ${Math.round((totalSugar - targets.sugar) * 10) / 10}g </span>`;
+                    sugarBar.className = (calmMode ? "bg-amber-400" : "bg-rose-500") + " h-full rounded-full transition duration-500";
+                    document.getElementById('sugarLimitText').innerHTML = `<span class="${calmMode ? 'text-amber-400' : 'text-rose-400'} font-medium">เกิน ${Math.round((totalSugar - targets.sugar) * 10) / 10}g </span>`;
                 } else {
                     sugarBar.className = "bg-purple-400 h-full rounded-full transition duration-500";
                     document.getElementById('sugarLimitText').innerText = `ไม่เกิน ${targets.sugar}g`;
@@ -3227,8 +3227,8 @@
             if (sodiumBar) {
                 sodiumBar.style.width = `${sodiumPct}%`;
                 if (totalSodium > targets.sodium) {
-                    sodiumBar.className = "bg-rose-500 h-full rounded-full transition duration-500";
-                    document.getElementById('sodiumLimitText').innerHTML = `<span class="text-rose-400 font-medium">เกิน ${Math.round(totalSodium - targets.sodium).toLocaleString()}mg </span>`;
+                    sodiumBar.className = (calmMode ? "bg-amber-400" : "bg-rose-500") + " h-full rounded-full transition duration-500";
+                    document.getElementById('sodiumLimitText').innerHTML = `<span class="${calmMode ? 'text-amber-400' : 'text-rose-400'} font-medium">เกิน ${Math.round(totalSodium - targets.sodium).toLocaleString()}mg </span>`;
                 } else {
                     sodiumBar.className = "bg-sky-400 h-full rounded-full transition duration-500";
                     document.getElementById('sodiumLimitText').innerText = `ไม่เกิน ${targets.sodium.toLocaleString()}mg`;
@@ -3441,7 +3441,7 @@
         // TAB 2: HISTORY VIEW LOGIC
         // ==========================================
         function navigateHistoryDate(offsetDays) {
-            const date = new Date(selectedHistoryDate);
+            const date = new Date(selectedHistoryDate + 'T12:00:00');
             date.setDate(date.getDate() + offsetDays);
             selectedHistoryDate = getLocalDateString(date);
             document.getElementById('historyDateInput').value = selectedHistoryDate;
@@ -3456,7 +3456,7 @@
             if (selectedHistoryDate === todayStr) {
                 labelEl.innerText = 'วันนี้';
             } else {
-                const dateObj = new Date(selectedHistoryDate);
+                const dateObj = new Date(selectedHistoryDate + 'T12:00:00');
                 labelEl.innerText = dateObj.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
             }
 
@@ -3822,10 +3822,25 @@ ${lines.join('\n')}
             const date = document.getElementById('weightDate').value;
             const kg = Math.round(Number(document.getElementById('weightKg').value) * 10) / 10;
             if (!date || !(kg >= 20 && kg <= 300)) return;
-            storeWeights([...loadWeights().filter(w => w.date !== date), { date, kg }]);
+            const updated = [...loadWeights().filter(w => w.date !== date), { date, kg }];
+            storeWeights(updated);
+
+            // ซิงก์น้ำหนักล่าสุดเข้าหน้าโปรไฟล์ + เป้าน้ำดื่มอัตโนมัติ (ไม่ทับ config.goal ที่ตั้งไว้)
+            const latest = loadWeights().slice(-1)[0];
+            if (latest && latest.date === date) {
+                try {
+                    const prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}') || {};
+                    prof.weight = latest.kg;
+                    localStorage.setItem(STORAGE_PROFILE, JSON.stringify(prof));
+                    const wInput = document.getElementById('userWeight');
+                    if (wInput) wInput.value = latest.kg;
+                    renderWaterTracker();
+                } catch (e) {}
+            }
+
             document.getElementById('weightKg').value = '';
             document.getElementById('weightKg').blur();
-            showToast(`บันทึกน้ำหนัก ${kg} kg แล้ว`);
+            showToast(`บันทึกน้ำหนัก ${kg} kg และอัปเดตโปรไฟล์แล้ว`);
         }
 
         function renderWeightCard() {
@@ -5225,6 +5240,13 @@ ${lines.join('\n')}
             document.getElementById('editF').value = product.fat_g;
             document.getElementById('editSugar').value = product.sugar_g || 0;
             document.getElementById('editSodium').value = product.sodium_mg || 0;
+            const fiberEl = document.getElementById('editFiber');
+            if (fiberEl) fiberEl.value = product.fiber_g || 0;
+            currentEditingMealId = null;
+            initReviewModifiers({
+                cal: product.calories, p: product.protein_g, c: product.carbs_g, f: product.fat_g,
+                sugar: product.sugar_g, sodium: product.sodium_mg, fiber: product.fiber_g, items: []
+            });
 
             currentScanMeta = {
                 is_official: true,
@@ -6856,6 +6878,13 @@ Script.complete();`;
             document.getElementById('editF').value = product.fat_g || 0;
             document.getElementById('editSugar').value = product.sugar_g || 0;
             document.getElementById('editSodium').value = product.sodium_mg || 0;
+            const fiberEl = document.getElementById('editFiber');
+            if (fiberEl) fiberEl.value = product.fiber_g || 0;
+            currentEditingMealId = null;
+            initReviewModifiers({
+                cal: product.calories, p: product.protein_g, c: product.carbs_g, f: product.fat_g,
+                sugar: product.sugar_g, sodium: product.sodium_mg, fiber: product.fiber_g, items: []
+            });
 
             currentScanMeta = {
                 is_official: !!product.is_official,
