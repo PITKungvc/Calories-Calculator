@@ -2024,24 +2024,6 @@
             const savedMeals = localStorage.getItem(STORAGE_MEALS) || localStorage.getItem('kalguroo_v3_meals');
             if (savedMeals) meals = JSON.parse(savedMeals);
 
-            // Auto-heal: แก้ไขวันที่ของมื้ออาหารที่บันทึกหลังเที่ยงคืนแต่ติดบั๊ก UTC ย้อนกลับเป็นเมื่อวาน
-            let mealsFixed = false;
-            meals.forEach(m => {
-                if (m.id && m.id.startsWith('meal_')) {
-                    const ts = Number(m.id.replace('meal_', ''));
-                    if (ts && !isNaN(ts) && Date.now() - ts < 48 * 3600 * 1000) {
-                        const correctLocalDate = getLocalDateString(new Date(ts));
-                        if (m.date !== correctLocalDate) {
-                            m.date = correctLocalDate;
-                            mealsFixed = true;
-                        }
-                    }
-                }
-            });
-            if (mealsFixed) {
-                localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
-            }
-
             // Init Profile
             loadUserProfile();
 
