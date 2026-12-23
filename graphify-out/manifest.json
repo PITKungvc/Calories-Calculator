@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798031050.869483,
-    "seen": 1798031063.177404,
-    "ast_hash": "bf70fe6de867a89078bdecbbab1a54ba",
+    "mtime": 1798031126.1027808,
+    "seen": 1798031144.8719947,
+    "ast_hash": "d5ca04fb682fb64f6fc08c3abadc4967",
     "semantic_hash": ""
   },
   "api/analyze.js": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797905892.569474,
-    "seen": 1797905933.314838,
-    "ast_hash": "45e41d66891f0f78e67aaf9d93772edc",
+    "mtime": 1798031126.0349004,
+    "seen": 1798031144.870001,
+    "ast_hash": "b7a1e7e20f8b3b78b313287ad30d2cf2",
     "semantic_hash": ""
   },
   "api/chat.js": {
@@ -183,6 +183,12 @@
     "mtime": 1798002271.6331904,
     "seen": 1798002287.8538506,
     "ast_hash": "8971d8f8e4b33b25f333a30d7700bd06",
+    "semantic_hash": ""
+  },
+  "js/adaptive-tdee.js": {
+    "mtime": 1798031125.9292758,
+    "seen": 1798031144.870001,
+    "ast_hash": "ae9132985aa3f3f807d256201ce7f648",
     "semantic_hash": ""
   }
 }

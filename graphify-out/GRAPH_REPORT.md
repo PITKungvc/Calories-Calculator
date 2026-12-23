@@ -1,17 +1,17 @@
 # Graph Report - kalguroo-app  (2026-12-23)
 
 ## Corpus Check
-- 27 files · ~42,513 words
+- 28 files · ~44,642 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 151 nodes · 251 edges · 12 communities (11 shown, 1 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.95)
+- 156 nodes · 258 edges · 13 communities (12 shown, 1 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 10 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0b5a27bf`
+- Built from commit: `a6d42349`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,6 +28,7 @@
 - package.json
 - CalSnap บน iPhone: แจ้งเตือนมื้ออาหาร และบันทึกมื้อด้วย Action Button
 - ตั้งค่า Google Login (ทำครั้งเดียว)
+- adaptive-tdee.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `identify()` - 20 edges
@@ -56,7 +57,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (12 total, 1 thin omitted)
+## Communities (13 total, 1 thin omitted)
 
 ### Community 0 - "manifest.json"
 Cohesion: 0.17
@@ -102,6 +103,10 @@ Nodes (7): 1. แจ้งเตือนมื้ออาหาร (พร้�
 Cohesion: 0.33
 Nodes (5): 1. Google Cloud — https://console.cloud.google.com, 2. Supabase — https://supabase.com/dashboard/project/fhbyqjqzktbtsirbksax, 3. ก่อนเปิดใช้จริง, ตั้งค่า Google Login (ทำครั้งเดียว), เพิ่ม / ลบคน
 
+### Community 12 - "adaptive-tdee.js"
+Cohesion: 0.70
+Nodes (4): computeAdaptiveTDEE(), formatDateUTC(), goalOffsetFromMode(), parseDateUTC()
+
 ## Knowledge Gaps
 - **6 isolated node(s):** `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics`, `@capacitor/ios`, `@capacitor/local-notifications` (+1 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 82 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -111,13 +116,13 @@ Nodes (5): 1. Google Cloud — https://console.cloud.google.com, 2. Supabase —
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `File Structure` to `CalSnap: Google login และแยกข้อมูลรายคน`?**
-  _High betweenness centrality (0.137) - this node is a cross-community bridge._
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **What connects `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics` to the rest of the system?**
   _6 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `endpoints.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
 - **Why does `ฝั่งเซิร์ฟเวอร์` connect `CalSnap: Google login และแยกข้อมูลรายคน` to `File Structure`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
 - **Should `CalSnap: Google login และแยกข้อมูลรายคน` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
