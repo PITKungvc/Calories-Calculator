@@ -1,0 +1,24 @@
+{
+  "appId": "com.calsnap.ai",
+  "appName": "CalSnap AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://kalguroo-ai.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "kalguroo-ai.vercel.app",
+      "*.supabase.co"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0e0e10",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0e0e10"
+    }
+  }
+}

@@ -1,17 +1,17 @@
-# Graph Report - kalguroo-app  (2026-12-22)
+# Graph Report - kalguroo-app  (2026-12-23)
 
 ## Corpus Check
-- 25 files · ~41,071 words
+- 27 files · ~41,533 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 133 nodes · 234 edges · 12 communities (11 shown, 1 thin omitted)
+- 151 nodes · 251 edges · 12 communities (11 shown, 1 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `143035b9`
+- Built from commit: `0fca736f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,7 +25,7 @@
 - endpoints.test.mjs
 - identify
 - CalSnap: Google login และแยกข้อมูลรายคน
-- auth.test.mjs
+- package.json
 - CalSnap บน iPhone: แจ้งเตือนมื้ออาหาร และบันทึกมื้อด้วย Action Button
 - ตั้งค่า Google Login (ทำครั้งเดียว)
 
@@ -48,10 +48,10 @@
   docs/superpowers/specs/2026-12-08-google-login-design.md → scripts/scrape_7eleven.js
 - `Task 3: ใช้ตัวตนในทุก endpoint` --references--> `identify()`  [INFERRED]
   docs/superpowers/plans/2026-12-08-google-login.md → api/_auth.js
-- `Task 3: ใช้ตัวตนในทุก endpoint` --references--> `consumeQuota()`  [INFERRED]
-  docs/superpowers/plans/2026-12-08-google-login.md → api/_auth.js
-- `File Structure` --references--> `clientIp()`  [INFERRED]
-  docs/superpowers/plans/2026-12-08-google-login.md → api/_guard.js
+- `Global Constraints` --references--> `main()`  [INFERRED]
+  docs/superpowers/plans/2026-12-08-google-login.md → scripts/scrape_7eleven.js
+- `Task 1: ด่าน iPhone (หน้าทดลอง login)` --references--> `main()`  [INFERRED]
+  docs/superpowers/plans/2026-12-08-google-login.md → scripts/scrape_7eleven.js
 
 ## Import Cycles
 - None detected.
@@ -71,16 +71,16 @@ Cohesion: 0.60
 Nodes (3): handler(), matchOfficialProduct(), OFFICIAL_PRODUCTS
 
 ### Community 3 - "File Structure"
-Cohesion: 0.13
-Nodes (14): File Structure, Global Constraints, Google Login Implementation Plan, Review Focus, Task 1: ด่าน iPhone (หน้าทดลอง login), Task 2: ตัวตนและโควตาฝั่งเซิร์ฟเวอร์, Task 3: ใช้ตัวตนในทุก endpoint, Task 4: ฝั่งแอป (+6 more)
+Cohesion: 0.18
+Nodes (9): Global Constraints, Google Login Implementation Plan, Review Focus, Task 1: ด่าน iPhone (หน้าทดลอง login), DATA_FILE, __dirname, __filename, main() (+1 more)
 
 ### Community 5 - "analyze.js"
-Cohesion: 0.28
-Nodes (13): config, handler(), consumeQuota(), config, handler(), pipeGeminiStream(), clientIp(), GEMINI_ATTEMPT_MS (+5 more)
+Cohesion: 0.20
+Nodes (18): config, handler(), consumeQuota(), config, handler(), pipeGeminiStream(), clientIp(), GEMINI_ATTEMPT_MS (+10 more)
 
 ### Community 6 - "endpoints.test.mjs"
-Cohesion: 0.18
-Nodes (8): getThaiDateShort(), handler(), widgetCache, call(), calls, friend, mockRes(), owner
+Cohesion: 0.11
+Nodes (12): getThaiDateShort(), handler(), widgetCache, bearer, calls, json(), stub(), call() (+4 more)
 
 ### Community 7 - "identify"
 Cohesion: 0.28
@@ -90,9 +90,9 @@ Nodes (16): base(), deny(), identify(), OWNER, handler(), config, handler(), ban
 Cohesion: 0.12
 Nodes (16): CalSnap: Google login และแยกข้อมูลรายคน, ควรรู้, งานที่เจ้าของต้องทำเอง, ฐานข้อมูล, ด่านแรก: ลองบน iPhone ก่อนทำที่เหลือ, ถือว่าล้มเหลว ถ้า, ทำไม, ทดสอบ (+8 more)
 
-### Community 9 - "auth.test.mjs"
-Cohesion: 0.25
-Nodes (4): bearer, calls, json(), stub()
+### Community 9 - "package.json"
+Cohesion: 0.11
+Nodes (17): dependencies, @capacitor/cli, @capacitor/core, @capacitor/haptics, @capacitor/ios, @capacitor/local-notifications, @capacitor/status-bar, description (+9 more)
 
 ### Community 10 - "CalSnap บน iPhone: แจ้งเตือนมื้ออาหาร และบันทึกมื้อด้วย Action Button"
 Cohesion: 0.25
@@ -103,16 +103,22 @@ Cohesion: 0.33
 Nodes (5): 1. Google Cloud — https://console.cloud.google.com, 2. Supabase — https://supabase.com/dashboard/project/fhbyqjqzktbtsirbksax, 3. ก่อนเปิดใช้จริง, ตั้งค่า Google Login (ทำครั้งเดียว), เพิ่ม / ลบคน
 
 ## Knowledge Gaps
+- **6 isolated node(s):** `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics`, `@capacitor/ios`, `@capacitor/local-notifications` (+1 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 82 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `File Structure` to `CalSnap: Google login และแยกข้อมูลรายคน`?**
-  _High betweenness centrality (0.177) - this node is a cross-community bridge._
-- **Should `File Structure` be split into smaller, more focused modules?**
-  _Cohesion score 0.13071895424836602 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
+- **What connects `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics` to the rest of the system?**
+  _6 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `endpoints.test.mjs` be split into smaller, more focused modules?**
+  _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
 - **Why does `ฝั่งเซิร์ฟเวอร์` connect `CalSnap: Google login และแยกข้อมูลรายคน` to `File Structure`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+  _High betweenness centrality (0.120) - this node is a cross-community bridge._
 - **Should `CalSnap: Google login และแยกข้อมูลรายคน` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._

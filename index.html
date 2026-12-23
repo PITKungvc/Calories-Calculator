@@ -7292,6 +7292,14 @@ Script.complete();`;
             window.visualViewport?.addEventListener('resize', () => { if (isTyping()) revealTypingField(); });
         }
 
+        // Native iOS Haptic Feedback (ทำงานอัตโนมัติเมื่อเปิดผ่านแอป Capacitor บน iPhone)
+        document.addEventListener('pointerdown', (e) => {
+            if (!window.Capacitor?.Plugins?.Haptics) return;
+            if (e.target.closest('button:not(:disabled), [role="button"]')) {
+                window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+            }
+        }, { passive: true });
+
         window.onload = initApp;
     </script>
 </body>

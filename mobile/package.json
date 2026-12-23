@@ -1,0 +1,14 @@
+{
+  "name": "calsnap-ios-wrapper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor iOS Native Wrapper for CalSnap AI (SideStore / AltStore)",
+  "dependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/haptics": "^6.0.2",
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.1",
+    "@capacitor/status-bar": "^6.0.2"
+  }
+}
