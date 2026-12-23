@@ -489,11 +489,19 @@
 
             <!-- Today Food Items List -->
             <div class="space-y-3 pt-1">
-                <div class="flex justify-between items-center px-1">
+                <div class="flex justify-between items-center gap-2 px-1">
                     <h3 class="font-semibold text-sm tracking-wide text-white uppercase flex items-center gap-1.5">
                         <i class="ph-bold ph-fork-knife text-brand-500"></i> มื้ออาหารวันนี้
                     </h3>
-                    <span id="itemCountDisplay" class="text-xs text-slate-400 font-medium">0 รายการ</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openCombosModal()" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-medium text-brand-400 hover:border-brand-500/40 flex items-center gap-1">
+                            <i class="ph-bold ph-stack"></i> ชุดโปรด
+                        </button>
+                        <button type="button" onclick="copyYesterdayMeals()" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-medium text-slate-300 hover:text-white flex items-center gap-1">
+                            <i class="ph-bold ph-copy"></i> กินเหมือนเมื่อวาน
+                        </button>
+                        <span id="itemCountDisplay" class="text-xs text-slate-400 font-medium">0 รายการ</span>
+                    </div>
                 </div>
                 <div id="mealList" class="space-y-2"></div>
             </div>
@@ -1542,6 +1550,50 @@
         </div>
     </div>
 
+    <!-- Modal: Saved Meal Combos (ชุดอาหารโปรด - กดทีเดียวลงครบชุด) -->
+    <div id="combosModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center">
+                        <i class="ph-bold ph-stack"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">ชุดอาหารโปรด (Meal Combos)</h3>
+                        <p class="text-[11px] text-slate-400">มัดรวมเมนูที่กินคู่กันประจำ กดทีเดียวลงครบชุด</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCombosModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+
+            <!-- Save Today's Meal Period as Combo -->
+            <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+                <div class="text-[11px] font-medium text-slate-300">สร้างชุดใหม่จากอาหารที่บันทึกวันนี้</div>
+                <div class="flex gap-2">
+                    <select id="comboSourcePeriod" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-2 text-xs text-white outline-none">
+                        <option value="all">ทั้งหมดวันนี้</option>
+                        <option value="breakfast">มื้อเช้า</option>
+                        <option value="lunch">มื้อกลางวัน</option>
+                        <option value="dinner">มื้อเย็น</option>
+                        <option value="snack">ของว่าง</option>
+                    </select>
+                    <input id="comboNameInput" type="text" placeholder="ตั้งชื่อชุด เช่น เซตเช้า 7-11" class="flex-1 min-w-0 bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-brand-500">
+                </div>
+                <button type="button" onclick="saveCurrentAsCombo()" class="w-full py-2 rounded-lg bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold">
+                    บันทึกเป็นชุดอาหารโปรด
+                </button>
+            </div>
+
+            <!-- Saved Combos List -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-medium text-slate-400">ชุดที่บันทึกไว้ (แตะเพื่อลงบันทึกทันที)</div>
+                <div id="savedCombosList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Pre-Meal Menu / GrabFood / Fridge Scanner -->
     <div id="menuScanModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -2061,6 +2113,7 @@
         const STORAGE_MEALS = 'calsnap_v1_meals';
         const STORAGE_PROFILE = 'calsnap_user_profile';
         const STORAGE_WATER = 'calsnap_v1_water';
+        const STORAGE_COMBOS = 'calsnap_v1_combos';
 
         // Helper: ดึงวันที่ตามเวลาเครื่องท้องถิ่น (Local Timezone เช่น ไทย UTC+7) ป้องกันปัญหาหลังเที่ยงคืนกลายเป็นเมื่อวานของ UTC
         function getLocalDateString(d = new Date()) {
@@ -4244,7 +4297,7 @@ ${lines.join('\n')}
         }
 
         // สำรองข้อมูลทั้งหมด (มื้ออาหาร, โปรไฟล์, ตั้งค่า, ธนาคารแคลอรี่, แชต AI)
-        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights'];
+        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights'];
 
         async function backupJsonData() {
             const data = {};
@@ -4426,6 +4479,146 @@ ${lines.join('\n')}
                 pullSync();
             }
         });
+
+        // ==========================================
+        // SAVED MEAL COMBOS & 1-TAP COPY YESTERDAY
+        // ==========================================
+        function loadMealCombos() {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_COMBOS) || '[]');
+                return Array.isArray(list) ? list : [];
+            } catch (e) { return []; }
+        }
+
+        function saveMealCombos(list) {
+            localStorage.setItem(STORAGE_COMBOS, JSON.stringify(list));
+        }
+
+        function openCombosModal() {
+            renderCombosList();
+            document.getElementById('combosModal').classList.remove('hidden');
+        }
+
+        function closeCombosModal() {
+            document.getElementById('combosModal').classList.add('hidden');
+        }
+
+        function saveCurrentAsCombo() {
+            const period = document.getElementById('comboSourcePeriod')?.value || 'all';
+            const nameInput = document.getElementById('comboNameInput');
+            const name = (nameInput?.value || '').trim();
+            const today = getLocalDateString();
+            const source = meals.filter(m => m.date === today && (period === 'all' || m.meal_type === period));
+            if (source.length === 0) {
+                showToast('ยังไม่มีรายการอาหารในช่วงมื้อที่เลือกของวันนี้');
+                return;
+            }
+            const comboName = name || (period === 'all' ? 'เซตอาหารประจำวัน' : `เซต${getMealTypeName(period)}`);
+            const items = source.map(m => ({
+                name: m.name,
+                meal_type: m.meal_type,
+                calories: Number(m.calories) || 0,
+                protein_g: Number(m.protein_g) || 0,
+                carbs_g: Number(m.carbs_g) || 0,
+                fat_g: Number(m.fat_g) || 0,
+                sugar_g: Number(m.sugar_g) || 0,
+                sodium_mg: Number(m.sodium_mg) || 0,
+                fiber_g: Number(m.fiber_g) || 0,
+                is_official: !!m.is_official,
+                source: m.source || 'ชุดอาหารโปรด'
+            }));
+            const combos = loadMealCombos();
+            combos.unshift({
+                id: 'combo_' + Date.now(),
+                name: comboName,
+                totalCal: items.reduce((s, i) => s + i.calories, 0),
+                totalP: Math.round(items.reduce((s, i) => s + i.protein_g, 0)),
+                items
+            });
+            saveMealCombos(combos);
+            if (nameInput) nameInput.value = '';
+            renderCombosList();
+            showToast(`บันทึกชุด "${comboName}" (${items.length} รายการ) แล้ว`);
+        }
+
+        function renderCombosList() {
+            const listEl = document.getElementById('savedCombosList');
+            if (!listEl) return;
+            const combos = loadMealCombos();
+            if (combos.length === 0) {
+                listEl.innerHTML = '<div class="p-4 rounded-xl bg-zinc-950/60 border border-dashed border-zinc-800 text-center text-xs text-slate-500">ยังไม่มีชุดอาหารโปรด — บันทึกจากมื้อวันนี้ด้านบนได้เลย</div>';
+                return;
+            }
+            listEl.innerHTML = combos.map(c => `
+                <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-white truncate">${c.name}</div>
+                            <div class="text-[11px] text-slate-400">${c.items.length} รายการ · ${c.totalCal.toLocaleString()} kcal · P ${c.totalP}g</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="applyMealCombo('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-500 text-zinc-950 text-[11px] font-semibold">ลงเลย</button>
+                            <button type="button" onclick="deleteMealCombo('${c.id}')" class="p-1.5 rounded-lg bg-zinc-900 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="text-[10px] text-slate-500 truncate">${c.items.map(i => i.name).join(' + ')}</div>
+                </div>
+            `).join('');
+        }
+
+        function applyMealCombo(comboId) {
+            const combo = loadMealCombos().find(c => c.id === comboId);
+            if (!combo || !Array.isArray(combo.items)) return;
+            const today = getLocalDateString();
+            const nowTime = getLocalTimeString();
+            const defaultType = getAutoMealTypeByCurrentTime();
+            const addedIds = [];
+            combo.items.forEach((it, idx) => {
+                const id = `meal_${Date.now()}_${idx}`;
+                addedIds.push(id);
+                meals.unshift({
+                    ...it,
+                    id,
+                    date: today,
+                    time: nowTime,
+                    meal_type: it.meal_type || defaultType
+                });
+            });
+            persistMeals();
+            closeCombosModal();
+            showToast(`บันทึกชุด "${combo.name}" (${combo.items.length} รายการ) แล้ว`, [
+                { label: 'เลิกทำ', run: () => { meals = meals.filter(m => !addedIds.includes(m.id)); persistMeals(); } }
+            ]);
+        }
+
+        function deleteMealCombo(comboId) {
+            const next = loadMealCombos().filter(c => c.id !== comboId);
+            saveMealCombos(next);
+            renderCombosList();
+        }
+
+        function copyYesterdayMeals() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const yesterday = getLocalDateString(d);
+            const yMeals = meals.filter(m => m.date === yesterday);
+            if (yMeals.length === 0) {
+                showToast('ไม่พบรายการอาหารของเมื่อวาน');
+                return;
+            }
+            const today = getLocalDateString();
+            const nowTime = getLocalTimeString();
+            const addedIds = [];
+            yMeals.forEach((m, idx) => {
+                const id = `meal_${Date.now()}_${idx}`;
+                addedIds.push(id);
+                meals.unshift({ ...m, id, date: today, time: nowTime });
+            });
+            persistMeals();
+            showToast(`คัดลอก ${yMeals.length} รายการจากเมื่อวานเข้าวันนี้แล้ว`, [
+                { label: 'เลิกทำ', run: () => { meals = meals.filter(m => !addedIds.includes(m.id)); persistMeals(); } }
+            ]);
+        }
 
         // ==========================================
         // PRE-MEAL MENU / GRABFOOD / FRIDGE SCANNER
