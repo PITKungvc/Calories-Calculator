@@ -1,7 +1,7 @@
 # Graph Report - kalguroo-app  (2026-12-23)
 
 ## Corpus Check
-- 27 files · ~41,533 words
+- 27 files · ~42,513 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0fca736f`
+- Built from commit: `0b5a27bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

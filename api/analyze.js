@@ -84,6 +84,11 @@ export default async function handler(req, res) {
   "fat_g": 15.0,
   "sugar_g": 4.0,
   "sodium_mg": 780,
+  "fiber_g": 3.5,
+  "items": [
+    { "name": "ข้าวสวย", "portion": "180g", "calories": 230 },
+    { "name": "กะเพราหมูสับ+น้ำมันผัด", "portion": "120g", "calories": 220 }
+  ],
   "is_official": false,
   "source": "ประมาณการโดย AI จากข้อความ"
 }`
@@ -113,6 +118,10 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
   "fat_g": 0.0,
   "sugar_g": 0.0,
   "sodium_mg": 160,
+  "fiber_g": 0.0,
+  "items": [
+    { "name": "ชื่อส่วนประกอบหลัก", "portion": "ปริมาณ", "calories": 0 }
+  ],
   "is_official": true,
   "source": "ฉลากทางการ 7-Eleven / AJE Thai"
 }`;
@@ -193,6 +202,14 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
           // ตรวจสอบค่าเริ่มต้นให้เป็นตัวเลขเสมอ
           parsed.sugar_g = Number(parsed.sugar_g) || 0;
           parsed.sodium_mg = Number(parsed.sodium_mg) || 0;
+          parsed.fiber_g = Number(parsed.fiber_g) || 0;
+          parsed.items = Array.isArray(parsed.items)
+            ? parsed.items.slice(0, 8).map(it => ({
+                name: String(it?.name || '').trim(),
+                portion: String(it?.portion || '').trim(),
+                calories: Math.max(0, Math.round(Number(it?.calories) || 0))
+              })).filter(it => it.name)
+            : [];
 
           // Auto-Save Crowdsource Database (ถ้าตั้งค่า Supabase ไว้จะบันทึกอัตโนมัติในพื้นหลัง)
           const supabaseUrl = process.env.SUPABASE_URL;

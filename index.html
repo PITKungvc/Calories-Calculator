@@ -1430,7 +1430,7 @@
 
     <!-- Pre-save Review Modal -->
     <div id="reviewModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-medium text-brand-400 flex items-center gap-1.5">
                     <i class="ph-bold ph-sparkle"></i> <span id="reviewModalTitle">ผลการประเมินสารอาหาร</span>
@@ -1499,7 +1499,7 @@
                         <input id="editF" type="number" class="w-full mt-1 p-2 bg-zinc-950 rounded-lg border border-zinc-800 text-white text-center font-medium">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="grid grid-cols-3 gap-2 text-xs">
                     <div>
                         <label class="text-slate-400">น้ำตาล (g)</label>
                         <input id="editSugar" type="number" step="0.1" class="w-full mt-1 p-2 bg-zinc-950 rounded-lg border border-zinc-800 text-amber-400 text-center font-medium">
@@ -1507,6 +1507,58 @@
                     <div>
                         <label class="text-slate-400">โซเดียม (mg)</label>
                         <input id="editSodium" type="number" class="w-full mt-1 p-2 bg-zinc-950 rounded-lg border border-zinc-800 text-sky-400 text-center font-medium">
+                    </div>
+                    <div>
+                        <label class="text-slate-400">ไฟเบอร์ (g)</label>
+                        <input id="editFiber" type="number" step="0.1" class="w-full mt-1 p-2 bg-zinc-950 rounded-lg border border-zinc-800 text-emerald-400 text-center font-medium">
+                    </div>
+                </div>
+
+                <!-- Itemized Breakdown (ส่วนประกอบที่ AI แยกให้) -->
+                <div id="reviewItemsBox" class="hidden p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/80 space-y-1.5">
+                    <div class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
+                        <i class="ph-bold ph-list-bullets text-brand-400"></i> แยกส่วนประกอบในจาน
+                    </div>
+                    <div id="reviewItemsList" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 1-Tap Thai Modifiers (ปรับน้ำมัน / ความหวาน / หารเพื่อน ใน 1 แตะ) -->
+                <div id="thaiModifiersBox" class="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-medium text-slate-300 flex items-center gap-1">
+                            <i class="ph-bold ph-sliders-horizontal text-brand-400"></i> ปรับบริบทอาหารไทย (1 แตะ)
+                        </span>
+                        <button type="button" onclick="resetThaiModifiers()" class="text-[10px] text-slate-500 hover:text-brand-400">รีเซ็ต</button>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[10px] text-slate-500 block">ปริมาณที่กิน / แชร์กับเพื่อน</span>
+                        <div class="grid grid-cols-5 gap-1" id="modPortionGroup">
+                            <button type="button" data-mod-portion="1" onclick="setThaiMod('portion', 1)" class="py-1 rounded-lg text-[10px] font-medium bg-brand-500 text-zinc-950">100%</button>
+                            <button type="button" data-mod-portion="0.75" onclick="setThaiMod('portion', 0.75)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">75%</button>
+                            <button type="button" data-mod-portion="0.5" onclick="setThaiMod('portion', 0.5)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">หาร 2</button>
+                            <button type="button" data-mod-portion="0.33" onclick="setThaiMod('portion', 0.33)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">หาร 3</button>
+                            <button type="button" data-mod-portion="0.25" onclick="setThaiMod('portion', 0.25)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">หาร 4</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <span class="text-[10px] text-slate-500 block">น้ำมันผัด/ทอด</span>
+                            <div class="grid grid-cols-2 gap-1" id="modOilGroup">
+                                <button type="button" data-mod-oil="0" onclick="setThaiMod('oil', 0)" class="py-1 rounded-lg text-[10px] font-medium bg-brand-500 text-zinc-950">ปกติ</button>
+                                <button type="button" data-mod-oil="-1" onclick="setThaiMod('oil', -1)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">มันน้อย</button>
+                                <button type="button" data-mod-oil="-2" onclick="setThaiMod('oil', -2)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">ผัดน้ำ</button>
+                                <button type="button" data-mod-oil="1" onclick="setThaiMod('oil', 1)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">มันเยิ้ม</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-[10px] text-slate-500 block">ระดับความหวาน</span>
+                            <div class="grid grid-cols-2 gap-1" id="modSweetGroup">
+                                <button type="button" data-mod-sweet="0" onclick="setThaiMod('sweet', 0)" class="py-1 rounded-lg text-[10px] font-medium bg-brand-500 text-zinc-950">ปกติ</button>
+                                <button type="button" data-mod-sweet="-1" onclick="setThaiMod('sweet', -1)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">หวานน้อย</button>
+                                <button type="button" data-mod-sweet="-2" onclick="setThaiMod('sweet', -2)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">ไม่หวาน</button>
+                                <button type="button" data-mod-sweet="1" onclick="setThaiMod('sweet', 1)" class="py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800">หวานจัด</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4089,6 +4141,13 @@ ${lines.join('\n')}
                 document.getElementById('editF').value = result.fat_g || 0;
                 document.getElementById('editSugar').value = result.sugar_g || 0;
                 document.getElementById('editSodium').value = result.sodium_mg || 0;
+                const fiberEl = document.getElementById('editFiber');
+                if (fiberEl) fiberEl.value = result.fiber_g || 0;
+                initReviewModifiers({
+                    cal: result.calories, p: result.protein_g, c: result.carbs_g, f: result.fat_g,
+                    sugar: result.sugar_g, sodium: result.sodium_mg, fiber: result.fiber_g,
+                    items: result.items
+                });
 
                 loadingModal.classList.add('hidden');
                 document.getElementById('reviewModal').classList.remove('hidden');
@@ -4102,6 +4161,104 @@ ${lines.join('\n')}
         }
 
         let currentEditingMealId = null;
+        let reviewBaseSnapshot = null;
+        let thaiModState = { portion: 1, oil: 0, sweet: 0 };
+        let currentReviewItems = [];
+
+        function initReviewModifiers(base) {
+            reviewBaseSnapshot = {
+                cal: Number(base.cal) || 0,
+                p: Number(base.p) || 0,
+                c: Number(base.c) || 0,
+                f: Number(base.f) || 0,
+                sugar: Number(base.sugar) || 0,
+                sodium: Number(base.sodium) || 0,
+                fiber: Number(base.fiber) || 0
+            };
+            thaiModState = { portion: 1, oil: 0, sweet: 0 };
+            currentReviewItems = Array.isArray(base.items) ? base.items : [];
+            renderReviewItems(currentReviewItems);
+            renderThaiModButtons();
+        }
+
+        function renderReviewItems(items) {
+            const box = document.getElementById('reviewItemsBox');
+            const list = document.getElementById('reviewItemsList');
+            if (!box || !list) return;
+            if (!Array.isArray(items) || items.length === 0) {
+                box.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            list.innerHTML = items.map(it =>
+                `<span class="px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] text-slate-300">${it.name}${it.portion ? ' · ' + it.portion : ''} <strong class="text-brand-400">${it.calories} kcal</strong></span>`
+            ).join('');
+        }
+
+        function renderThaiModButtons() {
+            const activeCls = 'py-1 rounded-lg text-[10px] font-medium bg-brand-500 text-zinc-950';
+            const idleCls = 'py-1 rounded-lg text-[10px] font-medium bg-zinc-900 text-slate-400 border border-zinc-800';
+            document.querySelectorAll('[data-mod-portion]').forEach(b => {
+                b.className = Number(b.dataset.modPortion) === thaiModState.portion ? activeCls : idleCls;
+            });
+            document.querySelectorAll('[data-mod-oil]').forEach(b => {
+                b.className = Number(b.dataset.modOil) === thaiModState.oil ? activeCls : idleCls;
+            });
+            document.querySelectorAll('[data-mod-sweet]').forEach(b => {
+                b.className = Number(b.dataset.modSweet) === thaiModState.sweet ? activeCls : idleCls;
+            });
+        }
+
+        function setThaiMod(kind, val) {
+            if (!reviewBaseSnapshot) {
+                initReviewModifiers({
+                    cal: document.getElementById('editCal')?.value,
+                    p: document.getElementById('editP')?.value,
+                    c: document.getElementById('editC')?.value,
+                    f: document.getElementById('editF')?.value,
+                    sugar: document.getElementById('editSugar')?.value,
+                    sodium: document.getElementById('editSodium')?.value,
+                    fiber: document.getElementById('editFiber')?.value,
+                    items: currentReviewItems
+                });
+            }
+            thaiModState[kind] = Number(val);
+            renderThaiModButtons();
+            applyThaiModifiers();
+        }
+
+        function resetThaiModifiers() {
+            thaiModState = { portion: 1, oil: 0, sweet: 0 };
+            renderThaiModButtons();
+            applyThaiModifiers();
+        }
+
+        function applyThaiModifiers() {
+            if (!reviewBaseSnapshot) return;
+            const oilMap = { '-2': { cal: -120, f: -13 }, '-1': { cal: -60, f: -7 }, '0': { cal: 0, f: 0 }, '1': { cal: 120, f: 13 } };
+            const sweetMap = { '-2': { cal: -80, c: -20, sugar: -20 }, '-1': { cal: -40, c: -10, sugar: -10 }, '0': { cal: 0, c: 0, sugar: 0 }, '1': { cal: 60, c: 15, sugar: 15 } };
+            const oilAdj = oilMap[String(thaiModState.oil)] || { cal: 0, f: 0 };
+            const sweetAdj = sweetMap[String(thaiModState.sweet)] || { cal: 0, c: 0, sugar: 0 };
+            const mult = thaiModState.portion || 1;
+
+            const cal = Math.max(0, Math.round((reviewBaseSnapshot.cal + oilAdj.cal + sweetAdj.cal) * mult));
+            const p = Math.max(0, Math.round(reviewBaseSnapshot.p * mult * 10) / 10);
+            const c = Math.max(0, Math.round((reviewBaseSnapshot.c + sweetAdj.c) * mult * 10) / 10);
+            const f = Math.max(0, Math.round((reviewBaseSnapshot.f + oilAdj.f) * mult * 10) / 10);
+            const sugar = Math.max(0, Math.round((reviewBaseSnapshot.sugar + sweetAdj.sugar) * mult * 10) / 10);
+            const sodium = Math.max(0, Math.round(reviewBaseSnapshot.sodium * mult));
+            const fiber = Math.max(0, Math.round(reviewBaseSnapshot.fiber * mult * 10) / 10);
+
+            document.getElementById('editCal').value = cal;
+            document.getElementById('editP').value = p;
+            document.getElementById('editC').value = c;
+            document.getElementById('editF').value = f;
+            document.getElementById('editSugar').value = sugar;
+            document.getElementById('editSodium').value = sodium;
+            const fiberEl = document.getElementById('editFiber');
+            if (fiberEl) fiberEl.value = fiber;
+        }
 
         function updateReviewMealTargetHint() {
             const el = document.getElementById('editMealType');
@@ -4130,6 +4287,13 @@ ${lines.join('\n')}
             document.getElementById('editF').value = Number(meal.fat_g) || 0;
             document.getElementById('editSugar').value = Number(meal.sugar_g) || 0;
             document.getElementById('editSodium').value = Number(meal.sodium_mg) || 0;
+            const fiberEl = document.getElementById('editFiber');
+            if (fiberEl) fiberEl.value = Number(meal.fiber_g) || 0;
+            initReviewModifiers({
+                cal: meal.calories, p: meal.protein_g, c: meal.carbs_g, f: meal.fat_g,
+                sugar: meal.sugar_g, sodium: meal.sodium_mg, fiber: meal.fiber_g,
+                items: meal.items
+            });
 
             const modalTitle = document.getElementById('reviewModalTitle');
             if (modalTitle) modalTitle.innerText = 'แก้ไขข้อมูลมื้ออาหาร';
@@ -4168,6 +4332,7 @@ ${lines.join('\n')}
             const f = Number(document.getElementById('editF').value) || 0;
             const sugar = Number(document.getElementById('editSugar').value) || 0;
             const sodium = Number(document.getElementById('editSodium').value) || 0;
+            const fiber = Number(document.getElementById('editFiber')?.value) || 0;
 
             if (currentEditingMealId) {
                 // อัปเดตรายการมื้ออาหารเดิมที่ถูกแก้ไข
@@ -4183,6 +4348,8 @@ ${lines.join('\n')}
                     meals[idx].fat_g = f;
                     meals[idx].sugar_g = sugar;
                     meals[idx].sodium_mg = sodium;
+                    meals[idx].fiber_g = fiber;
+                    if (currentReviewItems.length) meals[idx].items = currentReviewItems;
                 }
             } else {
                 // บันทึกมื้ออาหารใหม่
@@ -4198,6 +4365,8 @@ ${lines.join('\n')}
                     fat_g: f,
                     sugar_g: sugar,
                     sodium_mg: sodium,
+                    fiber_g: fiber,
+                    items: currentReviewItems,
                     is_official: currentScanMeta.is_official,
                     source: currentScanMeta.source
                 };
@@ -5208,6 +5377,13 @@ ${lines.join('\n')}
                 document.getElementById('editF').value = Number(data.fat_g) || 0;
                 document.getElementById('editSugar').value = Number(data.sugar_g) || 0;
                 document.getElementById('editSodium').value = Number(data.sodium_mg) || 0;
+                const fiberEl = document.getElementById('editFiber');
+                if (fiberEl) fiberEl.value = Number(data.fiber_g) || 0;
+                initReviewModifiers({
+                    cal: data.calories, p: data.protein_g, c: data.carbs_g, f: data.fat_g,
+                    sugar: data.sugar_g, sodium: data.sodium_mg, fiber: data.fiber_g,
+                    items: data.items
+                });
 
                 currentScanMeta = {
                     is_official: !!data.is_official,
@@ -7244,6 +7420,8 @@ Script.complete();`;
                     fat_g: Number(data.fat_g) || 0,
                     sugar_g: Number(data.sugar_g) || 0,
                     sodium_mg: Number(data.sodium_mg) || 0,
+                    fiber_g: Number(data.fiber_g) || 0,
+                    items: Array.isArray(data.items) ? data.items : [],
                     is_official: !!data.is_official,
                     source: data.source || 'วิเคราะห์โดย AI จากรูปถ่ายปกติ'
                 };
