@@ -158,6 +158,10 @@
                                     <stop offset="0%" stop-color="#f97316" />
                                     <stop offset="100%" stop-color="#f97316" />
                                 </linearGradient>
+                                <linearGradient id="amberCalmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f59e0b" />
+                                    <stop offset="100%" stop-color="#d97706" />
+                                </linearGradient>
                                 <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#fb7185" />
                                     <stop offset="100%" stop-color="#f43f5e" />
@@ -167,6 +171,24 @@
                         <div class="absolute text-center">
                             <span id="percentDisplay" class="text-base font-semibold text-white">0%</span>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Rolling Calorie Budget (งบแคลอรี่ 7 วันล่าสุด) -->
+                <div class="mt-4 pt-3 border-t border-zinc-800/60 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-calendar-blank text-brand-400"></i>
+                            <span>งบ 7 วันล่าสุด</span>
+                        </span>
+                        <span id="weeklyBudgetText" class="text-slate-300 font-medium">0 / 14,000 kcal</span>
+                    </div>
+                    <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                        <div id="weeklyBudgetBar" class="bg-brand-500/80 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span id="weeklyBudgetHint">เฉลี่ยรายสัปดาห์สำคัญกว่าตัวเลขวันเดียว</span>
+                        <button type="button" id="calmModeQuickBtn" onclick="toggleAdherenceNeutral()" class="text-slate-400 hover:text-brand-400 font-medium">โหมดไม่กดดัน: ปิด</button>
                     </div>
                 </div>
 
@@ -977,6 +999,13 @@
                     <label class="text-xs text-slate-400 font-medium">เป้าหมายแคลอรี่ประจำวัน (kcal)</label>
                     <input id="calorieGoalInput" type="number" value="2000" class="w-full mt-1.5 p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs focus:border-brand-500 outline-none text-white">
                 </div>
+                <label class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-medium text-white">โหมดไม่กดดัน (Adherence-Neutral)</div>
+                        <div class="text-[11px] text-slate-500">ไม่ขึ้นสีแดงด่าเมื่อเกินเป้ารายวัน เน้นดูงบเฉลี่ย 7 วัน</div>
+                    </div>
+                    <input id="adherenceNeutralToggle" type="checkbox" onchange="toggleAdherenceNeutral(this.checked)" class="w-4 h-4 accent-brand-500 rounded">
+                </label>
                 <div id="accessTokenField">
                     <label class="text-xs text-slate-400 font-medium">Access Token (ต้องตรงกับ ACCESS_TOKEN บน Vercel)</label>
                     <input id="accessTokenInput" type="password" autocomplete="off" placeholder="ปล่อยว่างถ้ายังไม่ได้ตั้งค่า" class="w-full mt-1.5 p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs">
@@ -2740,6 +2769,48 @@
             };
         }
 
+        function toggleAdherenceNeutral(forceState) {
+            config.adherenceNeutral = typeof forceState === 'boolean' ? forceState : !config.adherenceNeutral;
+            localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            renderHomeDashboard();
+        }
+
+        function renderWeeklyBudgetBar() {
+            const goal = Number(config.goal) || 2000;
+            const weeklyGoal = goal * 7;
+            const today = new Date();
+            const dateSet = new Set();
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                dateSet.add(getLocalDateString(d));
+            }
+            const weeklyCal = meals.reduce((sum, m) => dateSet.has(m.date) ? sum + (Number(m.calories) || 0) : sum, 0);
+            const pct = weeklyGoal > 0 ? Math.min(100, Math.round((weeklyCal / weeklyGoal) * 100)) : 0;
+            const diff = weeklyGoal - weeklyCal;
+            const calmMode = !!config.adherenceNeutral;
+
+            const textEl = document.getElementById('weeklyBudgetText');
+            if (textEl) textEl.innerText = `${Math.round(weeklyCal).toLocaleString()} / ${weeklyGoal.toLocaleString()} kcal`;
+            const barEl = document.getElementById('weeklyBudgetBar');
+            if (barEl) {
+                barEl.style.width = `${pct}%`;
+                barEl.className = weeklyCal > weeklyGoal
+                    ? (calmMode ? 'bg-amber-400 h-full rounded-full transition duration-500' : 'bg-rose-500 h-full rounded-full transition duration-500')
+                    : 'bg-brand-500/80 h-full rounded-full transition duration-500';
+            }
+            const hintEl = document.getElementById('weeklyBudgetHint');
+            if (hintEl) {
+                hintEl.innerText = diff >= 0
+                    ? `เหลืองบ 7 วันอีก ${Math.round(diff).toLocaleString()} kcal`
+                    : `เกินงบ 7 วัน ${Math.abs(Math.round(diff)).toLocaleString()} kcal · ปรับเฉลี่ยเบาๆ ได้`;
+            }
+            const quickBtn = document.getElementById('calmModeQuickBtn');
+            if (quickBtn) quickBtn.innerText = `โหมดไม่กดดัน: ${calmMode ? 'เปิด' : 'ปิด'}`;
+            const toggleEl = document.getElementById('adherenceNeutralToggle');
+            if (toggleEl) toggleEl.checked = calmMode;
+        }
+
         // ==========================================
         // 1-TAP WATER TRACKER (ดื่มน้ำรายวัน + Sync)
         // ==========================================
@@ -2987,9 +3058,14 @@
             const remaining = config.goal - totalCal;
             const remainingBadge = document.getElementById('remainingBadge');
             const over = remaining < 0;
+            const calmMode = !!config.adherenceNeutral;
+            const overColor = calmMode ? 'text-amber-400' : 'text-rose-400';
+            const overLabel = calmMode ? 'kcal เหนือเป้ารายวัน (ดูงบ 7 วัน)' : 'kcal เกินเป้า';
             remainingBadge.innerHTML = `<span class="block text-5xl font-semibold leading-none">${Math.abs(remaining).toLocaleString()}</span>`
-                + `<span class="block text-xs mt-2 ${over ? 'text-rose-400' : 'text-slate-400'}">${over ? 'kcal เกินเป้า' : 'kcal ที่เหลือ'}</span>`;
-            remainingBadge.className = 'mt-2 ' + (over ? 'text-rose-400' : 'text-white');
+                + `<span class="block text-xs mt-2 ${over ? overColor : 'text-slate-400'}">${over ? overLabel : 'kcal ที่เหลือ'}</span>`;
+            remainingBadge.className = 'mt-2 ' + (over ? overColor : 'text-white');
+
+            renderWeeklyBudgetBar();
 
             const targets = getMacroTargets(config.goal);
 
@@ -3035,7 +3111,9 @@
             const percentEl = document.getElementById('percentDisplay');
             if (percentEl) {
                 percentEl.innerText = `${percent}%`;
-                percentEl.className = percent > 100 ? "text-base font-semibold text-rose-400" : "text-base font-semibold text-white";
+                percentEl.className = percent > 100
+                    ? (calmMode ? "text-base font-semibold text-amber-400" : "text-base font-semibold text-rose-400")
+                    : "text-base font-semibold text-white";
             }
 
             const circumference = 251.2;
@@ -3045,7 +3123,7 @@
             if (progressCircle) {
                 progressCircle.style.strokeDashoffset = offset;
                 if (percent > 100) {
-                    progressCircle.setAttribute('stroke', 'url(#roseGrad)');
+                    progressCircle.setAttribute('stroke', calmMode ? 'url(#amberCalmGrad)' : 'url(#roseGrad)');
                 } else {
                     progressCircle.setAttribute('stroke', 'url(#orangeGrad)');
                 }
