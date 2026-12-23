@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model = 'gemini-4-hydrogen', text = '', meal_type = 'lunch' } = req.body;
+    const { model = 'gemini-4-hydrogen', text = '', meal_type = 'lunch', mode = 'food', remaining = null } = req.body;
 
     // รองรับทั้งภาพเดี่ยว (image, mimeType), หลายภาพต่อสินค้า (images) และโหมดข้อความ (text)
     let inputImages = [];
@@ -56,8 +56,46 @@ export default async function handler(req, res) {
     if (!(await consumeQuota(who, res))) return;
 
     const isTextMode = inputImages.length === 0 && trimmedText.length > 0;
+    const isMenuScan = mode === 'menu_scan';
 
-    const prompt = isTextMode 
+    const remCal = Number(remaining?.calories ?? 600);
+    const remP = Number(remaining?.protein ?? 40);
+    const remSodium = Number(remaining?.sodium ?? 1200);
+
+    const prompt = isMenuScan
+      ? `คุณคือ AI โภชนาการผู้ช่วยตัดสินใจ "ก่อนสั่งอาหาร" สำหรับคนไทย
+ผู้ใช้ส่งรูปหน้าเมนูร้านอาหาร / แคปหน้าจอ GrabFood / หรือของในตู้เย็น พร้อมโควต้าที่เหลือของวันนี้:
+- แคลอรี่ที่เหลือวันนี้: ~${Math.max(0, Math.round(remCal))} kcal
+- โปรตีนที่ยังต้องการเพิ่ม: ~${Math.max(0, Math.round(remP))} g
+- โซเดียมที่ยังเหลือได้: ~${Math.max(0, Math.round(remSodium))} mg
+${trimmedText ? `- ความต้องการเพิ่มเติมของผู้ใช้: "${trimmedText}"` : ''}
+
+งานของคุณ:
+1. อ่านเมนูหรือวัตถุดิบทั้งหมดในรูป
+2. คัดเลือก 3 เมนูที่ดีที่สุดและเหมาะกับโควต้าวันนี้ที่สุด (เรียงอันดับ 1 ถึง 3)
+3. ประเมินแคลอรี่, โปรตีน, คาร์บ, ไขมัน, น้ำตาล, โซเดียม, ไฟเบอร์ ของแต่ละเมนู พร้อมเหตุผลสั้นๆ และ "ทริคสั่งแม่ค้า" เพื่อลดแคล/โซเดียม
+
+ตอบกลับเป็น JSON รูปแบบนี้เท่านั้น:
+{
+  "mode": "menu_scan",
+  "summary": "สรุปภาพรวมสั้นๆ 1 ประโยคว่าควรเลือกแนวไหน",
+  "recommendations": [
+    {
+      "rank": 1,
+      "name": "ชื่อเมนูที่แนะนำ",
+      "calories": 420,
+      "protein_g": 32,
+      "carbs_g": 45,
+      "fat_g": 12,
+      "sugar_g": 3,
+      "sodium_mg": 650,
+      "fiber_g": 4,
+      "reason": "โปรตีนสูง พอดีกับโควต้าที่เหลือ",
+      "tip": "สั่งไม่หนัง แยกน้ำจิ้ม ช่วยลดได้ ~120 kcal"
+    }
+  ]
+}`
+      : isTextMode 
       ? `คุณคือ AI ผู้เชี่ยวชาญด้านโภชนาการและฐานข้อมูลสินค้าอาหารไทย/สากล
 ผู้ใช้พิมพ์ระบุรายการอาหารหรือเครื่องดื่มที่ทาน (เนื่องจากทานหมดแล้วหรือไม่ได้ถ่ายรูปไว้):
 "${trimmedText}"
@@ -179,6 +217,27 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
         const textContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
         if (textContent) {
           let parsed = JSON.parse(textContent);
+
+          if (isMenuScan) {
+            const recs = Array.isArray(parsed.recommendations) ? parsed.recommendations.slice(0, 3) : [];
+            return res.status(200).json({
+              mode: 'menu_scan',
+              summary: String(parsed.summary || 'คัดเมนูที่เหมาะกับโควต้าวันนี้ให้แล้ว'),
+              recommendations: recs.map((r, i) => ({
+                rank: i + 1,
+                name: String(r?.name || 'เมนูแนะนำ'),
+                calories: Math.max(0, Math.round(Number(r?.calories) || 0)),
+                protein_g: Math.max(0, Math.round((Number(r?.protein_g) || 0) * 10) / 10),
+                carbs_g: Math.max(0, Math.round((Number(r?.carbs_g) || 0) * 10) / 10),
+                fat_g: Math.max(0, Math.round((Number(r?.fat_g) || 0) * 10) / 10),
+                sugar_g: Math.max(0, Math.round((Number(r?.sugar_g) || 0) * 10) / 10),
+                sodium_mg: Math.max(0, Math.round(Number(r?.sodium_mg) || 0)),
+                fiber_g: Math.max(0, Math.round((Number(r?.fiber_g) || 0) * 10) / 10),
+                reason: String(r?.reason || ''),
+                tip: String(r?.tip || '')
+              }))
+            });
+          }
 
           // ตรวจสอบกับฐานข้อมูลสินค้าทางการในระบบเพื่อความแม่นยำ 100%
           const matchedOfficial = matchOfficialProduct(parsed.name);

@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798031126.1027808,
-    "seen": 1798031144.8719947,
-    "ast_hash": "d5ca04fb682fb64f6fc08c3abadc4967",
+    "mtime": 1798031201.9337819,
+    "seen": 1798031214.621126,
+    "ast_hash": "12e36647c88516c03bbf7f833cab3578",
     "semantic_hash": ""
   },
   "api/analyze.js": {
-    "mtime": 1798030910.9069462,
-    "seen": 1798030935.5848188,
-    "ast_hash": "00c0173563dd6a64b2877ee9cdc304ba",
+    "mtime": 1798031201.8526247,
+    "seen": 1798031214.6161273,
+    "ast_hash": "a7956ed0013abe1a0ff8e323daf283fa",
     "semantic_hash": ""
   },
   "api/products.js": {
