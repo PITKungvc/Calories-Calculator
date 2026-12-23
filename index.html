@@ -231,11 +231,11 @@
                     <span class="text-slate-400"><i class="ph ph-fork-knife"></i> เย็น 90%</span>
                 </div>
 
-                <!-- Sugar & Sodium Limits (เป้าหมายควบคุมสุขภาพ) -->
-                <div class="grid grid-cols-2 gap-2.5 pt-3 mt-3 border-t border-zinc-800/60 text-xs">
+                <!-- Sugar, Sodium & Fiber Limits (เป้าหมายควบคุมสุขภาพ) -->
+                <div class="grid grid-cols-3 gap-2.5 pt-3 mt-3 border-t border-zinc-800/60 text-xs">
                     <div class="space-y-1 py-1">
                         <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 flex items-center gap-1 font-semibold">
+                            <span class="text-slate-300 flex items-center gap-1 font-medium">
                                 <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> น้ำตาล
                             </span>
                             <span id="totalSugarDisplay" class="font-medium text-purple-400">0g</span>
@@ -243,14 +243,13 @@
                         <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                             <div id="sugarBar" class="bg-purple-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
                         </div>
-                        <div class="flex justify-between text-[11px] text-slate-400 pt-0.5">
-                            <span>เกณฑ์ WHO</span>
+                        <div class="text-[10px] text-slate-400 text-right pt-0.5">
                             <span id="sugarLimitText" class="font-medium">ไม่เกิน 24g</span>
                         </div>
                     </div>
                     <div class="space-y-1 py-1">
                         <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 flex items-center gap-1 font-semibold">
+                            <span class="text-slate-300 flex items-center gap-1 font-medium">
                                 <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> โซเดียม
                             </span>
                             <span id="totalSodiumDisplay" class="font-medium text-sky-400">0mg</span>
@@ -258,11 +257,52 @@
                         <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                             <div id="sodiumBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
                         </div>
-                        <div class="flex justify-between text-[11px] text-slate-400 pt-0.5">
-                            <span>เกณฑ์ WHO</span>
+                        <div class="text-[10px] text-slate-400 text-right pt-0.5">
                             <span id="sodiumLimitText" class="font-medium">ไม่เกิน 2,000mg</span>
                         </div>
                     </div>
+                    <div class="space-y-1 py-1">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-300 flex items-center gap-1 font-medium">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ไฟเบอร์
+                            </span>
+                            <span id="totalFiberDisplay" class="font-medium text-emerald-400">0g</span>
+                        </div>
+                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                            <div id="fiberBar" class="bg-emerald-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="text-[10px] text-slate-400 text-right pt-0.5">
+                            <span id="fiberLimitText" class="font-medium">เป้า 25g</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.5. 1-Tap Water Tracker Card (ดื่มน้ำรายวัน) -->
+            <div id="waterTrackerCard" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-base">
+                            <i class="ph-bold ph-drop"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-medium text-white flex items-center gap-1.5">
+                                <span>น้ำดื่มวันนี้</span>
+                                <span id="waterDisplay" class="text-sky-400 font-semibold">0 / 2,000 ml</span>
+                            </div>
+                            <div id="waterStatusText" class="text-[10px] text-slate-400">คำนวณเป้าน้ำตามน้ำหนักตัว</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-xs flex items-center justify-center">
+                            <i class="ph-bold ph-minus"></i>
+                        </button>
+                        <button type="button" onclick="addWater(250)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[11px] font-medium">+250</button>
+                        <button type="button" onclick="addWater(500)" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-[11px] font-semibold">+500</button>
+                    </div>
+                </div>
+                <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                    <div id="waterBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
                 </div>
             </div>
 
@@ -1916,6 +1956,7 @@
         const STORAGE_CONFIG = 'calsnap_v1_config';
         const STORAGE_MEALS = 'calsnap_v1_meals';
         const STORAGE_PROFILE = 'calsnap_user_profile';
+        const STORAGE_WATER = 'calsnap_v1_water';
 
         // Helper: ดึงวันที่ตามเวลาเครื่องท้องถิ่น (Local Timezone เช่น ไทย UTC+7) ป้องกันปัญหาหลังเที่ยงคืนกลายเป็นเมื่อวานของ UTC
         function getLocalDateString(d = new Date()) {
@@ -2398,7 +2439,7 @@
             // แสดงสถานะภาพรวมอาหารของวันนี้บนแถบ Context bar
             const today = getLocalDateString();
             const todayMeals = meals.filter(m => m.date === today);
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             todayMeals.forEach(m => {
                 totalCal += Number(m.calories) || 0;
                 totalP += Number(m.protein_g) || 0;
@@ -2406,6 +2447,7 @@
                 totalF += Number(m.fat_g) || 0;
                 totalSugar += Number(m.sugar_g) || 0;
                 totalSodium += Number(m.sodium_mg) || 0;
+                totalFiber += Number(m.fiber_g) || 0;
             });
             const targets = getMacroTargets(config.goal);
             const remainingCal = Math.max(0, targets.goal - totalCal);
@@ -2504,7 +2546,7 @@
 
             const today = getLocalDateString();
             const todayMeals = meals.filter(m => m.date === today);
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             todayMeals.forEach(m => {
                 totalCal += Number(m.calories) || 0;
                 totalP += Number(m.protein_g) || 0;
@@ -2512,6 +2554,7 @@
                 totalF += Number(m.fat_g) || 0;
                 totalSugar += Number(m.sugar_g) || 0;
                 totalSodium += Number(m.sodium_mg) || 0;
+                totalFiber += Number(m.fiber_g) || 0;
             });
             const targets = getMacroTargets(config.goal);
 
@@ -2698,6 +2741,55 @@
         }
 
         // ==========================================
+        // 1-TAP WATER TRACKER (ดื่มน้ำรายวัน + Sync)
+        // ==========================================
+        function getWaterTargetMl() {
+            try {
+                const prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}');
+                const w = Number(prof.weight);
+                if (w >= 30 && w <= 250) return Math.round((w * 33) / 100) * 100;
+            } catch (e) {}
+            return 2000;
+        }
+
+        function loadWaterMap() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_WATER) || '{}') || {}; } catch (e) { return {}; }
+        }
+
+        function addWater(deltaMl) {
+            const today = getLocalDateString();
+            const map = loadWaterMap();
+            const next = Math.max(0, Math.min(8000, (Number(map[today]) || 0) + deltaMl));
+            map[today] = next;
+            localStorage.setItem(STORAGE_WATER, JSON.stringify(map));
+            renderWaterTracker();
+        }
+
+        function renderWaterTracker() {
+            const today = getLocalDateString();
+            const map = loadWaterMap();
+            const ml = Number(map[today]) || 0;
+            const target = getWaterTargetMl();
+            const pct = Math.min(100, Math.round((ml / target) * 100));
+
+            const disp = document.getElementById('waterDisplay');
+            if (disp) disp.innerText = `${ml.toLocaleString()} / ${target.toLocaleString()} ml`;
+            const bar = document.getElementById('waterBar');
+            if (bar) {
+                bar.style.width = `${pct}%`;
+                bar.className = ml >= target
+                    ? 'bg-emerald-400 h-full rounded-full transition duration-500'
+                    : 'bg-sky-400 h-full rounded-full transition duration-500';
+            }
+            const status = document.getElementById('waterStatusText');
+            if (status) {
+                status.innerText = ml >= target
+                    ? `ครบเป้าน้ำดื่มวันนี้แล้ว (${pct}%)`
+                    : `เหลืออีก ${(target - ml).toLocaleString()} ml (เป้า ${target.toLocaleString()} ml)`;
+            }
+        }
+
+        // ==========================================
         // HOME DASHBOARD RENDER & MEAL CARD BUILDER
         // ==========================================
         function getMealTypeName(type) {
@@ -2813,7 +2905,7 @@
             const today = getLocalDateString();
             const todayMeals = meals.filter(m => m.date === today);
 
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             let mealBreakdown = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 };
             let mealMacroBreakdown = {
                 breakfast: { cal: 0, p: 0, c: 0, f: 0 },
@@ -2837,6 +2929,7 @@
                 totalF += Number(m.fat_g) || 0;
                 totalSugar += Number(m.sugar_g) || 0;
                 totalSodium += Number(m.sodium_mg) || 0;
+                totalFiber += Number(m.fiber_g) || 0;
 
                 const mType = m.meal_type || 'lunch';
                 if (mealBreakdown[mType] !== undefined) {
@@ -2858,6 +2951,11 @@
             if (sugarEl) sugarEl.innerText = `${Math.round(totalSugar * 10) / 10}g`;
             const sodiumEl = document.getElementById('totalSodiumDisplay');
             if (sodiumEl) sodiumEl.innerText = `${Math.round(totalSodium).toLocaleString()}mg`;
+            const fiberEl = document.getElementById('totalFiberDisplay');
+            if (fiberEl) fiberEl.innerText = `${Math.round(totalFiber * 10) / 10}g`;
+            const fiberBar = document.getElementById('fiberBar');
+            if (fiberBar) fiberBar.style.width = `${Math.min((totalFiber / 25) * 100, 100)}%`;
+            renderWaterTracker();
             document.getElementById('itemCountDisplay').innerText = `${todayMeals.length} รายการ`;
 
             // อัปเดตข้อมูลและหลอดเป้าหมายของแต่ละมื้อ (4 Quick Meals)
@@ -3158,7 +3256,7 @@
 
             const targetMeals = meals.filter(m => m.date === selectedHistoryDate);
 
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             const listEl = document.getElementById('historyMealList');
             listEl.innerHTML = '';
 
@@ -3572,6 +3670,7 @@ ${lines.join('\n')}
                 totalFat += Number(m.fat_g) || 0;
                 totalSugar += Number(m.sugar_g) || 0;
                 totalSodium += Number(m.sodium_mg) || 0;
+                totalFiber += Number(m.fiber_g) || 0;
                 if (m.is_official) officialCount++;
                 if (m.date) daysLoggedSet.add(m.date);
             });
@@ -3908,7 +4007,7 @@ ${lines.join('\n')}
         }
 
         // สำรองข้อมูลทั้งหมด (มื้ออาหาร, โปรไฟล์, ตั้งค่า, ธนาคารแคลอรี่, แชต AI)
-        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights'];
+        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights'];
 
         async function backupJsonData() {
             const data = {};
@@ -5085,7 +5184,7 @@ ${lines.join('\n')}
         }
 
         function recalcMultiGrandTotals() {
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             multiAnalyzedResults.forEach(item => {
                 totalCal += Number(item.calories) || 0;
                 totalP += Number(item.protein_g) || 0;
@@ -6554,7 +6653,7 @@ Script.complete();`;
         function renderDailyStoryCard(ctx, W, H, formattedDate) {
             const todayStr = getLocalDateString();
             const todayMeals = meals.filter(m => m.date === todayStr);
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             let breakdown = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 };
 
             todayMeals.forEach(m => {
@@ -6565,6 +6664,7 @@ Script.complete();`;
                 totalF += Number(m.fat_g) || 0;
                 totalSugar += Number(m.sugar_g) || 0;
                 totalSodium += Number(m.sodium_mg) || 0;
+                totalFiber += Number(m.fiber_g) || 0;
                 if (breakdown[m.meal_type] !== undefined) {
                     breakdown[m.meal_type] += cal;
                 }
