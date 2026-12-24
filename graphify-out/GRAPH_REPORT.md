@@ -1,17 +1,17 @@
 # Graph Report - kalguroo-app  (2026-12-25)
 
 ## Corpus Check
-- 30 files · ~50,819 words
+- 30 files · ~52,623 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 202 nodes · 389 edges · 14 communities (12 shown, 2 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.88)
+- 212 nodes · 413 edges · 14 communities (12 shown, 2 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 42 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `736e1b1e`
+- Built from commit: `3aad0a8f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,8 +31,8 @@
 - adaptive-tdee.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `identify()` - 20 edges
-2. `renderWorkoutView()` - 20 edges
+1. `renderWorkoutView()` - 29 edges
+2. `identify()` - 20 edges
 3. `storeConfig()` - 13 edges
 4. `loadActive()` - 12 edges
 5. `saveActive()` - 11 edges
@@ -68,8 +68,8 @@ Cohesion: 0.50
 Nodes (3): cleanUrls, crons, regions
 
 ### Community 2 - "workout.js"
-Cohesion: 0.13
-Nodes (43): addCustomExercise(), addSet(), adjustRestTimer(), calcEpley1RM(), cancelNativeRestNotification(), cancelWorkout(), closeExercisePicker(), deleteRoutine() (+35 more)
+Cohesion: 0.11
+Nodes (50): addCustomExercise(), addSet(), adjustRestTimer(), adjustRoutineExSets(), calcEpley1RM(), cancelNativeRestNotification(), cancelWorkout(), closeExercisePicker() (+42 more)
 
 ### Community 3 - "File Structure"
 Cohesion: 0.13
@@ -109,20 +109,20 @@ Nodes (4): computeAdaptiveTDEE(), formatDateUTC(), goalOffsetFromMode(), parseDa
 
 ## Knowledge Gaps
 - **6 isolated node(s):** `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics`, `@capacitor/ios`, `@capacitor/local-notifications` (+1 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 84 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 86 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `File Structure` to `CalSnap: Google login และแยกข้อมูลรายคน`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **What connects `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics` to the rest of the system?**
   _6 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `workout.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.13232323232323231 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11103047895500726 - nodes in this community are weakly interconnected._
 - **Why does `ฝั่งเซิร์ฟเวอร์` connect `CalSnap: Google login และแยกข้อมูลรายคน` to `File Structure`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Should `File Structure` be split into smaller, more focused modules?**
   _Cohesion score 0.13071895424836602 - nodes in this community are weakly interconnected._
 - **Should `endpoints.test.mjs` be split into smaller, more focused modules?**

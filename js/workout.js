@@ -14,6 +14,8 @@
   let restEndAt = 0;
   let pickerMode = 'active'; // 'active' | 'routine'
   let pickerMuscle = 'all';
+  let editingRoutine = null; // draft routine object while editing
+  let expandedCueIds = {};
 
   function getLib() {
     return root.PanHoonExercises || { MUSCLE_GROUPS: [], EXERCISES: [], DEFAULT_ROUTINES: [] };
@@ -406,6 +408,78 @@
     renderWorkoutView();
   }
 
+  function openRoutineEditor(routineId) {
+    if (routineId) {
+      const found = loadRoutines().find((r) => r.id === routineId);
+      if (!found) return;
+      editingRoutine = JSON.parse(JSON.stringify(found));
+    } else {
+      editingRoutine = {
+        id: 'rt_' + Date.now(),
+        name: 'ตารางเวทใหม่',
+        exercises: []
+      };
+    }
+    renderWorkoutView();
+  }
+
+  function closeRoutineEditor() {
+    editingRoutine = null;
+    renderWorkoutView();
+  }
+
+  function updateEditingRoutineName(val) {
+    if (editingRoutine) editingRoutine.name = val;
+  }
+
+  function adjustRoutineExSets(idx, delta) {
+    if (!editingRoutine || !editingRoutine.exercises[idx]) return;
+    const cur = Number(editingRoutine.exercises[idx].defaultSets) || 3;
+    editingRoutine.exercises[idx].defaultSets = Math.max(1, Math.min(10, cur + delta));
+    renderWorkoutView();
+  }
+
+  function moveRoutineEx(idx, dir) {
+    if (!editingRoutine) return;
+    const target = idx + dir;
+    if (target < 0 || target >= editingRoutine.exercises.length) return;
+    const arr = editingRoutine.exercises;
+    const tmp = arr[idx];
+    arr[idx] = arr[target];
+    arr[target] = tmp;
+    renderWorkoutView();
+  }
+
+  function removeRoutineEx(idx) {
+    if (!editingRoutine) return;
+    editingRoutine.exercises.splice(idx, 1);
+    renderWorkoutView();
+  }
+
+  function saveEditedRoutine() {
+    if (!editingRoutine) return;
+    editingRoutine.name = (editingRoutine.name || 'ตารางเวทของฉัน').trim();
+    if (editingRoutine.exercises.length === 0) {
+      toast('กรุณาเพิ่มอย่างน้อย 1 ท่าเข้าตารางก่อนบันทึก');
+      return;
+    }
+    const list = loadRoutines();
+    const idx = list.findIndex((r) => r.id === editingRoutine.id);
+    if (idx !== -1) list[idx] = editingRoutine;
+    else list.unshift(editingRoutine);
+    saveRoutines(list);
+    const savedName = editingRoutine.name;
+    editingRoutine = null;
+    renderWorkoutView();
+    toast(`บันทึกตาราง "${savedName}" เรียบร้อยแล้ว`);
+  }
+
+  function toggleCue(id) {
+    expandedCueIds[id] = !expandedCueIds[id];
+    renderExercisePicker();
+    renderWorkoutView();
+  }
+
   function openExercisePicker(mode = 'active') {
     pickerMode = mode;
     pickerMuscle = 'all';
@@ -425,11 +499,16 @@
   }
 
   function renderExercisePicker() {
+    const modelEl = document.getElementById('workoutBodyModelBox');
     const tabsEl = document.getElementById('workoutMuscleTabs');
     const listEl = document.getElementById('workoutExList');
     const q = (document.getElementById('workoutExSearch')?.value || '').trim().toLowerCase();
+    const lib = getLib();
+    if (modelEl && typeof lib.renderBodyModelSVG === 'function') {
+      modelEl.innerHTML = lib.renderBodyModelSVG(pickerMuscle, 'PanHoonWorkout.setPickerMuscle');
+    }
     if (tabsEl) {
-      tabsEl.innerHTML = getLib().MUSCLE_GROUPS.map((g) => `
+      tabsEl.innerHTML = lib.MUSCLE_GROUPS.map((g) => `
         <button type="button" onclick="PanHoonWorkout.setPickerMuscle('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap ${pickerMuscle === g.id ? 'bg-brand-500 text-zinc-950' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">${g.label}</button>
       `).join('');
     }
@@ -441,21 +520,45 @@
       });
       listEl.innerHTML = filtered.length === 0
         ? '<div class="text-xs text-slate-500 text-center py-4">ไม่พบท่าที่ค้นหา — เพิ่มท่าใหม่เองด้านล่างได้เลย</div>'
-        : filtered.map((ex) => `
-          <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="w-full text-left p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-brand-500/40 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-medium text-white truncate">${ex.name}</div>
-              <div class="text-[10px] text-slate-400">${ex.th || ''} · ${ex.eq || 'Custom'}</div>
-            </div>
-            <i class="ph-bold ph-plus text-brand-400"></i>
-          </button>
-        `).join('');
+        : filtered.map((ex) => {
+            const cue = typeof lib.getCueForExercise === 'function' ? lib.getCueForExercise(ex) : (ex.cue || '');
+            const showCue = !!expandedCueIds['pk_' + ex.id];
+            return `
+              <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="flex-1 min-w-0 text-left">
+                    <div class="text-xs font-medium text-white truncate">${ex.name}</div>
+                    <div class="text-[10px] text-slate-400">${ex.th || ''} · ${ex.eq || 'Custom'}</div>
+                  </button>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${ex.id}')" title="ดูวิธีเล่นที่ถูกต้อง" class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center">
+                      <i class="ph-bold ph-info"></i>
+                    </button>
+                    <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs flex items-center justify-center">
+                      <i class="ph-bold ph-plus"></i>
+                    </button>
+                  </div>
+                </div>
+                ${showCue && cue ? `<div class="text-[11px] text-slate-300 bg-zinc-900/90 border border-zinc-800 rounded-lg p-2 leading-relaxed"><strong class="text-brand-400">วิธีเล่น:</strong> ${cue}</div>` : ''}
+              </div>
+            `;
+          }).join('');
     }
   }
 
   function pickExercise(exId) {
     const ex = getAllExercises().find((e) => e.id === exId);
     if (!ex) return;
+
+    if (pickerMode === 'routine' && editingRoutine) {
+      if (!editingRoutine.exercises.some((e) => e.id === ex.id)) {
+        editingRoutine.exercises.push({ id: ex.id, name: ex.name, muscle: ex.muscle || 'chest', defaultSets: 3 });
+      }
+      closeExercisePicker();
+      renderWorkoutView();
+      return;
+    }
+
     const active = loadActive();
     if (!active) {
       saveActive({
@@ -495,6 +598,72 @@
 
     const active = loadActive();
     clearInterval(elapsedInterval);
+
+    // Routine Editor Screen (แก้ตารางเวทก่อนเริ่มเล่น)
+    if (editingRoutine) {
+      const lib = getLib();
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-brand-400 flex items-center gap-1.5">
+                <i class="ph-bold ph-pencil-simple"></i> แก้ไขตารางเวท
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="PanHoonWorkout.closeRoutineEditor()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 text-xs">ยกเลิก</button>
+                <button type="button" onclick="PanHoonWorkout.saveEditedRoutine()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-zinc-950 text-xs font-semibold">บันทึกตาราง</button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">ชื่อตารางเวท</label>
+              <input type="text" value="${editingRoutine.name.replace(/"/g, '&quot;')}" oninput="PanHoonWorkout.updateEditingRoutineName(this.value)" class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white font-medium outline-none focus:border-brand-500">
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1">ท่าในตาราง (${editingRoutine.exercises.length} ท่า)</div>
+            ${editingRoutine.exercises.length === 0
+              ? '<div class="p-5 rounded-2xl bg-zinc-900 border border-dashed border-zinc-800 text-center text-xs text-slate-500">ยังไม่มีท่าในตาราง กด "+ เพิ่มท่าจากโมเดล" ด้านล่างได้เลย</div>'
+              : editingRoutine.exercises.map((ex, idx) => {
+                  const fullEx = getAllExercises().find((e) => e.id === ex.id) || ex;
+                  const cue = typeof lib.getCueForExercise === 'function' ? lib.getCueForExercise(fullEx) : '';
+                  const showCue = !!expandedCueIds['rt_' + ex.id];
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold text-white truncate">${idx + 1}. ${ex.name}</div>
+                          <div class="text-[10px] text-slate-400">${fullEx.th || ''}</div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${ex.id}')" title="วิธีเล่นที่ถูกต้อง" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-800/60">
+                        <span class="text-slate-400">จำนวนเซตเริ่มต้น</span>
+                        <div class="flex items-center gap-2">
+                          <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, -1)" class="w-6 h-6 rounded-md bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center">-</button>
+                          <span class="font-semibold text-white w-10 text-center">${ex.defaultSets || 3} เซต</span>
+                          <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, 1)" class="w-6 h-6 rounded-md bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center">+</button>
+                        </div>
+                      </div>
+                      ${showCue && cue ? `<div class="text-[11px] text-slate-300 bg-zinc-950 border border-zinc-800 rounded-lg p-2 leading-relaxed"><strong class="text-brand-400">วิธีเล่น:</strong> ${cue}</div>` : ''}
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+
+          <button type="button" onclick="PanHoonWorkout.openPicker('routine')" class="w-full py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-brand-400 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-plus-circle text-base"></i> เพิ่มท่าจากโมเดลกล้ามเนื้อ
+          </button>
+        </div>
+      `;
+      return;
+    }
 
     if (active) {
       const restSec = getDefaultRestSec();
@@ -544,8 +713,12 @@
                     <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5">
                       <div class="flex items-center justify-between gap-2">
                         <div class="text-sm font-semibold text-brand-400 truncate">${ex.name}</div>
-                        <button type="button" onclick="PanHoonWorkout.removeExercise(${exIdx})" class="p-1 text-slate-500 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                        <div class="flex items-center gap-1">
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('ac_${ex.id}')" title="ดูวิธีเล่นที่ถูกต้อง" class="p-1 text-slate-400 hover:text-brand-400 text-xs"><i class="ph-bold ph-info"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.removeExercise(${exIdx})" class="p-1 text-slate-500 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                        </div>
                       </div>
+                      ${expandedCueIds['ac_' + ex.id] ? `<div class="text-[11px] text-slate-300 bg-zinc-950 border border-zinc-800 rounded-lg p-2 leading-relaxed"><strong class="text-brand-400">วิธีเล่น:</strong> ${getLib().getCueForExercise(getAllExercises().find(e => e.id === ex.id) || ex)}</div>` : ''}
                       <div class="grid grid-cols-12 gap-1.5 text-[10px] text-slate-500 text-center font-medium px-1">
                         <div class="col-span-1">เซต</div>
                         <div class="col-span-3">รอบก่อน</div>
@@ -645,13 +818,21 @@
 
         <!-- My Routines -->
         <div class="space-y-2.5">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1">ตารางเวท (Routines)</div>
+          <div class="flex items-center justify-between px-1">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ตารางเวท (Routines)</div>
+            <button type="button" onclick="PanHoonWorkout.openRoutineEditor()" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-brand-400 flex items-center gap-1">
+              <i class="ph-bold ph-plus"></i> สร้างตารางใหม่
+            </button>
+          </div>
           <div class="space-y-2">
             ${routines.map((rt) => `
               <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="text-xs font-semibold text-white truncate">${rt.name}</div>
                   <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" onclick="PanHoonWorkout.openRoutineEditor('${rt.id}')" title="แก้ไขท่าในตาราง" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-brand-400 text-[11px] font-medium flex items-center gap-1">
+                      <i class="ph-bold ph-pencil-simple"></i> แก้ไข
+                    </button>
                     <button type="button" onclick="PanHoonWorkout.startWorkout('${rt.id}')" class="px-3 py-1.5 rounded-lg bg-brand-500 text-zinc-950 text-[11px] font-semibold">เริ่มเล่น</button>
                     <button type="button" onclick="PanHoonWorkout.deleteRoutine('${rt.id}')" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
                   </div>
@@ -714,6 +895,14 @@
     cancelWorkout,
     finishWorkout,
     saveAsRoutine: saveFinishedAsRoutine,
+    openRoutineEditor,
+    closeRoutineEditor,
+    updateEditingRoutineName,
+    adjustRoutineExSets,
+    moveRoutineEx,
+    removeRoutineEx,
+    saveEditedRoutine,
+    toggleCue,
     deleteWorkout,
     deleteRoutine,
     openPicker: openExercisePicker,
