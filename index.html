@@ -89,7 +89,99 @@
                 transform: none !important;
             }
         }
+        /* PanHoon Light Theme (สะอาด สบายตา คอนทราสต์สูง) */
+        html.theme-light body,
+        html.theme-light #loginScreen {
+            background-color: #f4f6f4 !important;
+            color: #18181b !important;
+        }
+        html.theme-light .bg-zinc-900,
+        html.theme-light .bg-zinc-900\/80,
+        html.theme-light .bg-zinc-900\/70,
+        html.theme-light .bg-zinc-900\/60,
+        html.theme-light .bg-zinc-900\/40,
+        html.theme-light .bg-\[\#0e0e10\],
+        html.theme-light .bg-\[\#0b0c0e\],
+        html.theme-light .bg-\[\#0b0c10\] {
+            background-color: #ffffff !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+        html.theme-light .bg-gradient-to-r.from-zinc-900 {
+            background-image: none !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+        html.theme-light .bg-zinc-950,
+        html.theme-light .bg-zinc-950\/90,
+        html.theme-light .bg-zinc-950\/80,
+        html.theme-light .bg-zinc-950\/70,
+        html.theme-light .bg-zinc-950\/60,
+        html.theme-light .bg-zinc-950\/50,
+        html.theme-light .bg-zinc-950\/40 {
+            background-color: #f4f5f6 !important;
+        }
+        html.theme-light .bg-zinc-800,
+        html.theme-light .bg-zinc-800\/80,
+        html.theme-light .bg-zinc-800\/70 {
+            background-color: #e4e4e7 !important;
+        }
+        html.theme-light .border-zinc-800,
+        html.theme-light .border-zinc-800\/80,
+        html.theme-light .border-zinc-800\/60,
+        html.theme-light .border-zinc-700,
+        html.theme-light .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #e4e4e7 !important;
+        }
+        html.theme-light .text-white,
+        html.theme-light .text-slate-100,
+        html.theme-light .text-slate-200 {
+            color: #18181b !important;
+        }
+        html.theme-light .text-slate-300 { color: #3f3f46 !important; }
+        html.theme-light .text-slate-400 { color: #52525b !important; }
+        html.theme-light .text-slate-500 { color: #71717a !important; }
+        html.theme-light .text-brand-400,
+        html.theme-light .text-brand-400\/90,
+        html.theme-light .text-brand-500 {
+            color: #4d7c0f !important;
+        }
+        html.theme-light .bg-brand-500 {
+            background-color: #84cc16 !important;
+            color: #090a0f !important;
+        }
+        html.theme-light .bg-brand-500.text-zinc-950,
+        html.theme-light .text-zinc-950 {
+            color: #090a0f !important;
+        }
+        html.theme-light .text-amber-400 { color: #b45309 !important; }
+        html.theme-light .text-emerald-400,
+        html.theme-light .text-emerald-300 { color: #047857 !important; }
+        html.theme-light .text-sky-400,
+        html.theme-light .text-sky-300 { color: #0369a1 !important; }
+        html.theme-light .text-purple-400 { color: #7e22ce !important; }
+        html.theme-light .text-rose-400 { color: #be123c !important; }
+        html.theme-light .text-zinc-800\/70 { color: #e4e4e7 !important; }
+        html.theme-light nav {
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            border-top-color: #e4e4e7 !important;
+        }
+        html.theme-light input,
+        html.theme-light select,
+        html.theme-light textarea {
+            color: #18181b !important;
+        }
     </style>
+    <script>
+        (function(){
+            try {
+                if (localStorage.getItem('panhoon_theme') === 'light') {
+                    document.documentElement.classList.add('theme-light');
+                    const m = document.querySelector('meta[name="theme-color"]');
+                    if (m) m.setAttribute('content', '#f4f6f4');
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body ontouchstart="" class="bg-[#0b0c0e] text-slate-100 min-h-screen pb-24 antialiased selection:bg-brand-500 selection:text-zinc-950">
     <!-- หน้าเข้าสู่ระบบ -->
@@ -116,6 +208,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="สลับธีมมืด / สว่าง">
+                    <i id="themeToggleIcon" class="ph-bold ph-sun text-lg"></i>
+                </button>
                 <button onclick="switchTab('profile')" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="โปรไฟล์ & ตั้งค่า">
                     <i class="ph-bold ph-gear-six text-lg"></i>
                 </button>
@@ -1058,6 +1153,13 @@
                         <div class="text-[11px] text-slate-500">ไม่ขึ้นสีแดงด่าเมื่อเกินเป้ารายวัน เน้นดูงบเฉลี่ย 7 วัน</div>
                     </div>
                     <input id="adherenceNeutralToggle" type="checkbox" onchange="toggleAdherenceNeutral(this.checked)" class="w-4 h-4 accent-brand-500 rounded">
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-medium text-white">ธีมสว่าง (Light Mode)</div>
+                        <div class="text-[11px] text-slate-500">สลับระหว่างโหมดสว่างและโหมดมืด</div>
+                    </div>
+                    <input id="lightThemeToggle" type="checkbox" onchange="applyAppTheme(this.checked ? 'light' : 'dark')" class="w-4 h-4 accent-brand-500 rounded">
                 </label>
                 <div id="accessTokenField">
                     <label class="text-xs text-slate-400 font-medium">Access Token (ต้องตรงกับ ACCESS_TOKEN บน Vercel)</label>
@@ -2287,6 +2389,7 @@
             }
 
             initModelSelector();
+            applyAppTheme(config.theme || localStorage.getItem('panhoon_theme') || 'dark', false);
             document.getElementById('calorieGoalInput').value = config.goal || 2000;
             document.getElementById('goalDisplay').innerText = config.goal || 2000;
             const badge = document.getElementById('modelBadge');
@@ -2895,6 +2998,27 @@
                 carbs: Math.round(daily.carbs * cfg.ratio),
                 fat: Math.round(daily.fat * cfg.ratio)
             };
+        }
+
+        function applyAppTheme(mode, persist = true) {
+            const isLight = mode === 'light';
+            document.documentElement.classList.toggle('theme-light', isLight);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', isLight ? '#f4f6f4' : '#0b0c0e');
+            const icon = document.getElementById('themeToggleIcon');
+            if (icon) icon.className = isLight ? 'ph-bold ph-moon text-lg' : 'ph-bold ph-sun text-lg';
+            const toggle = document.getElementById('lightThemeToggle');
+            if (toggle) toggle.checked = isLight;
+            if (persist) {
+                config.theme = isLight ? 'light' : 'dark';
+                localStorage.setItem('panhoon_theme', config.theme);
+                localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            }
+        }
+
+        function toggleAppTheme() {
+            const next = document.documentElement.classList.contains('theme-light') ? 'dark' : 'light';
+            applyAppTheme(next, true);
         }
 
         function toggleAdherenceNeutral(forceState) {
