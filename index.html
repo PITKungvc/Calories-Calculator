@@ -8,13 +8,13 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="CalSnap">
-    <meta name="theme-color" content="#090a0f">
-    <meta name="msapplication-navbutton-color" content="#090a0f">
+    <meta name="apple-mobile-web-app-title" content="PanHoon">
+    <meta name="theme-color" content="#0b0c0e">
+    <meta name="msapplication-navbutton-color" content="#0b0c0e">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
 
-    <title>CalSnap - AI Nutrition & Calorie Tracker</title>
+    <title>PanHoon (ปั้นหุ่น) - AI โภชนาการและปั้นหุ่น</title>
     
     <!-- Google Fonts: Noto Sans Thai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,10 +37,10 @@
                     },
                     colors: {
                         brand: {
-                            400: '#fb923c',
-                            500: '#f97316',
-                            600: '#ea580c',
-                            glow: 'rgba(249, 115, 22, 0.35)'
+                            400: '#bef264',
+                            500: '#a3e635',
+                            600: '#84cc16',
+                            glow: 'rgba(163, 230, 53, 0.35)'
                         }
                     }
                 }
@@ -64,7 +64,7 @@
         body.kb-open > nav, body.kb-open #chatSidebarFab { display: none; }
         body.kb-open #viewChat .sticky.bottom-20 { bottom: 0.5rem; }
         body.kb-open #mealBuilderModal h3 + p { display: none; }
-        button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
+        button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
         /* iOS Spring Press (Bouncy Scale) Micro-interaction */
         button, [role="button"], [onclick]:not(body) {
             touch-action: manipulation;
@@ -91,12 +91,12 @@
         }
     </style>
 </head>
-<body ontouchstart="" class="bg-[#0e0e10] text-slate-100 min-h-screen pb-24 antialiased selection:bg-brand-500 selection:text-white">
+<body ontouchstart="" class="bg-[#0b0c0e] text-slate-100 min-h-screen pb-24 antialiased selection:bg-brand-500 selection:text-zinc-950">
     <!-- หน้าเข้าสู่ระบบ -->
-    <div id="loginScreen" class="hidden fixed inset-0 z-[100] bg-[#0e0e10] flex items-center justify-center px-8">
+    <div id="loginScreen" class="hidden fixed inset-0 z-[100] bg-[#0b0c0e] flex items-center justify-center px-8">
         <div class="w-full max-w-xs text-center space-y-4">
-            <h1 class="text-2xl font-semibold text-white">CalSnap</h1>
-            <p class="text-xs text-slate-400">บันทึกอาหารและแคลอรี่ของคุณ</p>
+            <h1 class="text-2xl font-semibold text-white">PanHoon <span class="text-brand-500 font-normal text-lg">ปั้นหุ่น</span></h1>
+            <p class="text-xs text-slate-400">ปั้นหุ่นให้เป๊ะ สุขภาพดีอย่างยั่งยืนด้วย AI</p>
             <p id="loginMessage" class="text-xs text-amber-400"></p>
             <button type="button" onclick="signInWithGoogle()" class="w-full h-12 rounded-xl bg-white text-zinc-900 text-sm font-medium flex items-center justify-center gap-2"><i class="ph-bold ph-google-logo"></i> เข้าสู่ระบบด้วย Google</button>
             <button type="button" id="loginSwitch" onclick="switchAccount()" class="hidden w-full h-11 text-sm text-slate-300">ออกจากระบบ</button>
@@ -111,7 +111,7 @@
         <header class="flex justify-between items-center py-2">
             <div>
                 <h1 class="text-2xl font-semibold text-white flex items-center gap-1.5">
-                    <span class="text-brand-500 flex items-center justify-center"><i class="ph-bold ph-camera"></i></span> CalSnap <span class="text-sm font-normal text-slate-500">AI</span>
+                    <span class="text-brand-500 flex items-center justify-center"><i class="ph-bold ph-barbell"></i></span> PanHoon <span class="text-xs font-medium text-brand-400/90">ปั้นหุ่น</span>
                 </h1>
             </div>
 
@@ -156,8 +156,8 @@
                                 stroke-dasharray="251.2" stroke-dashoffset="251.2" class="transition duration-500" />
                             <defs>
                                 <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#f97316" />
-                                    <stop offset="100%" stop-color="#f97316" />
+                                    <stop offset="0%" stop-color="#bef264" />
+                                    <stop offset="100%" stop-color="#84cc16" />
                                 </linearGradient>
                                 <linearGradient id="amberCalmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#f59e0b" />
@@ -566,7 +566,7 @@
                     </button>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="font-medium text-sm text-white">CalSnap AI Coach</h3>
+                            <h3 class="font-medium text-sm text-white">PanHoon AI Coach</h3>
                         </div>
                         <p class="text-[11px] text-slate-400">ผู้ช่วยโภชนาการ วิเคราะห์อาหารที่กินวันนี้แบบเรียลไทม์</p>
                     </div>
@@ -1546,7 +1546,7 @@
         <div class="w-16 h-16 rounded-full border-4 border-brand-500/20 border-t-brand-500 animate-spin"></div>
         <div class="text-center">
             <div class="font-medium text-base text-white">กำลังวิเคราะห์อาหาร...</div>
-            <div class="text-xs text-brand-400 mt-1 font-mono">CalSnap AI Nutrition Analysis</div>
+            <div class="text-xs text-brand-400 mt-1 font-mono">PanHoon AI Nutrition Analysis</div>
         </div>
     </div>
 
@@ -2376,7 +2376,7 @@
             return {
                 id: 'msg_welcome',
                 role: 'assistant',
-                content: 'สวัสดีครับ! ผมคือ **CalSnap AI Coach** ผู้ช่วยโภชนาการส่วนตัวของคุณ \n\nผมรู้ข้อมูลอาหารที่คุณกินไปแล้วในวันนี้ทั้งหมด สามารถถามผมได้เลยครับ เช่น:\n• **"มื้อเย็นควรกินอะไรดี ให้โปรตีนถึงและแคลไม่เกิน?"**\n• **"วันนี้กินโซเดียมหรือน้ำตาลเยอะไปไหม?"**\n• **"แนะนำของกินคลีนโปรตีนสูงใน 7-Eleven ให้หน่อย"**\n\nพิมพ์ถามหรือเลือกแตะคำถามแนะนำด้านบนได้เลยครับ!',
+                content: 'สวัสดีครับ! ผมคือ **PanHoon AI Coach** ผู้ช่วยโภชนาการและปั้นหุ่นส่วนตัวของคุณ \n\nผมรู้ข้อมูลอาหารที่คุณกินไปแล้วในวันนี้ทั้งหมด สามารถถามผมได้เลยครับ เช่น:\n• **"มื้อเย็นควรกินอะไรดี ให้โปรตีนถึงและแคลไม่เกิน?"**\n• **"วันนี้กินโซเดียมหรือน้ำตาลเยอะไปไหม?"**\n• **"แนะนำของกินคลีนโปรตีนสูงใน 7-Eleven ให้หน่อย"**\n\nพิมพ์ถามหรือเลือกแตะคำถามแนะนำด้านบนได้เลยครับ!',
                 time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
             };
         }
@@ -6407,7 +6407,7 @@ ${lines.join('\n')}
             const userGoal = Number(config.goal) || 2000;
             const userStreak = calculateStreakStats().currentStreak || 0;
             return `// ==========================================
-// CalSnap iOS Widget Script (Scriptable)
+// PanHoon iOS Widget Script (Scriptable)
 // Layout: ด้านซ้าย Donut Ring | ด้านขวา คำแนะนำ + วันที่ + สารอาหาร
 // ==========================================
 const API_URL = "${origin}/api/widget?goal=${userGoal}&streak=${userStreak}";
@@ -6450,7 +6450,7 @@ function createDonutImage(percent, totalCal, goalCal, isOver) {
     // 2. Progress Arc Ring (Trigonometric Path with move/addLine)
     const numPercent = Number(percent) || 0;
     const clampedPercent = Math.max(0, Math.min(100, numPercent));
-    let ringColor = new Color("#f97316"); // CalSnap Flame
+    let ringColor = new Color("#a3e635"); // PanHoon Volt Lime
     if (isOver) {
       ringColor = new Color("#f43f5e"); // Rose Red
     } else if (numPercent >= 90) {
@@ -6566,8 +6566,8 @@ async function createWidget() {
   topRow.centerAlignContent();
 
   const streakText = (Number(data.streak) > 0) ? \`  🔥\${data.streak}\` : "";
-  const title = topRow.addText("⚡ CalSnap" + streakText);
-  title.textColor = new Color("#f97316");
+  const title = topRow.addText("⚡ PanHoon" + streakText);
+  title.textColor = new Color("#a3e635");
   title.font = Font.boldSystemFont(12);
 
   topRow.addSpacer();
@@ -6630,7 +6630,7 @@ async function createWidget() {
   adviceBox.layoutVertically();
 
   const mealTitle = adviceBox.addText(\`🥗 แนะนำ \${data.nextMeal}:\`);
-  mealTitle.textColor = new Color("#f97316");
+  mealTitle.textColor = new Color("#a3e635");
   mealTitle.font = Font.boldSystemFont(10);
 
   adviceBox.addSpacer(1);
@@ -6649,7 +6649,7 @@ try {
 } catch (err) {
   widget = new ListWidget();
   widget.backgroundColor = new Color("#0b0c10");
-  const errText = widget.addText("⚡ CalSnap AI กำลังเริ่มต้น...");
+  const errText = widget.addText("⚡ PanHoon กำลังเริ่มต้น...");
   errText.textColor = Color.white();
 }
 
@@ -7179,10 +7179,10 @@ Script.complete();`;
 
             // Brand Pill (Top Left - Perfectly symmetrical 70px margin)
             drawRoundedRect(ctx, 70, 60, 270, 56, 28, 'rgba(24, 25, 33, 0.9)', 'rgba(249, 115, 22, 0.35)', 2);
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 24px "Noto Sans Thai", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('⚡ CalSnap AI', 70 + 135, 96);
+            ctx.fillText('PanHoon • ปั้นหุ่น', 70 + 135, 96);
 
             // Date Pill (Top Right - Symmetrical 70px right margin: 740 + 270 = 1010)
             drawRoundedRect(ctx, 740, 60, 270, 56, 28, 'rgba(24, 25, 33, 0.9)', 'rgba(255, 255, 255, 0.12)', 1.5);
@@ -7217,11 +7217,11 @@ Script.complete();`;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 24px "Noto Sans Thai", sans-serif';
-            ctx.fillText('⚡ บันทึกและคุมอาหารง่ายๆ ด้วย CalSnap AI', W / 2, H - 110);
+            ctx.fillText('ปั้นหุ่นให้เป๊ะ สุขภาพดีด้วย PanHoon AI', W / 2, H - 110);
 
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 26px "Noto Sans Thai", sans-serif';
-            ctx.fillText('calsnap.app', W / 2, H - 65);
+            ctx.fillText('panhoon.app', W / 2, H - 65);
         }
 
         function renderDailyStoryCard(ctx, W, H, formattedDate) {
@@ -7255,7 +7255,7 @@ Script.complete();`;
             // A. Header Row inside card
             // Streak Badge (Left)
             drawRoundedRect(ctx, startX, 190, 270, 50, 25, 'rgba(249, 115, 22, 0.16)', 'rgba(249, 115, 22, 0.45)', 1.5);
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(streakStats.currentStreak > 0 ? `🔥 ${streakStats.currentStreak} วันติด (Streak)` : '🌱 เริ่มมีวินัยวันแรก', startX + 135, 223);
@@ -7284,7 +7284,7 @@ Script.complete();`;
             const endAngle = startAngle + (Math.min(percent, 100) / 100) * (Math.PI * 2);
             ctx.beginPath();
             ctx.arc(ringX, ringY, ringRadius, startAngle, endAngle);
-            ctx.strokeStyle = totalCal <= goal ? '#f97316' : '#f43f5e';
+            ctx.strokeStyle = totalCal <= goal ? '#a3e635' : '#f43f5e';
             ctx.lineWidth = ringWidth;
             ctx.lineCap = 'round';
             ctx.stroke();
@@ -7333,7 +7333,7 @@ Script.complete();`;
             const pCenter = pX + pillW / 2;
             drawRoundedRect(ctx, pX, macroY, pillW, pillH, 24, '#1a1b24', 'rgba(249, 115, 22, 0.35)', 2);
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.fillText('โปรตีน (P)', pCenter, macroY + 38);
             ctx.fillStyle = '#ffffff';
@@ -7344,7 +7344,7 @@ Script.complete();`;
             ctx.fillText(`เป้า ${targets.protein}g (${pPct}%)`, pCenter, macroY + 120);
             // Symmetrical Mini progress bar
             drawRoundedRect(ctx, pX + 22, macroY + 136, pillW - 44, 8, 4, '#2d2f3d');
-            if (pPct > 0) drawRoundedRect(ctx, pX + 22, macroY + 136, (pillW - 44) * (pPct / 100), 8, 4, '#f97316');
+            if (pPct > 0) drawRoundedRect(ctx, pX + 22, macroY + 136, (pillW - 44) * (pPct / 100), 8, 4, '#a3e635');
 
             // 2. Carbs Card (Centered horizontally at 540)
             const cPct = Math.min(Math.round((totalC / targets.carbs) * 100), 100);
@@ -7476,7 +7476,7 @@ Script.complete();`;
             drawRoundedRect(ctx, startX, verdictY, cardInnerW, verdictH, 28, 'rgba(0, 0, 0, 0.5)', 'rgba(249, 115, 22, 0.3)', 2);
 
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.fillText('💬 AI NUTRITION VERDICT', 540, verdictY + 45);
 
@@ -7512,7 +7512,7 @@ Script.complete();`;
             ctx.fillStyle = '#64748b';
             ctx.font = 'bold 18px "Noto Sans Thai", sans-serif';
             if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-            ctx.fillText('CALSNAP AI • PERSONAL NUTRITION TRACKER', 540, 1660);
+            ctx.fillText('PANHOON • SMART NUTRITION & BODY SCULPT', 540, 1660);
             if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
         }
 
@@ -7551,7 +7551,7 @@ Script.complete();`;
             // A. Header Row inside card
             // Meal Type & Time Pill (Left)
             drawRoundedRect(ctx, startX, 190, 280, 50, 25, 'rgba(249, 115, 22, 0.16)', 'rgba(249, 115, 22, 0.45)', 1.5);
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(`${getMealEmoji(meal.meal_type)} ${getMealTypeName(meal.meal_type)} • ${meal.time || 'มื้ออาหาร'}`, startX + 140, 223);
@@ -7560,7 +7560,7 @@ Script.complete();`;
             ctx.fillStyle = meal.is_official ? '#34d399' : '#38bdf8';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(meal.is_official ? '✓ ฐานข้อมูลทางการ 7-11' : '⚡ CalSnap AI Verified', startX + cardInnerW, 223);
+            ctx.fillText(meal.is_official ? '✓ ฐานข้อมูลทางการ 7-11' : '⚡ PanHoon AI Verified', startX + cardInnerW, 223);
 
             // B. Meal Icon Avatar in Glowing Container (Centered at 540)
             const iconBoxX = 540 - 85;
@@ -7588,7 +7588,7 @@ Script.complete();`;
             drawRoundedRect(ctx, startX, calBoxY, cardInnerW, calBoxH, 32, 'rgba(249, 115, 22, 0.12)', 'rgba(249, 115, 22, 0.4)', 2);
 
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 24px "Noto Sans Thai", sans-serif';
             ctx.fillText('🔥 พลังงานทั้งหมดของมื้อนี้', 540, calBoxY + 45);
 
@@ -7611,7 +7611,7 @@ Script.complete();`;
             const pCenter = pX + pillW / 2;
             drawRoundedRect(ctx, pX, macroY, pillW, pillH, 24, '#1a1b24', 'rgba(249, 115, 22, 0.35)', 2);
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.fillText('โปรตีน (P)', pCenter, macroY + 38);
             ctx.fillStyle = '#ffffff';
@@ -7670,7 +7670,7 @@ Script.complete();`;
             const cBarW = Math.max(0, barW * (cPct / 100));
             const fBarW = Math.max(0, barW * (fPct / 100));
 
-            if (pBarW > 0) drawRoundedRect(ctx, barX, barY, pBarW, barH, 10, '#f97316');
+            if (pBarW > 0) drawRoundedRect(ctx, barX, barY, pBarW, barH, 10, '#a3e635');
             if (cBarW > 0) drawRoundedRect(ctx, barX + pBarW, barY, cBarW, barH, 10, '#fbbf24');
             if (fBarW > 0) drawRoundedRect(ctx, barX + pBarW + cBarW, barY, fBarW, barH, 10, '#fb7185');
 
@@ -7740,7 +7740,7 @@ Script.complete();`;
             drawRoundedRect(ctx, startX, verdictY, cardInnerW, verdictH, 28, 'rgba(0, 0, 0, 0.5)', 'rgba(249, 115, 22, 0.3)', 2);
 
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#f97316';
+            ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
             ctx.fillText('💡 AI MEAL INSIGHT', 540, verdictY + 45);
 
@@ -7776,7 +7776,7 @@ Script.complete();`;
             ctx.fillStyle = '#64748b';
             ctx.font = 'bold 18px "Noto Sans Thai", sans-serif';
             if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-            ctx.fillText('CALSNAP AI • PERSONAL NUTRITION TRACKER', 540, 1660);
+            ctx.fillText('PANHOON • SMART NUTRITION & BODY SCULPT', 540, 1660);
             if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
         }
 
@@ -7854,13 +7854,13 @@ Script.complete();`;
                         downloadShareCardImage();
                         return;
                     }
-                    const file = new File([blob], 'calsnap-story.png', { type: 'image/png' });
+                    const file = new File([blob], 'panhoon-story.png', { type: 'image/png' });
 
                     if (navigator.canShare && navigator.canShare({ files: [file] })) {
                         await navigator.share({
                             files: [file],
-                            title: 'CalSnap AI Story',
-                            text: 'มื้ออาหารและแคลอรี่วันนี้กับ CalSnap AI '
+                            title: 'PanHoon (ปั้นหุ่น) Story',
+                            text: 'มื้ออาหารและแคลอรี่วันนี้กับ PanHoon ปั้นหุ่น'
                         });
                     } else {
                         downloadShareCardImage();
@@ -7877,7 +7877,7 @@ Script.complete();`;
             if (!canvas) return;
             const dataUrl = canvas.toDataURL('image/png');
             const link = document.createElement('a');
-            link.download = `calsnap-${shareCardState.mode === 'daily' ? 'daily' : 'meal'}-${Date.now()}.png`;
+            link.download = `panhoon-${shareCardState.mode === 'daily' ? 'daily' : 'meal'}-${Date.now()}.png`;
             link.href = dataUrl;
             link.click();
         }

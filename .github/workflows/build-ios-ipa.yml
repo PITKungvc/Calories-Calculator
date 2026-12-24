@@ -75,16 +75,16 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package unsigned CalSnap.ipa
+      - name: Package unsigned PanHoon.ipa
         run: |
           mkdir -p dist/Payload
           cp -r mobile/ios/App/build/Build/Products/Release-iphoneos/App.app dist/Payload/
           cd dist
-          zip -qry CalSnap.ipa Payload
+          zip -qry PanHoon.ipa Payload
 
-      - name: Upload CalSnap.ipa Artifact
+      - name: Upload PanHoon.ipa Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CalSnap-iOS-IPA
-          path: dist/CalSnap.ipa
+          name: PanHoon-iOS-IPA
+          path: dist/PanHoon.ipa
           retention-days: 14

@@ -1,6 +1,6 @@
 {
-  "appId": "com.calsnap.ai",
-  "appName": "CalSnap AI",
+  "appId": "com.panhoon.app",
+  "appName": "PanHoon",
   "webDir": "www",
   "server": {
     "url": "https://kalguroo-ai.vercel.app",
@@ -12,13 +12,13 @@
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#0e0e10",
+    "backgroundColor": "#0b0c0e",
     "preferredContentMode": "mobile"
   },
   "plugins": {
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#0e0e10"
+      "backgroundColor": "#0b0c0e"
     }
   }
 }

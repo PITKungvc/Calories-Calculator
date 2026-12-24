@@ -1,13 +1,13 @@
 {
-  "name": "CalSnap AI - Nutrition & Calorie Tracker",
-  "short_name": "CalSnap",
+  "name": "PanHoon (ปั้นหุ่น) - AI โภชนาการและปั้นหุ่น",
+  "short_name": "PanHoon",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090a0f",
-  "theme_color": "#090a0f",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
   "prefer_related_applications": false,
   "icons": [
     {

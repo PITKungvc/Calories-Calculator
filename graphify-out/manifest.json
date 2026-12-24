@@ -1,8 +1,8 @@
 {
   "manifest.json": {
-    "mtime": 1797905892.5679016,
-    "seen": 1797905933.314838,
-    "ast_hash": "5fe3f7863a818a2888880dae63b8f896",
+    "mtime": 1798107722.2987897,
+    "seen": 1798107811.0997212,
+    "ast_hash": "494b1f8ff95a1a77bb208f9cf25c7ac9",
     "semantic_hash": ""
   },
   "vercel.json": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798054331.8890257,
-    "seen": 1798054344.8278377,
-    "ast_hash": "2ae956280a4c754729110a36b529cae7",
+    "mtime": 1798107791.368318,
+    "seen": 1798107811.10529,
+    "ast_hash": "d4efd9c8335d419857fadf17fada4a73",
     "semantic_hash": ""
   },
   "api/analyze.js": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1798031126.0349004,
-    "seen": 1798031144.870001,
-    "ast_hash": "b7a1e7e20f8b3b78b313287ad30d2cf2",
+    "mtime": 1798107722.9882877,
+    "seen": 1798107811.1017685,
+    "ast_hash": "0f7305fdbf2b88af7768a5e3c1be12eb",
     "semantic_hash": ""
   },
   "api/chat.js": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "mobile/capacitor.config.json": {
-    "mtime": 1798002271.5744715,
-    "seen": 1798002287.8528535,
-    "ast_hash": "e33b42789d2eb310b50e491c3cf67088",
+    "mtime": 1798107722.4717233,
+    "seen": 1798107811.0997212,
+    "ast_hash": "2e4fe356fa8f31dbba59ed647eb2608b",
     "semantic_hash": ""
   },
   "mobile/package.json": {
@@ -174,15 +174,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/build-ios-ipa.yml": {
-    "mtime": 1798007690.6420877,
-    "seen": 1798030935.587826,
-    "ast_hash": "1cc3b2ae1d5a83172edc0a7ed69db1d8",
+    "mtime": 1798107722.8090034,
+    "seen": 1798107811.1027753,
+    "ast_hash": "739da13c477a1f95da474f4b6aaec7ad",
     "semantic_hash": ""
   },
   "mobile/www/index.html": {
-    "mtime": 1798002271.6331904,
-    "seen": 1798002287.8538506,
-    "ast_hash": "8971d8f8e4b33b25f333a30d7700bd06",
+    "mtime": 1798107722.643461,
+    "seen": 1798107811.10529,
+    "ast_hash": "a267d27882d0b7cdca5aeb357f558f0d",
     "semantic_hash": ""
   },
   "js/adaptive-tdee.js": {
