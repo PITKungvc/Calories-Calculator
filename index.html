@@ -94,6 +94,8 @@
             background-color: #07080a !important;
         }
         .bg-zinc-900,
+        .bg-zinc-900\/95,
+        .bg-zinc-900\/90,
         .bg-zinc-900\/80,
         .bg-zinc-900\/70,
         .bg-zinc-900\/60 {
@@ -101,31 +103,30 @@
             border-color: rgba(255, 255, 255, 0.10) !important;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
-        /* PanHoon Light Theme (พื้นหลังเทาอ่อนตัดกับการ์ดขาวชัดเจน อ่านง่ายทุกบล็อก) */
+        /* PanHoon Light Theme (ครอบคลุมทุก Card, Chat, Profile, History, Modal, Nav, Hover) */
         html.theme-light body,
         html.theme-light #loginScreen {
             background-color: #e9edea !important;
             color: #18181b !important;
         }
         html.theme-light .bg-zinc-900,
+        html.theme-light .bg-zinc-900\/95,
+        html.theme-light .bg-zinc-900\/90,
         html.theme-light .bg-zinc-900\/80,
         html.theme-light .bg-zinc-900\/70,
         html.theme-light .bg-zinc-900\/60,
         html.theme-light .bg-zinc-900\/40,
         html.theme-light .bg-\[\#0e0e10\],
         html.theme-light .bg-\[\#0b0c0e\],
-        html.theme-light .bg-\[\#0b0c10\] {
-            background-color: #ffffff !important;
-            border-color: #d2d8d3 !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-        }
-        html.theme-light .bg-gradient-to-r.from-zinc-900 {
+        html.theme-light .bg-\[\#0b0c10\],
+        html.theme-light .from-zinc-900 {
             background-image: none !important;
             background-color: #ffffff !important;
             border-color: #d2d8d3 !important;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
         }
         html.theme-light .bg-zinc-950,
+        html.theme-light .bg-zinc-950\/95,
         html.theme-light .bg-zinc-950\/90,
         html.theme-light .bg-zinc-950\/80,
         html.theme-light .bg-zinc-950\/70,
@@ -137,16 +138,31 @@
         html.theme-light .bg-zinc-800,
         html.theme-light .bg-zinc-800\/80,
         html.theme-light .bg-zinc-800\/70 {
-            background-color: #e4e4e7 !important;
+            background-color: #e4e7e4 !important;
         }
+        html.theme-light .hover\:bg-zinc-700:hover,
+        html.theme-light .hover\:bg-zinc-800:hover,
+        html.theme-light .hover\:bg-zinc-800\/80:hover,
+        html.theme-light .hover\:bg-zinc-900:hover,
+        html.theme-light .hover\:bg-zinc-950:hover {
+            background-color: #dde3de !important;
+        }
+        html.theme-light .border-zinc-900,
         html.theme-light .border-zinc-800,
+        html.theme-light .border-zinc-800\/90,
         html.theme-light .border-zinc-800\/80,
+        html.theme-light .border-zinc-800\/70,
         html.theme-light .border-zinc-800\/60,
+        html.theme-light .border-zinc-800\/50,
         html.theme-light .border-zinc-700,
         html.theme-light .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]) {
-            border-color: #e4e4e7 !important;
+            border-color: #d2d8d3 !important;
+        }
+        html.theme-light .border-\[\#0e0e10\] {
+            border-color: #ffffff !important;
         }
         html.theme-light .text-white,
+        html.theme-light .hover\:text-white:hover,
         html.theme-light .text-slate-100,
         html.theme-light .text-slate-200 {
             color: #18181b !important;
