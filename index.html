@@ -234,13 +234,13 @@
         <!-- Top App Header -->
         <header class="flex justify-between items-center py-2">
             <div>
-                <h1 class="text-2xl font-semibold text-white flex items-center gap-1.5">
+                <h1 onclick="switchTab('home')" class="cursor-pointer text-2xl font-semibold text-white flex items-center gap-1.5">
                     <span class="text-brand-500 flex items-center justify-center"><i class="ph-bold ph-barbell"></i></span> PanHoon <span class="text-xs font-medium text-brand-400/90">ปั้นหุ่น</span>
                 </h1>
             </div>
 
             <div class="flex items-center gap-2">
-                <button type="button" id="tabBtn-workout" onclick="switchTab('workout')" class="px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5" title="บันทึกการออกกำลังกาย / เวท">
+                <button type="button" id="tabBtn-workout" onclick="toggleWorkoutTab()" class="px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5" title="บันทึกการออกกำลังกาย / เวท">
                     <i class="ph-bold ph-barbell text-base"></i><span>เวท</span>
                 </button>
                 <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="สลับธีมมืด / สว่าง">
@@ -610,6 +610,7 @@
                         <i class="ph-bold ph-chat-circle-dots text-sm"></i> ปรึกษา AI
                     </button>
                 </div>
+            </div>
             </div>
 
             <!-- ZONE 4: มื้ออาหารวันนี้ + กินบ่อย -->
@@ -2487,7 +2488,34 @@
         // ==========================================
         // TAB SWITCHING NAVIGATION
         // ==========================================
+        let currentActiveTab = 'home';
+        let lastNonWorkoutTab = 'home';
+
+        function toggleWorkoutTab() {
+            if (currentActiveTab === 'workout') {
+                switchTab(lastNonWorkoutTab || 'home');
+            } else {
+                switchTab('workout');
+            }
+        }
+
+        function updateWorkoutHeaderBtn(isWorkout) {
+            const btn = document.getElementById('tabBtn-workout');
+            if (!btn) return;
+            if (isWorkout) {
+                btn.className = 'px-3 py-2 rounded-2xl bg-brand-500 text-zinc-950 text-xs font-semibold flex items-center gap-1.5';
+                btn.innerHTML = '<i class="ph-bold ph-arrow-left text-base"></i><span>กลับ</span>';
+            } else {
+                btn.className = 'px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5';
+                btn.innerHTML = '<i class="ph-bold ph-barbell text-base"></i><span>เวท</span>';
+            }
+        }
+
         function switchTab(tabName) {
+            if (tabName !== 'workout') lastNonWorkoutTab = tabName;
+            currentActiveTab = tabName;
+            updateWorkoutHeaderBtn(tabName === 'workout');
+
             // Hide all tab views
             document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
             
