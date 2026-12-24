@@ -24,6 +24,8 @@
     <!-- Tailwind CSS & Phosphor Icons & SheetJS & Html5Qrcode -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/js/adaptive-tdee.js"></script>
+    <script src="/js/exercises.js"></script>
+    <script src="/js/workout.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -238,6 +240,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button type="button" id="tabBtn-workout" onclick="switchTab('workout')" class="px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5" title="บันทึกการออกกำลังกาย / เวท">
+                    <i class="ph-bold ph-barbell text-base"></i><span>เวท</span>
+                </button>
                 <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="สลับธีมมืด / สว่าง">
                     <i id="themeToggleIcon" class="ph-bold ph-sun text-lg"></i>
                 </button>
@@ -630,6 +635,13 @@
                 </div>
                 <div id="mealList" class="space-y-2.5"></div>
             </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: WORKOUT TRACKER (Hevy-Lite เวทเทรนนิ่ง) -->
+        <!-- ========================================== -->
+        <div id="viewWorkout" class="tab-view hidden space-y-4">
+            <div id="workoutRoot"></div>
         </div>
 
         <!-- ========================================== -->
@@ -1682,6 +1694,39 @@
         </div>
     </div>
 
+    <!-- Modal: Exercise Picker (เลือกท่าออกกำลังกาย / เพิ่มท่าเอง) -->
+    <div id="exercisePickerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
+                <div class="text-sm font-semibold text-white flex items-center gap-2">
+                    <i class="ph-bold ph-barbell text-brand-400"></i> เลือกท่าออกกำลังกาย
+                </div>
+                <button type="button" onclick="PanHoonWorkout.closePicker()" class="w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <input id="workoutExSearch" type="search" oninput="PanHoonWorkout.renderPicker()" placeholder="ค้นหาชื่อท่า เช่น Bench, อก, Squat, หลัง..." class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-slate-500 outline-none focus:border-brand-500">
+            <div id="workoutMuscleTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+            <div id="workoutExList" class="flex-1 overflow-y-auto space-y-2 min-h-[200px] pr-1"></div>
+            <div class="pt-2 border-t border-zinc-800 space-y-1.5">
+                <div class="text-[11px] text-slate-400 font-medium">หรือเพิ่มท่าใหม่เอง</div>
+                <div class="flex gap-1.5">
+                    <input id="customExNameInput" type="text" placeholder="ชื่อท่าใหม่..." class="flex-1 min-w-0 p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-white outline-none focus:border-brand-500">
+                    <select id="customExMuscleSelect" class="p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-white outline-none">
+                        <option value="chest">อก</option>
+                        <option value="back">หลัง</option>
+                        <option value="legs">ขา</option>
+                        <option value="shoulders">ไหล่</option>
+                        <option value="arms">แขน</option>
+                        <option value="core">ท้อง</option>
+                        <option value="cardio">คาร์ดิโอ</option>
+                    </select>
+                    <button type="button" onclick="PanHoonWorkout.addCustomExercise()" class="px-3 py-2 rounded-lg bg-brand-500 text-zinc-950 text-xs font-semibold">เพิ่ม</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Saved Meal Combos (ชุดอาหารโปรด - กดทีเดียวลงครบชุด) -->
     <div id="combosModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
@@ -2479,6 +2524,9 @@
             } else if (tabName === 'profile') {
                 document.getElementById('viewProfile').classList.remove('hidden');
                 activateTabBtn('profile', 'ph-user-circle');
+            } else if (tabName === 'workout') {
+                document.getElementById('viewWorkout').classList.remove('hidden');
+                window.PanHoonWorkout?.renderWorkoutView();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -4466,7 +4514,7 @@ ${lines.join('\n')}
         }
 
         // สำรองข้อมูลทั้งหมด (มื้ออาหาร, โปรไฟล์, ตั้งค่า, ธนาคารแคลอรี่, แชต AI)
-        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights'];
+        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights', 'calsnap_v1_workouts', 'calsnap_v1_routines', 'calsnap_v1_custom_exercises'];
 
         async function backupJsonData() {
             const data = {};

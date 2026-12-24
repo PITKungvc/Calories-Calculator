@@ -1,7 +1,7 @@
 {
   "0": "manifest.json",
   "1": "vercel.json",
-  "2": "api/products.js",
+  "2": "workout.js",
   "3": "File Structure",
   "4": "sw.js",
   "5": "analyze.js",
@@ -11,5 +11,6 @@
   "9": "package.json",
   "10": "CalSnap บน iPhone: แจ้งเตือนมื้ออาหาร และบันทึกมื้อด้วย Action Button",
   "11": "ตั้งค่า Google Login (ทำครั้งเดียว)",
-  "12": "adaptive-tdee.js"
+  "12": "adaptive-tdee.js",
+  "13": "exercises.js"
 }
