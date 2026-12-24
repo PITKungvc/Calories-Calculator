@@ -1,17 +1,17 @@
 # Graph Report - kalguroo-app  (2026-12-25)
 
 ## Corpus Check
-- 30 files · ~52,623 words
+- 31 files · ~59,422 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 212 nodes · 413 edges · 14 communities (12 shown, 2 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 42 edges (avg confidence: 0.87)
+- 219 nodes · 423 edges · 15 communities (13 shown, 2 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3aad0a8f`
+- Built from commit: `4e7399df`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,6 +29,8 @@
 - CalSnap บน iPhone: แจ้งเตือนมื้ออาหาร และบันทึกมื้อด้วย Action Button
 - ตั้งค่า Google Login (ทำครั้งเดียว)
 - adaptive-tdee.js
+- exercises.js
+- muscle-map.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `renderWorkoutView()` - 29 edges
@@ -57,7 +59,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (14 total, 2 thin omitted)
+## Communities (15 total, 2 thin omitted)
 
 ### Community 0 - "manifest.json"
 Cohesion: 0.17
@@ -69,7 +71,7 @@ Nodes (3): cleanUrls, crons, regions
 
 ### Community 2 - "workout.js"
 Cohesion: 0.11
-Nodes (50): addCustomExercise(), addSet(), adjustRestTimer(), adjustRoutineExSets(), calcEpley1RM(), cancelNativeRestNotification(), cancelWorkout(), closeExercisePicker() (+42 more)
+Nodes (51): addCustomExercise(), addSet(), adjustRestTimer(), adjustRoutineExSets(), calcEpley1RM(), cancelNativeRestNotification(), cancelWorkout(), closeExercisePicker() (+43 more)
 
 ### Community 3 - "File Structure"
 Cohesion: 0.13
@@ -107,6 +109,10 @@ Nodes (5): 1. Google Cloud — https://console.cloud.google.com, 2. Supabase —
 Cohesion: 0.70
 Nodes (4): computeAdaptiveTDEE(), formatDateUTC(), goalOffsetFromMode(), parseDateUTC()
 
+### Community 13 - "exercises.js"
+Cohesion: 0.47
+Nodes (3): getCueForExercise(), getMuscleTargetsForExercise(), renderExerciseDemoBox()
+
 ## Knowledge Gaps
 - **6 isolated node(s):** `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics`, `@capacitor/ios`, `@capacitor/local-notifications` (+1 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 86 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -116,13 +122,13 @@ Nodes (4): computeAdaptiveTDEE(), formatDateUTC(), goalOffsetFromMode(), parseDa
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `File Structure` to `CalSnap: Google login และแยกข้อมูลรายคน`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **What connects `@capacitor/cli`, `@capacitor/core`, `@capacitor/haptics` to the rest of the system?**
   _6 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `workout.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.11103047895500726 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10831586303284417 - nodes in this community are weakly interconnected._
 - **Why does `ฝั่งเซิร์ฟเวอร์` connect `CalSnap: Google login และแยกข้อมูลรายคน` to `File Structure`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Should `File Structure` be split into smaller, more focused modules?**
   _Cohesion score 0.13071895424836602 - nodes in this community are weakly interconnected._
 - **Should `endpoints.test.mjs` be split into smaller, more focused modules?**

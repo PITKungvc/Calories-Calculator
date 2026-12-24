@@ -809,9 +809,35 @@
     const weekVolume = weekWorkouts.reduce((s, w) => s + (Number(w.totalVolume) || 0), 0);
     const weekBurn = weekWorkouts.reduce((s, w) => s + (Number(w.estBurnKcal) || 0), 0);
 
+    // Weekly Muscle Distribution Heatmap (สไตล์ Hevy)
+    const muscleSetCounts = {};
+    let maxMuscleSets = 0;
+    weekWorkouts.forEach((w) => {
+      (w.exercises || []).forEach((ex) => {
+        const m = ex.muscle || 'chest';
+        const cnt = (ex.sets || []).length;
+        muscleSetCounts[m] = (muscleSetCounts[m] || 0) + cnt;
+        if (muscleSetCounts[m] > maxMuscleSets) maxMuscleSets = muscleSetCounts[m];
+      });
+    });
+    const groupHeat = {};
+    if (maxMuscleSets > 0) {
+      Object.keys(muscleSetCounts).forEach((m) => {
+        groupHeat[m] = muscleSetCounts[m] / maxMuscleSets;
+      });
+    }
+    const weeklyMapHtml = root.PanHoonMuscleMap
+      ? root.PanHoonMuscleMap.renderDualMuscleMap({
+          groupHeat,
+          title: 'แผนที่กล้ามเนื้อ 7 วันล่าสุด (Heatmap)',
+          badge: maxMuscleSets > 0 ? `สูงสุด ${maxMuscleSets} เซต` : 'ยังไม่มีบันทึก',
+          heightClass: 'h-36'
+        })
+      : '';
+
     container.innerHTML = `
       <div class="space-y-5">
-        <!-- Weekly Workout Summary -->
+        <!-- Weekly Workout Summary + Hevy-Style Muscle Heatmap -->
         <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
           <div class="flex items-center justify-between">
             <div class="text-xs font-semibold text-white flex items-center gap-1.5">
@@ -819,6 +845,7 @@
             </div>
             <span class="text-[11px] text-brand-400 font-medium">${weekWorkouts.length} ครั้ง</span>
           </div>
+          ${weeklyMapHtml}
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
               <div class="text-[10px] text-slate-400">จำนวนครั้ง</div>

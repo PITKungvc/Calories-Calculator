@@ -190,18 +190,91 @@
     };
   }
 
+  const EXERCISE_MUSCLE_MAP = {
+    bench_press_bb: { primary: ['chest'], secondary: ['deltoids', 'triceps'] },
+    incline_bench_db: { primary: ['chest'], secondary: ['deltoids', 'triceps'] },
+    flat_press_db: { primary: ['chest'], secondary: ['deltoids', 'triceps'] },
+    incline_bench_bb: { primary: ['chest'], secondary: ['deltoids', 'triceps'] },
+    chest_press_machine: { primary: ['chest'], secondary: ['triceps', 'deltoids'] },
+    pec_deck: { primary: ['chest'], secondary: ['deltoids'] },
+    cable_fly: { primary: ['chest'], secondary: ['deltoids'] },
+    dips_chest: { primary: ['chest', 'triceps'], secondary: ['deltoids'] },
+    push_up: { primary: ['chest'], secondary: ['triceps', 'deltoids', 'abs'] },
+    lat_pulldown: { primary: ['upper-back'], secondary: ['biceps', 'forearm'] },
+    pull_up: { primary: ['upper-back'], secondary: ['biceps', 'forearm', 'abs'] },
+    seated_cable_row: { primary: ['upper-back', 'trapezius'], secondary: ['biceps', 'lower-back'] },
+    barbell_row: { primary: ['upper-back', 'trapezius'], secondary: ['lower-back', 'biceps'] },
+    dumbbell_row: { primary: ['upper-back'], secondary: ['biceps', 'trapezius'] },
+    tbar_row: { primary: ['upper-back', 'trapezius'], secondary: ['lower-back', 'biceps'] },
+    deadlift_bb: { primary: ['lower-back', 'gluteal', 'hamstring'], secondary: ['trapezius', 'quadriceps', 'forearm'] },
+    straight_arm_pulldown: { primary: ['upper-back'], secondary: ['triceps', 'abs'] },
+    face_pull: { primary: ['deltoids', 'trapezius'], secondary: ['upper-back'] },
+    squat_bb: { primary: ['quadriceps', 'gluteal'], secondary: ['hamstring', 'lower-back', 'abs'] },
+    leg_press: { primary: ['quadriceps', 'gluteal'], secondary: ['hamstring'] },
+    hack_squat: { primary: ['quadriceps'], secondary: ['gluteal'] },
+    rdl_bb: { primary: ['hamstring', 'gluteal'], secondary: ['lower-back', 'forearm'] },
+    rdl_db: { primary: ['hamstring', 'gluteal'], secondary: ['lower-back'] },
+    leg_extension: { primary: ['quadriceps'], secondary: [] },
+    leg_curl: { primary: ['hamstring'], secondary: ['calves'] },
+    bulgarian_split_squat: { primary: ['quadriceps', 'gluteal'], secondary: ['hamstring', 'adductors'] },
+    lunges_db: { primary: ['quadriceps', 'gluteal'], secondary: ['hamstring', 'calves'] },
+    hip_thrust: { primary: ['gluteal'], secondary: ['hamstring', 'quadriceps'] },
+    calf_raise: { primary: ['calves'], secondary: [] },
+    ohp_db: { primary: ['deltoids'], secondary: ['triceps', 'trapezius'] },
+    ohp_bb: { primary: ['deltoids'], secondary: ['triceps', 'trapezius', 'abs'] },
+    shoulder_press_machine: { primary: ['deltoids'], secondary: ['triceps'] },
+    lateral_raise_db: { primary: ['deltoids'], secondary: ['trapezius'] },
+    lateral_raise_cable: { primary: ['deltoids'], secondary: [] },
+    rear_delt_fly: { primary: ['deltoids'], secondary: ['upper-back', 'trapezius'] },
+    front_raise: { primary: ['deltoids'], secondary: ['chest'] },
+    bicep_curl_db: { primary: ['biceps'], secondary: ['forearm'] },
+    bicep_curl_bb: { primary: ['biceps'], secondary: ['forearm'] },
+    hammer_curl: { primary: ['biceps', 'forearm'], secondary: [] },
+    incline_curl: { primary: ['biceps'], secondary: ['forearm'] },
+    preacher_curl: { primary: ['biceps'], secondary: ['forearm'] },
+    tricep_pushdown: { primary: ['triceps'], secondary: [] },
+    overhead_tricep_ext: { primary: ['triceps'], secondary: [] },
+    skull_crusher: { primary: ['triceps'], secondary: ['forearm'] },
+    cable_crunch: { primary: ['abs'], secondary: ['obliques'] },
+    hanging_leg_raise: { primary: ['abs'], secondary: ['obliques', 'forearm'] },
+    plank: { primary: ['abs', 'obliques'], secondary: ['lower-back', 'deltoids'] },
+    ab_wheel: { primary: ['abs'], secondary: ['obliques', 'deltoids', 'upper-back'] },
+    incline_walk: { primary: ['quadriceps', 'gluteal', 'calves'], secondary: ['hamstring'] },
+    running: { primary: ['quadriceps', 'hamstring', 'calves'], secondary: ['gluteal'] },
+    cycling: { primary: ['quadriceps'], secondary: ['hamstring', 'calves'] }
+  };
+
+  const GROUP_DEFAULT_SLUGS = {
+    chest: { primary: ['chest'], secondary: ['deltoids', 'triceps'] },
+    back: { primary: ['upper-back'], secondary: ['biceps', 'trapezius'] },
+    legs: { primary: ['quadriceps', 'gluteal'], secondary: ['hamstring', 'calves'] },
+    shoulders: { primary: ['deltoids'], secondary: ['triceps'] },
+    arms: { primary: ['biceps', 'triceps'], secondary: ['forearm'] },
+    core: { primary: ['abs'], secondary: ['obliques'] },
+    cardio: { primary: ['quadriceps', 'calves'], secondary: ['hamstring'] }
+  };
+
+  function getMuscleTargetsForExercise(ex) {
+    if (!ex) return { primary: ['chest'], secondary: [] };
+    return EXERCISE_MUSCLE_MAP[ex.id] || GROUP_DEFAULT_SLUGS[ex.muscle] || { primary: ['chest'], secondary: [] };
+  }
+
   function renderExerciseDemoBox(ex) {
-    const imgs = getExerciseImages(ex);
     const cue = getCueForExercise(ex);
-    const imgHtml = imgs
-      ? `<div class="relative w-full h-44 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800">
-           <img src="${imgs.start}" data-demo-start="${imgs.start}" data-demo-end="${imgs.end}" data-demo-frame="0" alt="${ex.name}" loading="lazy" class="w-full h-full object-cover panhoon-ex-demo">
-           <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-[10px] text-brand-400 font-medium">ท่าสาธิตอัตโนมัติ</span>
-         </div>`
+    const targets = getMuscleTargetsForExercise(ex);
+    const mm = root.PanHoonMuscleMap;
+    const mapHtml = mm
+      ? mm.renderDualMuscleMap({
+          primarySlugs: targets.primary,
+          secondarySlugs: targets.secondary,
+          title: 'กล้ามเนื้อหลัก (สว่าง) · กล้ามเนื้อรอง (จาง)',
+          badge: ex.eq || '',
+          heightClass: 'h-36'
+        })
       : '';
     return `
       <div class="space-y-2 pt-1">
-        ${imgHtml}
+        ${mapHtml}
         <div class="text-[11px] text-slate-300 bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 leading-relaxed">
           <strong class="text-brand-400">วิธีเล่นที่ถูกต้อง:</strong> ${cue}
         </div>
@@ -219,104 +292,17 @@
    */
   function renderBodyModelSVG(activeMuscle, clickHandlerName) {
     const active = activeMuscle || 'all';
-    const fn = clickHandlerName || 'PanHoonWorkout.setPickerMuscle';
-    const fillOf = (m) => (active === m ? '#a3e635' : '#3f3f46');
-    const strokeOf = (m) => (active === m ? '#bef264' : '#52525b');
-    const opOf = (m) => (active === 'all' || active === m ? '1' : '0.45');
-    const part = (m, shape) => `<g class="cursor-pointer transition-opacity" style="opacity:${opOf(m)}" onclick="${fn}('${active === m ? 'all' : m}')">${shape.replace(/FILL/g, fillOf(m)).replace(/STROKE/g, strokeOf(m))}</g>`;
-
-    const frontSvg = `
-      <svg viewBox="0 0 120 210" class="w-24 h-40 mx-auto select-none" aria-label="โมเดลกล้ามเนื้อด้านหน้า">
-        <!-- Head & Neck -->
-        <circle cx="60" cy="18" r="11" fill="#27272a" stroke="#52525b" stroke-width="1.2"/>
-        <rect x="55" y="29" width="10" height="7" rx="3" fill="#27272a"/>
-        <!-- Shoulders -->
-        ${part('shoulders', `
-          <ellipse cx="34" cy="45" rx="9" ry="8" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <ellipse cx="86" cy="45" rx="9" ry="8" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-        `)}
-        <!-- Chest -->
-        ${part('chest', `
-          <path d="M41 38 Q50 35 59 40 L59 59 Q48 62 40 55 Z" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <path d="M79 38 Q70 35 61 40 L61 59 Q72 62 80 55 Z" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-        `)}
-        <!-- Arms (Biceps & Forearms) -->
-        ${part('arms', `
-          <rect x="23" y="53" width="11" height="27" rx="5" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="86" y="53" width="11" height="27" rx="5" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="21" y="82" width="9" height="26" rx="4" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="90" y="82" width="9" height="26" rx="4" fill="FILL" stroke="STROKE" stroke-width="1"/>
-        `)}
-        <!-- Core (Abs) -->
-        ${part('core', `
-          <rect x="46" y="62" width="12" height="11" rx="3" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="62" y="62" width="12" height="11" rx="3" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="46" y="75" width="12" height="11" rx="3" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="62" y="75" width="12" height="11" rx="3" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="47" y="88" width="26" height="11" rx="4" fill="FILL" stroke="STROKE" stroke-width="1"/>
-        `)}
-        <!-- Legs (Quads & Calves) -->
-        ${part('legs', `
-          <path d="M42 104 L58 104 L56 150 L40 148 Z" rx="6" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <path d="M62 104 L78 104 L80 148 L64 150 Z" rx="6" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="42" y="154" width="12" height="40" rx="5" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="66" y="154" width="12" height="40" rx="5" fill="FILL" stroke="STROKE" stroke-width="1"/>
-        `)}
-      </svg>`;
-
-    const backSvg = `
-      <svg viewBox="0 0 120 210" class="w-24 h-40 mx-auto select-none" aria-label="โมเดลกล้ามเนื้อด้านหลัง">
-        <!-- Head & Neck -->
-        <circle cx="60" cy="18" r="11" fill="#27272a" stroke="#52525b" stroke-width="1.2"/>
-        <rect x="55" y="29" width="10" height="7" rx="3" fill="#27272a"/>
-        <!-- Rear Shoulders -->
-        ${part('shoulders', `
-          <ellipse cx="34" cy="45" rx="9" ry="8" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <ellipse cx="86" cy="45" rx="9" ry="8" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-        `)}
-        <!-- Back (Traps + Lats + Lower Back) -->
-        ${part('back', `
-          <polygon points="44,36 76,36 60,55" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <path d="M39 48 L58 56 L56 96 L43 86 Z" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <path d="M81 48 L62 56 L64 96 L77 86 Z" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-        `)}
-        <!-- Triceps & Forearms -->
-        ${part('arms', `
-          <rect x="23" y="53" width="11" height="27" rx="5" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="86" y="53" width="11" height="27" rx="5" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="21" y="82" width="9" height="26" rx="4" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <rect x="90" y="82" width="9" height="26" rx="4" fill="FILL" stroke="STROKE" stroke-width="1"/>
-        `)}
-        <!-- Glutes, Hamstrings & Calves -->
-        ${part('legs', `
-          <ellipse cx="50" cy="108" rx="11" ry="10" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <ellipse cx="70" cy="108" rx="11" ry="10" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="41" y="120" width="15" height="32" rx="6" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <rect x="64" y="120" width="15" height="32" rx="6" fill="FILL" stroke="STROKE" stroke-width="1.2"/>
-          <ellipse cx="48" cy="172" rx="7" ry="18" fill="FILL" stroke="STROKE" stroke-width="1"/>
-          <ellipse cx="72" cy="172" rx="7" ry="18" fill="FILL" stroke="STROKE" stroke-width="1"/>
-        `)}
-      </svg>`;
-
     const label = (MUSCLE_GROUPS.find((g) => g.id === active) || { label: 'ทั้งหมด' }).label;
-    return `
-      <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
-        <div class="flex items-center justify-between text-[10px] px-1">
-          <span class="text-slate-400">แตะที่มัดกล้ามบนโมเดลเพื่อกรองท่า</span>
-          <span class="text-brand-400 font-semibold">กำลังเลือก: ${label}</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 items-center">
-          <div class="text-center">
-            ${frontSvg}
-            <div class="text-[10px] text-slate-500 -mt-1">ด้านหน้า</div>
-          </div>
-          <div class="text-center">
-            ${backSvg}
-            <div class="text-[10px] text-slate-500 -mt-1">ด้านหลัง</div>
-          </div>
-        </div>
-      </div>
-    `;
+    if (root.PanHoonMuscleMap && typeof root.PanHoonMuscleMap.renderDualMuscleMap === 'function') {
+      return root.PanHoonMuscleMap.renderDualMuscleMap({
+        activeGroup: active,
+        clickFn: clickHandlerName || 'PanHoonWorkout.setPickerMuscle',
+        title: 'แตะมัดกล้ามบนโมเดลเพื่อกรองท่า',
+        badge: `กำลังเลือก: ${label}`,
+        heightClass: 'h-44'
+      });
+    }
+    return '';
   }
 
   const api = { MUSCLE_GROUPS, EXERCISES, DEFAULT_ROUTINES, getCueForExercise, getExerciseImages, renderExerciseDemoBox, renderBodyModelSVG };

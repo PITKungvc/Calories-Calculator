@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798139187.7351108,
-    "seen": 1798139203.5593073,
-    "ast_hash": "0640032d68e4b2027dcc84d894785219",
+    "mtime": 1798139792.0758927,
+    "seen": 1798139807.404702,
+    "ast_hash": "2059db065b4d8e0641a3ff1f2c99db60",
     "semantic_hash": ""
   },
   "api/analyze.js": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1798139187.8500328,
-    "seen": 1798139203.5573068,
-    "ast_hash": "d3333404f09410b23338784f49c6b246",
+    "mtime": 1798139792.2124565,
+    "seen": 1798139807.4037025,
+    "ast_hash": "4336439983e9015c805260a313ea27e4",
     "semantic_hash": ""
   },
   "api/chat.js": {
@@ -192,15 +192,21 @@
     "semantic_hash": ""
   },
   "js/exercises.js": {
-    "mtime": 1798139145.9545157,
-    "seen": 1798139203.5573068,
-    "ast_hash": "c45d23497f80790e8f544a7ca28563a3",
+    "mtime": 1798139791.8383167,
+    "seen": 1798139807.4027014,
+    "ast_hash": "e16037ee1987fea73227571deb0ababb",
     "semantic_hash": ""
   },
   "js/workout.js": {
-    "mtime": 1798139187.6194057,
-    "seen": 1798139203.5573068,
-    "ast_hash": "78edaddba1c6e471864481e879530479",
+    "mtime": 1798139791.9484448,
+    "seen": 1798139807.4027014,
+    "ast_hash": "457f46963448be1573a697dd397fb885",
+    "semantic_hash": ""
+  },
+  "js/muscle-map.js": {
+    "mtime": 1798139750.9737563,
+    "seen": 1798139807.4027014,
+    "ast_hash": "4bca045cca3142ed365cfe3afcfa20f6",
     "semantic_hash": ""
   }
 }
