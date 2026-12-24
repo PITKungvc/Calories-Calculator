@@ -89,10 +89,22 @@
                 transform: none !important;
             }
         }
-        /* PanHoon Light Theme (สะอาด สบายตา คอนทราสต์สูง) */
+        /* Elevated Card Separation (Dark Mode: พื้นหลังดำลึก การ์ดลอยชัดเจนแยกบล็อกง่าย) */
+        body {
+            background-color: #07080a !important;
+        }
+        .bg-zinc-900,
+        .bg-zinc-900\/80,
+        .bg-zinc-900\/70,
+        .bg-zinc-900\/60 {
+            background-color: #14151a !important;
+            border-color: rgba(255, 255, 255, 0.10) !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+        /* PanHoon Light Theme (พื้นหลังเทาอ่อนตัดกับการ์ดขาวชัดเจน อ่านง่ายทุกบล็อก) */
         html.theme-light body,
         html.theme-light #loginScreen {
-            background-color: #f4f6f4 !important;
+            background-color: #e9edea !important;
             color: #18181b !important;
         }
         html.theme-light .bg-zinc-900,
@@ -104,12 +116,14 @@
         html.theme-light .bg-\[\#0b0c0e\],
         html.theme-light .bg-\[\#0b0c10\] {
             background-color: #ffffff !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            border-color: #d2d8d3 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
         }
         html.theme-light .bg-gradient-to-r.from-zinc-900 {
             background-image: none !important;
             background-color: #ffffff !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            border-color: #d2d8d3 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
         }
         html.theme-light .bg-zinc-950,
         html.theme-light .bg-zinc-950\/90,
@@ -118,7 +132,7 @@
         html.theme-light .bg-zinc-950\/60,
         html.theme-light .bg-zinc-950\/50,
         html.theme-light .bg-zinc-950\/40 {
-            background-color: #f4f5f6 !important;
+            background-color: #f1f4f1 !important;
         }
         html.theme-light .bg-zinc-800,
         html.theme-light .bg-zinc-800\/80,
@@ -220,9 +234,9 @@
         <!-- ========================================== -->
         <!-- TAB 1: HOME VIEW (หน้าหลัก)                -->
         <!-- ========================================== -->
-        <div id="viewHome" class="tab-view space-y-4">
-            <!-- 1. Calorie Ring Hero Card (แคลเป้าหมายประจำวัน - แถบแรก) -->
-            <div class="relative overflow-hidden bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-6 glow-card">
+        <div id="viewHome" class="tab-view space-y-5">
+            <!-- ZONE 1: ภาพรวมวันนี้ (Hero Card) -->
+            <div class="relative overflow-hidden bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 glow-card">
                 
 
                 <div class="flex items-center justify-between">
@@ -396,92 +410,87 @@
                 </div>
             </div>
 
-            <!-- 1.5. 1-Tap Water Tracker Card (ดื่มน้ำรายวัน) -->
-            <div id="waterTrackerCard" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-base">
-                            <i class="ph-bold ph-drop"></i>
+            <!-- ZONE 2: น้ำดื่ม + วินัย & กระปุกออมแคล (Bento Grid แยกหมวดชัด) -->
+            <div class="space-y-2.5">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 flex items-center gap-1.5">
+                    <i class="ph-bold ph-lightning text-brand-400"></i> กิจวัตร & วินัยวันนี้
+                </div>
+
+                <!-- Water Tracker Card -->
+                <div id="waterTrackerCard" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-base">
+                                <i class="ph-bold ph-drop"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-medium text-white flex items-center gap-1.5">
+                                    <span>น้ำดื่ม</span>
+                                    <span id="waterDisplay" class="text-sky-400 font-semibold">0 / 2,000 ml</span>
+                                </div>
+                                <div id="waterStatusText" class="text-[10px] text-slate-400">คำนวณเป้าน้ำตามน้ำหนักตัว</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-xs flex items-center justify-center">
+                                <i class="ph-bold ph-minus"></i>
+                            </button>
+                            <button type="button" onclick="addWater(250)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[11px] font-medium">+250</button>
+                            <button type="button" onclick="addWater(500)" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-[11px] font-semibold">+500</button>
+                        </div>
+                    </div>
+                    <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                        <div id="waterBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Compact 2-Column Bento: Streak + Calorie Bank -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Streak & Level Compact Card -->
+                    <div onclick="openStreakModal()" class="cursor-pointer p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-2 transition">
+                        <div class="flex items-center justify-between">
+                            <div class="relative w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-base">
+                                <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
+                                <span id="streakActiveDot" class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-900"></span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-brand-400" id="userLevelBadge">Lv.1</span>
                         </div>
                         <div>
-                            <div class="text-xs font-medium text-white flex items-center gap-1.5">
-                                <span>น้ำดื่มวันนี้</span>
-                                <span id="waterDisplay" class="text-sky-400 font-semibold">0 / 2,000 ml</span>
-                            </div>
-                            <div id="waterStatusText" class="text-[10px] text-slate-400">คำนวณเป้าน้ำตามน้ำหนักตัว</div>
+                            <div id="streakCountText" class="text-sm font-semibold text-white leading-tight">0 วันติด</div>
+                            <div id="userLevelTitle" class="text-[10px] text-slate-400 truncate mt-0.5">ผู้เริ่มต้นรักสุขภาพ</div>
+                            <span id="streakStatusBadge" class="hidden"></span>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-xs flex items-center justify-center">
-                            <i class="ph-bold ph-minus"></i>
-                        </button>
-                        <button type="button" onclick="addWater(250)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[11px] font-medium">+250</button>
-                        <button type="button" onclick="addWater(500)" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-[11px] font-semibold">+500</button>
-                    </div>
-                </div>
-                <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                    <div id="waterBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <!-- 2. Streak & Level Gamification Banner -->
-            <div onclick="openStreakModal()" class="cursor-pointer group flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-zinc-900 via-zinc-900/90 to-zinc-950 border border-zinc-800/80 hover:border-brand-500/40 transition active:scale-[0.99] shadow-lg">
-                <div class="flex items-center gap-3">
-                    <div class="relative w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-xl transition shadow-inner">
-                        <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
-                        <span id="streakActiveDot" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-zinc-900"></span>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span id="streakCountText" class="text-sm font-semibold text-white">0 วันติด</span>
-                            <span id="streakStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] bg-brand-500/15 text-brand-400 font-medium border border-brand-500/30">เริ่มนับวันแรก </span>
-                        </div>
-                        <div class="text-[11px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
-                            <span id="userLevelTitle"><i class="ph ph-plant"></i> ผู้เริ่มต้นรักสุขภาพ</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2.5 text-right">
-                    <div>
-                        <div class="text-[11px] font-semibold text-brand-400" id="userLevelBadge">Lv.1</div>
-                        <div class="w-16 bg-zinc-800 h-1.5 rounded-full overflow-hidden mt-1">
+                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                             <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
                         </div>
                     </div>
-                    <i class="ph-bold ph-caret-right text-slate-500 group-hover:text-brand-400 group-hover:translate-x-0.5 transition text-sm"></i>
-                </div>
-            </div>
 
-            <!-- 3. Calorie Bank / Cheat Day Mini Card (แตะเพื่อเปิดกระปุก) -->
-            <div onclick="openBankModal()" class="cursor-pointer group flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-zinc-900 via-zinc-900/90 to-zinc-950 border border-zinc-800/80 hover:border-amber-500/40 transition active:scale-[0.99] shadow-lg">
-                <div class="flex items-center gap-3">
-                    <div class="relative w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl transition shadow-inner text-amber-400">
-                        <i class="ph-bold ph-piggy-bank"></i>
-                    </div>
-                    <div>
-                        <div class="text-xs font-medium text-slate-300">กระปุกออมแคล</div>
-                        <div class="text-xs text-white font-semibold mt-0.5 flex items-center gap-1.5">
-                            <span>ยอดสะสม: <span id="bankBalanceDisplay" class="text-amber-400 font-semibold">0</span> kcal</span>
-                            <span class="text-[11px] text-slate-400 font-normal">(แตะเพื่อถอน/ตั้งค่า)</span>
+                    <!-- Calorie Bank Compact Card -->
+                    <div onclick="openBankModal()" class="cursor-pointer p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex flex-col justify-between space-y-2 transition">
+                        <div class="flex items-center justify-between">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-base">
+                                <i class="ph-bold ph-piggy-bank"></i>
+                            </div>
+                            <i class="ph-bold ph-caret-right text-slate-500 text-xs"></i>
                         </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">กระปุกออมแคล</div>
+                            <div class="text-sm font-semibold text-white mt-0.5">
+                                <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-[11px] font-normal text-slate-400">kcal</span>
+                            </div>
+                        </div>
+                        <div class="text-[10px] text-slate-500">แตะเพื่อถอน / ตั้งค่า</div>
                     </div>
                 </div>
-                <i class="ph-bold ph-caret-right text-slate-500 group-hover:text-amber-400 group-hover:translate-x-0.5 transition text-base"></i>
             </div>
 
-            <!-- เมนูที่กินบ่อย: แตะครั้งเดียวบันทึกซ้ำ -->
-            <div id="frequentMealsCard" class="hidden space-y-2">
-                <span class="text-xs text-slate-400 px-1">กินบ่อย แตะเพื่อบันทึกซ้ำ</span>
-                <div id="frequentMealsList" class="flex gap-2 overflow-x-auto pb-1" data-no-swipe></div>
-            </div>
-
-            <!-- Quick Meals Summary Row (โควต้า & เป้าหมายสารอาหารรายมื้อ) -->
-            <div class="space-y-1.5">
+            <!-- ZONE 3: แผนรายมื้อ & คำแนะนำ -->
+            <div class="space-y-2.5">
                 <div class="flex justify-between items-center px-1">
-                    <span class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                        <i class="ph-bold ph-chart-pie-slice text-brand-400"></i> เป้าหมายรายมื้อ
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph-bold ph-chart-pie-slice text-brand-400"></i> แผนรายมื้อ & คำแนะนำ
                     </span>
-                    <span class="text-[11px] text-slate-500 font-medium"></span>
+                    <span class="text-[10px] text-slate-500">แตะมื้อเพื่อดูรายละเอียด</span>
                 </div>
                 <div class="grid grid-cols-4 gap-2">
                     <!-- Breakfast -->
@@ -582,10 +591,10 @@
                 </div>
             </div>
 
-            <!-- Today Food Items List -->
+            <!-- ZONE 4: มื้ออาหารวันนี้ + กินบ่อย -->
             <div class="space-y-3 pt-1">
                 <div class="flex justify-between items-center gap-2 px-1">
-                    <h3 class="font-semibold text-sm tracking-wide text-white uppercase flex items-center gap-1.5">
+                    <h3 class="font-semibold text-xs tracking-wider text-slate-400 uppercase flex items-center gap-1.5">
                         <i class="ph-bold ph-fork-knife text-brand-500"></i> มื้ออาหารวันนี้
                     </h3>
                     <div class="flex items-center gap-1.5">
@@ -598,7 +607,12 @@
                         <span id="itemCountDisplay" class="text-xs text-slate-400 font-medium">0 รายการ</span>
                     </div>
                 </div>
-                <div id="mealList" class="space-y-2"></div>
+                <!-- เมนูที่กินบ่อย: แตะครั้งเดียวบันทึกซ้ำ -->
+                <div id="frequentMealsCard" class="hidden space-y-1.5">
+                    <span class="text-[11px] text-slate-400 px-1">กินบ่อย แตะเพื่อบันทึกซ้ำ</span>
+                    <div id="frequentMealsList" class="flex gap-2 overflow-x-auto pb-1" data-no-swipe></div>
+                </div>
+                <div id="mealList" class="space-y-2.5"></div>
             </div>
         </div>
 
