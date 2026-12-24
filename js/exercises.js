@@ -124,6 +124,91 @@
     }
   ];
 
+  const IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises';
+
+  const EXERCISE_IMG_MAP = {
+    bench_press_bb: 'Barbell_Bench_Press_-_Medium_Grip',
+    incline_bench_db: 'Incline_Dumbbell_Press',
+    flat_press_db: 'Dumbbell_Bench_Press',
+    incline_bench_bb: 'Barbell_Incline_Bench_Press_-_Medium_Grip',
+    chest_press_machine: 'Machine_Bench_Press',
+    pec_deck: 'Butterfly',
+    cable_fly: 'Flat_Bench_Cable_Flyes',
+    dips_chest: 'Dips_-_Chest_Version',
+    push_up: 'Pushups',
+    lat_pulldown: 'Wide-Grip_Lat_Pulldown',
+    pull_up: 'Pullups',
+    seated_cable_row: 'Seated_Cable_Rows',
+    barbell_row: 'Bent_Over_Barbell_Row',
+    dumbbell_row: 'One-Arm_Dumbbell_Row',
+    tbar_row: 'Lying_T-Bar_Row',
+    deadlift_bb: 'Barbell_Deadlift',
+    straight_arm_pulldown: 'Rope_Straight-Arm_Pulldown',
+    face_pull: 'Face_Pull',
+    squat_bb: 'Barbell_Full_Squat',
+    leg_press: 'Leg_Press',
+    hack_squat: 'Barbell_Hack_Squat',
+    rdl_bb: 'Romanian_Deadlift',
+    rdl_db: 'Romanian_Deadlift',
+    leg_extension: 'Leg_Extensions',
+    leg_curl: 'Seated_Leg_Curl',
+    bulgarian_split_squat: 'Single-Leg_High_Box_Squat',
+    lunges_db: 'Dumbbell_Lunges',
+    hip_thrust: 'Barbell_Hip_Thrust',
+    calf_raise: 'Standing_Calf_Raises',
+    ohp_db: 'Dumbbell_Shoulder_Press',
+    ohp_bb: 'Standing_Military_Press',
+    shoulder_press_machine: 'Machine_Shoulder_Military_Press',
+    lateral_raise_db: 'Side_Lateral_Raise',
+    lateral_raise_cable: 'Cable_Seated_Lateral_Raise',
+    rear_delt_fly: 'Reverse_Machine_Flyes',
+    front_raise: 'Front_Dumbbell_Raise',
+    bicep_curl_db: 'Dumbbell_Alternate_Bicep_Curl',
+    bicep_curl_bb: 'Barbell_Curl',
+    hammer_curl: 'Hammer_Curls',
+    incline_curl: 'Alternate_Incline_Dumbbell_Curl',
+    preacher_curl: 'Preacher_Curl',
+    tricep_pushdown: 'Triceps_Pushdown_-_Rope_Attachment',
+    overhead_tricep_ext: 'Cable_Rope_Overhead_Triceps_Extension',
+    skull_crusher: 'EZ-Bar_Skullcrusher',
+    cable_crunch: 'Cable_Crunch',
+    hanging_leg_raise: 'Hanging_Leg_Raise',
+    plank: 'Plank',
+    ab_wheel: 'Ab_Roller',
+    incline_walk: 'Walking_Treadmill',
+    running: 'Running_Treadmill',
+    cycling: 'Bicycling_Stationary'
+  };
+
+  function getExerciseImages(exOrId) {
+    const id = typeof exOrId === 'string' ? exOrId : (exOrId && exOrId.id);
+    const folder = EXERCISE_IMG_MAP[id];
+    if (!folder) return null;
+    return {
+      start: `${IMG_BASE}/${folder}/0.jpg`,
+      end: `${IMG_BASE}/${folder}/1.jpg`
+    };
+  }
+
+  function renderExerciseDemoBox(ex) {
+    const imgs = getExerciseImages(ex);
+    const cue = getCueForExercise(ex);
+    const imgHtml = imgs
+      ? `<div class="relative w-full h-44 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800">
+           <img src="${imgs.start}" data-demo-start="${imgs.start}" data-demo-end="${imgs.end}" data-demo-frame="0" alt="${ex.name}" loading="lazy" class="w-full h-full object-cover panhoon-ex-demo">
+           <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-[10px] text-brand-400 font-medium">ท่าสาธิตอัตโนมัติ</span>
+         </div>`
+      : '';
+    return `
+      <div class="space-y-2 pt-1">
+        ${imgHtml}
+        <div class="text-[11px] text-slate-300 bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 leading-relaxed">
+          <strong class="text-brand-400">วิธีเล่นที่ถูกต้อง:</strong> ${cue}
+        </div>
+      </div>
+    `;
+  }
+
   function getCueForExercise(ex) {
     if (!ex) return DEFAULT_CUES.chest;
     return ex.cue || DEFAULT_CUES[ex.muscle] || DEFAULT_CUES.chest;
@@ -234,7 +319,7 @@
     `;
   }
 
-  const api = { MUSCLE_GROUPS, EXERCISES, DEFAULT_ROUTINES, getCueForExercise, renderBodyModelSVG };
+  const api = { MUSCLE_GROUPS, EXERCISES, DEFAULT_ROUTINES, getCueForExercise, getExerciseImages, renderExerciseDemoBox, renderBodyModelSVG };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

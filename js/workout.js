@@ -11,11 +11,25 @@
 
   let elapsedInterval = null;
   let restInterval = null;
+  let demoAnimInterval = null;
   let restEndAt = 0;
   let pickerMode = 'active'; // 'active' | 'routine'
   let pickerMuscle = 'all';
   let editingRoutine = null; // draft routine object while editing
   let expandedCueIds = {};
+
+  function ensureDemoAnimator() {
+    if (demoAnimInterval) return;
+    demoAnimInterval = setInterval(() => {
+      const imgs = document.querySelectorAll('img.panhoon-ex-demo');
+      if (!imgs.length) return;
+      imgs.forEach((img) => {
+        const next = img.dataset.demoFrame === '0' ? '1' : '0';
+        img.dataset.demoFrame = next;
+        img.src = next === '1' ? img.dataset.demoEnd : img.dataset.demoStart;
+      });
+    }, 950);
+  }
 
   function getLib() {
     return root.PanHoonExercises || { MUSCLE_GROUPS: [], EXERCISES: [], DEFAULT_ROUTINES: [] };
@@ -476,6 +490,7 @@
 
   function toggleCue(id) {
     expandedCueIds[id] = !expandedCueIds[id];
+    ensureDemoAnimator();
     renderExercisePicker();
     renderWorkoutView();
   }
@@ -521,25 +536,29 @@
       listEl.innerHTML = filtered.length === 0
         ? '<div class="text-xs text-slate-500 text-center py-4">ไม่พบท่าที่ค้นหา — เพิ่มท่าใหม่เองด้านล่างได้เลย</div>'
         : filtered.map((ex) => {
-            const cue = typeof lib.getCueForExercise === 'function' ? lib.getCueForExercise(ex) : (ex.cue || '');
+            const imgs = typeof lib.getExerciseImages === 'function' ? lib.getExerciseImages(ex) : null;
             const showCue = !!expandedCueIds['pk_' + ex.id];
+            const demoHtml = showCue && typeof lib.renderExerciseDemoBox === 'function' ? lib.renderExerciseDemoBox(ex) : '';
             return `
-              <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
-                <div class="flex items-center justify-between gap-2">
+              <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between gap-2.5">
+                  <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${ex.id}')" class="w-11 h-11 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex-shrink-0 flex items-center justify-center" title="แตะดูท่าสาธิต">
+                    ${imgs ? `<img src="${imgs.start}" alt="" loading="lazy" class="w-full h-full object-cover">` : `<i class="ph-bold ph-barbell text-slate-500"></i>`}
+                  </button>
                   <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="flex-1 min-w-0 text-left">
                     <div class="text-xs font-medium text-white truncate">${ex.name}</div>
                     <div class="text-[10px] text-slate-400">${ex.th || ''} · ${ex.eq || 'Custom'}</div>
                   </button>
                   <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${ex.id}')" title="ดูวิธีเล่นที่ถูกต้อง" class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center">
-                      <i class="ph-bold ph-info"></i>
+                    <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${ex.id}')" title="ดูท่าสาธิตและวิธีเล่น" class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 ${showCue ? 'text-brand-400 border-brand-500/40' : 'text-slate-400'} text-xs flex items-center justify-center">
+                      <i class="ph-bold ph-play-circle"></i>
                     </button>
                     <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs flex items-center justify-center">
                       <i class="ph-bold ph-plus"></i>
                     </button>
                   </div>
                 </div>
-                ${showCue && cue ? `<div class="text-[11px] text-slate-300 bg-zinc-900/90 border border-zinc-800 rounded-lg p-2 leading-relaxed"><strong class="text-brand-400">วิธีเล่น:</strong> ${cue}</div>` : ''}
+                ${demoHtml}
               </div>
             `;
           }).join('');
@@ -650,7 +669,7 @@
                           <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, 1)" class="w-6 h-6 rounded-md bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center">+</button>
                         </div>
                       </div>
-                      ${showCue && cue ? `<div class="text-[11px] text-slate-300 bg-zinc-950 border border-zinc-800 rounded-lg p-2 leading-relaxed"><strong class="text-brand-400">วิธีเล่น:</strong> ${cue}</div>` : ''}
+                      ${showCue && typeof lib.renderExerciseDemoBox === 'function' ? lib.renderExerciseDemoBox(fullEx) : ''}
                     </div>
                   `;
                 }).join('')
@@ -712,13 +731,16 @@
                   return `
                     <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5">
                       <div class="flex items-center justify-between gap-2">
-                        <div class="text-sm font-semibold text-brand-400 truncate">${ex.name}</div>
-                        <div class="flex items-center gap-1">
-                          <button type="button" onclick="PanHoonWorkout.toggleCue('ac_${ex.id}')" title="ดูวิธีเล่นที่ถูกต้อง" class="p-1 text-slate-400 hover:text-brand-400 text-xs"><i class="ph-bold ph-info"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.removeExercise(${exIdx})" class="p-1 text-slate-500 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          ${(() => { const im = getLib().getExerciseImages?.(ex); return im ? `<button type="button" onclick="PanHoonWorkout.toggleCue('ac_${ex.id}')" class="w-9 h-9 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 flex-shrink-0"><img src="${im.start}" alt="" loading="lazy" class="w-full h-full object-cover"></button>` : ''; })()}
+                          <div class="text-sm font-semibold text-brand-400 truncate">${ex.name}</div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('ac_${ex.id}')" title="ดูท่าสาธิตและวิธีเล่น" class="p-1.5 text-slate-400 hover:text-brand-400 text-sm"><i class="ph-bold ph-play-circle"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.removeExercise(${exIdx})" class="p-1.5 text-slate-500 hover:text-rose-400 text-sm"><i class="ph-bold ph-trash"></i></button>
                         </div>
                       </div>
-                      ${expandedCueIds['ac_' + ex.id] ? `<div class="text-[11px] text-slate-300 bg-zinc-950 border border-zinc-800 rounded-lg p-2 leading-relaxed"><strong class="text-brand-400">วิธีเล่น:</strong> ${getLib().getCueForExercise(getAllExercises().find(e => e.id === ex.id) || ex)}</div>` : ''}
+                      ${expandedCueIds['ac_' + ex.id] ? getLib().renderExerciseDemoBox(getAllExercises().find(e => e.id === ex.id) || ex) : ''}
                       <div class="grid grid-cols-12 gap-1.5 text-[10px] text-slate-500 text-center font-medium px-1">
                         <div class="col-span-1">เซต</div>
                         <div class="col-span-3">รอบก่อน</div>
