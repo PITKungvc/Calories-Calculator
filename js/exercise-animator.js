@@ -557,14 +557,59 @@
     if (!pausedMap[uid]) ensureRunning();
   }
 
+  // รายการท่าที่เรนเดอร์ไฟล์ 3D Anatomical MP4 (Blender + Z-Anatomy) ไว้ใน /demos/<id>.mp4 แล้ว
+  const READY_3D_VIDEOS = {
+    bicep_curl_db: '/demos/bicep_curl_db.mp4'
+  };
+
+  function toggleVideoPause(uid) {
+    const vid = document.querySelector(`video[data-vid-uid="${uid}"]`);
+    const btn = document.querySelector(`[data-anim-toggle="${uid}"]`);
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      if (btn) btn.innerHTML = '<i class="ph-bold ph-pause"></i>';
+    } else {
+      vid.pause();
+      if (btn) btn.innerHTML = '<i class="ph-bold ph-play"></i>';
+    }
+  }
+
   function toggleSpeed(btn) {
     globalSpeed = globalSpeed === 1 ? 0.5 : 1;
     document.querySelectorAll('[data-anim-speed]').forEach((b) => {
       b.textContent = globalSpeed === 1 ? '1×' : '0.5×';
     });
+    document.querySelectorAll('video[data-vid-uid]').forEach((v) => {
+      v.playbackRate = globalSpeed;
+    });
   }
 
   function renderAnimatedDemo(ex) {
+    const id = typeof ex === 'string' ? ex : (ex && ex.id);
+    const videoUrl = id && READY_3D_VIDEOS[id];
+    if (videoUrl) {
+      const uid = `v3d_${id}`;
+      return `
+        <div class="rounded-xl bg-[#0e1015] border border-zinc-800/90 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="flex items-center gap-1.5 text-brand-400 font-semibold">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+              3D Anatomy (Live)
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">กล้ามเนื้อสีแดง = มัดหลัก</span>
+              <button type="button" data-anim-speed onclick="PanHoonAnimator.toggleSpeed(this)" class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-slate-300 font-mono">${globalSpeed === 1 ? '1×' : '0.5×'}</button>
+              <button type="button" data-anim-toggle="${uid}" onclick="PanHoonAnimator.toggleVideoPause('${uid}')" aria-label="เล่น/หยุดวิดีโอ" class="w-5 h-5 rounded bg-zinc-900 border border-zinc-700 text-slate-300 flex items-center justify-center">
+                <i class="ph-bold ph-pause"></i>
+              </button>
+            </div>
+          </div>
+          <video data-vid-uid="${uid}" src="${videoUrl}" autoplay loop muted playsinline class="w-full max-h-56 object-contain rounded-lg bg-[#0e1015] mx-auto"></video>
+        </div>
+      `;
+    }
+
     const key = getPresetKey(ex);
     const preset = PRESETS[key] || PRESETS.bench_flat;
     const uid = `${key}_${(ex && ex.id) || 'ex'}`;
@@ -600,10 +645,12 @@
   const api = {
     PRESETS,
     EX_TO_PRESET,
+    READY_3D_VIDEOS,
     getPresetKey,
     renderAnimatedDemo,
     ensureRunning,
     togglePause,
+    toggleVideoPause,
     toggleSpeed
   };
 
