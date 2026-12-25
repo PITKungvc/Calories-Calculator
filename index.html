@@ -2484,7 +2484,7 @@
 
             renderHomeDashboard();
             loadCalorieBank();
-            calculateBmrTdee();
+            calculateBmrTdee(false);
         }
 
         // ==========================================
@@ -4332,7 +4332,7 @@ ${lines.join('\n')}
         // ==========================================
         // TAB 5: PROFILE & HEALTH & WEIGHT GOAL TOOLS
         // ==========================================
-        function calculateBmrTdee() {
+        function calculateBmrTdee(applyGoalToConfig = true) {
             const gender = document.getElementById('userGender').value;
             const age = parseFloat(document.getElementById('userAge').value) || 25;
             const height = parseFloat(document.getElementById('userHeight').value) || 170;
@@ -4409,22 +4409,25 @@ ${lines.join('\n')}
                 }
             }
 
-            // นำแคลอรี่เป้าหมายนี้ไปตั้งเป็นเป้าหมายการกินหลักของระบบอัตโนมัติทันที
-            config.goal = targetDailyCalories;
-            const calorieGoalInput = document.getElementById('calorieGoalInput');
-            if (calorieGoalInput) calorieGoalInput.value = targetDailyCalories;
-            const goalDisplay = document.getElementById('goalDisplay');
-            if (goalDisplay) goalDisplay.innerText = targetDailyCalories.toLocaleString();
             const autoGoalEl = document.getElementById('autoGoalText');
             if (autoGoalEl) autoGoalEl.innerText = targetDailyCalories.toLocaleString();
 
-            localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            // อัปเดตเป้าหมายหลักเฉพาะตอนผู้ใช้แก้ค่าในหน้าโปรไฟล์เอง หรือยังไม่เคยตั้งเป้ามาก่อน
+            // (ไม่ทับเป้าที่ผู้ใช้ตั้งเองจาก Adaptive TDEE / Settings / Calorie Bank ตอนรีเฟรชหน้า)
+            if (applyGoalToConfig || !Number(config.goal)) {
+                config.goal = targetDailyCalories;
+                const calorieGoalInput = document.getElementById('calorieGoalInput');
+                if (calorieGoalInput) calorieGoalInput.value = targetDailyCalories;
+                const goalDisplay = document.getElementById('goalDisplay');
+                if (goalDisplay) goalDisplay.innerText = targetDailyCalories.toLocaleString();
+                localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            }
 
             // Save Profile
             const profile = { gender, age, height, weight, targetWeight, activity, goalMode, bmr: bmrRounded, tdee, targetDailyCalories };
             localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
 
-            renderHomeDashboard();
+            if (applyGoalToConfig) renderHomeDashboard();
         }
 
         function loadUserProfile() {
