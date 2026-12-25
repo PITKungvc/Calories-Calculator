@@ -62,18 +62,28 @@
     });
 
     if (sortedWeights.length === 0) {
+      const profileKg = Number(options.profileWeight);
+      const hasProfileKg = profileKg >= 20 && profileKg <= 300;
+      const calEntries = Array.from(calMap.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .slice(-7)
+        .map((e) => e[1])
+        .filter((v) => v >= 400);
+      const avgIntake7d = calEntries.length
+        ? Math.round(calEntries.reduce((a, b) => a + b, 0) / calEntries.length)
+        : 0;
       return {
         ready: false,
         reason: 'no_weights',
         weightDays: 0,
         loggedCalDays: calMap.size,
         latestScaleKg: null,
-        latestTrendKg: null,
+        latestTrendKg: hasProfileKg ? profileKg : null,
         trendDelta7d: null,
         adaptiveTdee: staticTdee,
         recommendedGoal: currentGoal,
         deltaFromCurrent: 0,
-        avgIntake7d: 0,
+        avgIntake7d,
         confidence: 'none',
         series: []
       };

@@ -817,6 +817,26 @@
                 </div>
             </div>
 
+            <!-- Trend Chart (กราฟแนวโน้มรายวัน) -->
+            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="text-xs font-medium text-slate-400 whitespace-nowrap">กราฟแนวโน้มรายวัน</span>
+                    <div id="trendMetricTabs" class="flex gap-1">
+                        <button data-m="calories" onclick="setTrendMetric('calories')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">kcal</button>
+                        <button data-m="protein_g" onclick="setTrendMetric('protein_g')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">โปรตีน</button>
+                        <button data-m="carbs_g" onclick="setTrendMetric('carbs_g')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">คาร์บ</button>
+                        <button data-m="fat_g" onclick="setTrendMetric('fat_g')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">ไขมัน</button>
+                    </div>
+                </div>
+                <div id="trendChartBox" class="w-full"></div>
+                <div id="trendChartInfo" class="text-[11px] text-slate-400 min-h-[1.25rem]">แตะแท่งกราฟเพื่อดูรายละเอียด</div>
+                <div class="flex items-center gap-4 text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500"></i> ในเป้า</span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> เกินเป้า</span>
+                    <span class="flex items-center gap-1"><i class="inline-block w-4 h-0 border-t-2 border-sky-400"></i> เฉลี่ย 7 วัน</span>
+                </div>
+            </div>
+
             <!-- สรุปรายสัปดาห์จาก AI -->
             <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
                 <div class="flex justify-between items-center gap-2">
@@ -879,26 +899,6 @@
                 <button type="button" id="applyAdaptiveGoalBtn" onclick="applyAdaptiveGoal()" class="hidden w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold">
                     อัปเดตเป้าแคลอรี่ตาม Weekly Check-in
                 </button>
-            </div>
-
-            <!-- Trend Chart (กราฟแนวโน้มรายวัน) -->
-            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <span class="text-xs font-medium text-slate-400 whitespace-nowrap">กราฟแนวโน้มรายวัน</span>
-                    <div id="trendMetricTabs" class="flex gap-1">
-                        <button data-m="calories" onclick="setTrendMetric('calories')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">kcal</button>
-                        <button data-m="protein_g" onclick="setTrendMetric('protein_g')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">โปรตีน</button>
-                        <button data-m="carbs_g" onclick="setTrendMetric('carbs_g')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">คาร์บ</button>
-                        <button data-m="fat_g" onclick="setTrendMetric('fat_g')" class="trend-tab px-2.5 py-1 rounded-lg text-[11px] font-medium border">ไขมัน</button>
-                    </div>
-                </div>
-                <div id="trendChartBox" class="w-full"></div>
-                <div id="trendChartInfo" class="text-[11px] text-slate-400 min-h-[1.25rem]">แตะแท่งกราฟเพื่อดูรายละเอียด</div>
-                <div class="flex items-center gap-4 text-[11px] text-slate-500">
-                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500"></i> ในเป้า</span>
-                    <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> เกินเป้า</span>
-                    <span class="flex items-center gap-1"><i class="inline-block w-4 h-0 border-t-2 border-sky-400"></i> เฉลี่ย 7 วัน</span>
-                </div>
             </div>
 
             <!-- Macro Distribution & Nutrition Ratio -->
@@ -3867,7 +3867,7 @@
         }
 
         function renderInsightsView() {
-            renderInsightsViewBase();
+            try { renderInsightsViewBase(); } catch (e) { console.warn('insights base', e); }
             try { renderTrendChart(); } catch (e) { console.warn('trend chart', e); }
             try { renderWeightCard(); } catch (e) { console.warn('weight card', e); }
             try { renderAdaptiveTdeeCard(); } catch (e) { console.warn('adaptive tdee', e); }
@@ -3977,7 +3977,8 @@ ${lines.join('\n')}
             const res = window.AdaptiveTDEE.computeAdaptiveTDEE(weights, meals, {
                 staticTdee: Number(prof.tdee) || Number(config.goal) || 2000,
                 currentGoal: Number(config.goal) || 2000,
-                goalMode: prof.goalMode || 'maintain'
+                goalMode: prof.goalMode || 'maintain',
+                profileWeight: Number(prof.weight) || null
             });
             lastAdaptiveResult = res;
 
@@ -3990,9 +3991,15 @@ ${lines.join('\n')}
             const noteEl = document.getElementById('adaptiveStatusNote');
             const applyBtn = document.getElementById('applyAdaptiveGoalBtn');
 
-            if (trendEl) trendEl.innerText = res.latestTrendKg !== null ? `${res.latestTrendKg.toFixed(1)} kg` : '-- kg';
+            if (trendEl) {
+                if (res.latestTrendKg !== null) {
+                    trendEl.innerText = res.weightDays === 0 ? `~${res.latestTrendKg.toFixed(1)} kg` : `${res.latestTrendKg.toFixed(1)} kg`;
+                } else {
+                    trendEl.innerText = '-- kg';
+                }
+            }
             if (deltaEl) {
-                if (res.trendDelta7d === null) deltaEl.innerText = '7 วัน: --';
+                if (res.trendDelta7d === null) deltaEl.innerText = res.weightDays === 0 && res.latestTrendKg !== null ? 'จากโปรไฟล์' : '7 วัน: --';
                 else deltaEl.innerText = `7 วัน: ${res.trendDelta7d > 0 ? '+' : ''}${res.trendDelta7d.toFixed(2)} kg`;
             }
             if (tdeeEl) tdeeEl.innerText = res.ready ? res.adaptiveTdee.toLocaleString() : `~${res.adaptiveTdee.toLocaleString()}`;
@@ -4005,7 +4012,8 @@ ${lines.join('\n')}
                 }
                 if (diffEl) diffEl.innerText = 'รอข้อมูลครบ 7 วัน';
                 if (noteEl) {
-                    noteEl.innerText = `บันทึกน้ำหนักแล้ว ${res.weightDays}/5 วัน และแคลอรี่แล้ว ${res.loggedCalDays}/5 วัน — เมื่อครบ 7 วัน ระบบจะคำนวณเมตาบอลิซึมจริงแบบ EWMA ให้โดยอัตโนมัติ`;
+                    const intakePart = res.avgIntake7d > 0 ? `กินเฉลี่ย 7 วัน ${res.avgIntake7d.toLocaleString()} kcal · ` : '';
+                    noteEl.innerText = `${intakePart}บันทึกน้ำหนักแล้ว ${res.weightDays}/5 วัน และแคลอรี่แล้ว ${res.loggedCalDays}/5 วัน — เมื่อครบ 7 วัน ระบบจะคำนวณเมตาบอลิซึมจริงแบบ EWMA ให้โดยอัตโนมัติ`;
                 }
                 if (applyBtn) applyBtn.classList.add('hidden');
                 return;
@@ -4086,8 +4094,14 @@ ${lines.join('\n')}
             const rows = document.getElementById('weightList');
             rows.innerHTML = '';
             if (!list.length) {
-                summary.textContent = '';
-                box.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">ยังไม่มีข้อมูล ชั่งแล้วบันทึกได้เลย</div>';
+                let profW = 0;
+                try { profW = Number(JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}')?.weight) || 0; } catch (e) {}
+                const kgInput = document.getElementById('weightKg');
+                if (kgInput) kgInput.placeholder = profW >= 20 && profW <= 300 ? String(profW) : 'kg';
+                summary.textContent = profW >= 20 && profW <= 300 ? `จากโปรไฟล์ ${profW} kg` : '';
+                box.innerHTML = profW >= 20 && profW <= 300
+                    ? `<div class="text-xs text-slate-400 py-3 text-center">ใช้น้ำหนักจากโปรไฟล์ <b class="text-white">${profW} kg</b> — บันทึกเพิ่มเติมเพื่อดูกราฟแนวโน้ม</div>`
+                    : '<div class="text-xs text-slate-500 py-4 text-center">ยังไม่มีข้อมูล ชั่งแล้วบันทึกได้เลย</div>';
                 return;
             }
 
@@ -4195,7 +4209,7 @@ ${lines.join('\n')}
             if (labelEl) labelEl.innerText = `ค่าเฉลี่ยแคลอรี่ (${periodLabel})`;
 
             let totalCal = 0;
-            let totalProtein = 0, totalCarbs = 0, totalFat = 0, totalSugar = 0, totalSodium = 0;
+            let totalProtein = 0, totalCarbs = 0, totalFat = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
             let officialCount = 0;
             const daysLoggedSet = new Set();
 
