@@ -28,16 +28,31 @@
 
   const STRUCTURAL_SLUGS = new Set(['head', 'neck', 'hands', 'feet', 'knees', 'ankles']);
 
+  // เติมส่วนกระโหลก/ศีรษะด้านบนให้ครบเต็มสัดส่วน (ต้นฉบับ react-muscle-highlighter แยก hair ออกทำให้หัวแหว่ง)
+  const HEAD_CROWN = {
+    front: {
+      fill: 'M 309.5 170 C 306 112 328 78 364.2 78 C 400.4 78 422 112 418.9 170 C 412 190 392 196 364.2 196 C 336 196 316 190 309.5 170 Z',
+      stroke: 'M 309.48 168.91 C 306 112 328 78 364.2 78 C 400.4 78 422 112 418.91 167.68'
+    },
+    back: {
+      fill: 'M 1028.1 168 C 1025 110 1047 78 1083.3 78 C 1119.6 78 1141.5 110 1138.4 169 C 1131 196 1112 212 1083.3 212 C 1054 212 1035 196 1028.1 168 Z',
+      stroke: 'M 1028.14 166.45 C 1025 110 1047 78 1083.3 78 C 1119.6 78 1141.5 110 1138.38 168.39'
+    }
+  };
+
   function buildSideSvg(side, opts) {
     const parts = side === 'front' ? FRONT_PARTS : BACK_PARTS;
-    const viewBox = side === 'front' ? '0 0 724 1448' : '724 0 724 1448';
+    const viewBox = side === 'front' ? '0 52 724 1330' : '724 52 724 1330';
     const outline = side === 'front' ? OUTLINES.front : OUTLINES.back;
+    const crown = side === 'front' ? HEAD_CROWN.front : HEAD_CROWN.back;
     const activeGroup = opts.activeGroup || null;
     const primarySlugs = new Set(opts.primarySlugs || []);
     const secondarySlugs = new Set(opts.secondarySlugs || []);
     const groupHeat = opts.groupHeat || null;
     const clickFn = opts.clickFn || '';
     const heightClass = opts.heightClass || 'h-44';
+
+    const crownHtml = `<path d="${crown.fill}" fill="#2c2f36" stroke="#18181b" stroke-width="2.5"/><path d="${crown.stroke}" fill="none" stroke="#52525b" stroke-width="3" style="vector-effect:non-scaling-stroke;pointer-events:none"/>`;
 
     const renderedParts = parts.map((p) => {
       const grp = SLUG_TO_GROUP[p.slug] || null;
@@ -79,7 +94,7 @@
       ? `<path d="${outline}" fill="none" stroke="#52525b" stroke-width="3" style="vector-effect:non-scaling-stroke;pointer-events:none"/>`
       : '';
 
-    return `<svg viewBox="${viewBox}" class="w-auto ${heightClass} mx-auto select-none" role="img" aria-label="muscle-map-${side}">${outlineHtml}${renderedParts}</svg>`;
+    return `<svg viewBox="${viewBox}" class="w-auto ${heightClass} mx-auto select-none" role="img" aria-label="muscle-map-${side}">${outlineHtml}${crownHtml}${renderedParts}</svg>`;
   }
 
   function renderDualMuscleMap(opts) {
