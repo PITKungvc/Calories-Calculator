@@ -262,6 +262,9 @@
   function renderExerciseDemoBox(ex) {
     const cue = getCueForExercise(ex);
     const targets = getMuscleTargetsForExercise(ex);
+    const animHtml = root.PanHoonAnimator && typeof root.PanHoonAnimator.renderAnimatedDemo === 'function'
+      ? root.PanHoonAnimator.renderAnimatedDemo(ex)
+      : '';
     const mm = root.PanHoonMuscleMap;
     const mapHtml = mm
       ? mm.renderDualMuscleMap({
@@ -269,11 +272,12 @@
           secondarySlugs: targets.secondary,
           title: 'กล้ามเนื้อหลัก (สว่าง) · กล้ามเนื้อรอง (จาง)',
           badge: ex.eq || '',
-          heightClass: 'h-36'
+          heightClass: 'h-32'
         })
       : '';
     return `
       <div class="space-y-2 pt-1">
+        ${animHtml}
         ${mapHtml}
         <div class="text-[11px] text-slate-300 bg-zinc-900/90 border border-zinc-800 rounded-lg p-2.5 leading-relaxed">
           <strong class="text-brand-400">วิธีเล่นที่ถูกต้อง:</strong> ${cue}
