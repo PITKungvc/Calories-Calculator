@@ -594,7 +594,7 @@
         <div class="rounded-xl bg-[#0e1015] border border-zinc-800/90 p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-2 text-[10px]">
             <span class="flex items-center gap-1.5 text-brand-400 font-semibold">
-              <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500"></span>
               3D Anatomy (Live)
             </span>
             <div class="flex items-center gap-1.5">
@@ -624,7 +624,7 @@
       <div class="rounded-xl bg-[#0b0d12] border border-zinc-800/90 p-2.5 space-y-2">
         <div class="flex items-center justify-between gap-2 text-[10px]">
           <span class="flex items-center gap-1.5 text-brand-400 font-semibold">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-brand-400"></span>
             โมเดลสาธิตท่า (Live)
           </span>
           <div class="flex items-center gap-1.5">
