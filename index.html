@@ -236,9 +236,15 @@
             font-size: 11px !important;
             line-height: 1.35 !important;
         }
-        #settingsAdvancedGroup > summary { list-style: none; }
-        #settingsAdvancedGroup > summary::-webkit-details-marker { display: none; }
-        #settingsAdvancedGroup[open] .adv-caret { transform: rotate(180deg); }
+        #settingsAdvancedGroup > summary,
+        #homeNutritionDetails > summary,
+        #nextMealDetails > summary { list-style: none; }
+        #settingsAdvancedGroup > summary::-webkit-details-marker,
+        #homeNutritionDetails > summary::-webkit-details-marker,
+        #nextMealDetails > summary::-webkit-details-marker { display: none; }
+        #settingsAdvancedGroup[open] .adv-caret,
+        #homeNutritionDetails[open] .det-caret,
+        #nextMealDetails[open] .det-caret { transform: rotate(180deg); }
 
         /* Animated Day/Night Theme Pill Switch inside Settings Dropdown */
         .dn-switch {
@@ -710,8 +716,8 @@
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-base flex-shrink-0"><i class="ph-bold ph-sliders"></i></span>
                                 <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-white">ตั้งค่าแอป & โมเดล AI</div>
-                                    <div class="text-[11px] text-slate-400 truncate">เป้าแคลอรี่, ธีม, โมเดล AI, API Key</div>
+                                    <div class="text-xs font-semibold text-white">ตั้งค่าแอป & เป้าหมาย</div>
+                                    <div class="text-[11px] text-slate-400 truncate">เป้าแคลอรี่ประจำวัน, โหมดไม่กดดัน</div>
                                 </div>
                             </div>
                             <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
@@ -832,24 +838,6 @@
                     </div>
                 </div>
 
-                <!-- Weekly Rolling Calorie Budget (งบแคลอรี่ 7 วันล่าสุด) -->
-                <div class="mt-4 pt-3 border-t border-zinc-800/60 space-y-1.5">
-                    <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-slate-400 flex items-center gap-1.5">
-                            <i class="ph-bold ph-calendar-blank text-brand-400"></i>
-                            <span>งบ 7 วันล่าสุด</span>
-                        </span>
-                        <span id="weeklyBudgetText" class="text-slate-300 font-medium">0 / 14,000 kcal</span>
-                    </div>
-                    <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="weeklyBudgetBar" class="bg-brand-500/80 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                    </div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-500">
-                        <span id="weeklyBudgetHint">เฉลี่ยรายสัปดาห์สำคัญกว่าตัวเลขวันเดียว</span>
-                        <button type="button" id="calmModeQuickBtn" onclick="toggleAdherenceNeutral()" class="text-slate-400 hover:text-brand-400 font-medium">โหมดไม่กดดัน: ปิด</button>
-                    </div>
-                </div>
-
                 <!-- Macro Progress Bars (พร้อมขีดบอกเป้าหมายสะสมแต่ละมื้อ: เช้า 25%, เที่ยง 60%, เย็น 90%) -->
                 <div class="grid grid-cols-3 gap-3 pt-4 mt-4 border-t border-zinc-800/80 text-xs">
                     <div class="space-y-1">
@@ -859,7 +847,6 @@
                         </div>
                         <div class="relative w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
                             <div id="pBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                            <!-- Target Notches -->
                             <div class="absolute inset-0 pointer-events-none">
                                 <div class="absolute left-[25%] top-0 bottom-0 w-[1.5px] bg-zinc-950/85 z-10" title="เป้าจบมื้อเช้า (25%)"></div>
                                 <div class="absolute left-[60%] top-0 bottom-0 w-[1.5px] bg-zinc-950/85 z-10" title="เป้าจบมื้อกลางวัน (60%)"></div>
@@ -875,7 +862,6 @@
                         </div>
                         <div class="relative w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
                             <div id="cBar" class="bg-amber-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                            <!-- Target Notches -->
                             <div class="absolute inset-0 pointer-events-none">
                                 <div class="absolute left-[25%] top-0 bottom-0 w-[1.5px] bg-zinc-950/85 z-10" title="เป้าจบมื้อเช้า (25%)"></div>
                                 <div class="absolute left-[60%] top-0 bottom-0 w-[1.5px] bg-zinc-950/85 z-10" title="เป้าจบมื้อกลางวัน (60%)"></div>
@@ -891,7 +877,6 @@
                         </div>
                         <div class="relative w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
                             <div id="fBar" class="bg-rose-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                            <!-- Target Notches -->
                             <div class="absolute inset-0 pointer-events-none">
                                 <div class="absolute left-[25%] top-0 bottom-0 w-[1.5px] bg-zinc-950/85 z-10" title="เป้าจบมื้อเช้า (25%)"></div>
                                 <div class="absolute left-[60%] top-0 bottom-0 w-[1.5px] bg-zinc-950/85 z-10" title="เป้าจบมื้อกลางวัน (60%)"></div>
@@ -901,246 +886,144 @@
                         <div id="targetFatDisplay" class="text-[11px] text-slate-500 text-right">เป้า 56g</div>
                     </div>
                 </div>
-                <!-- Notches Indicator Legend -->
-                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 px-0.5">
-                    <span class="text-slate-500 font-medium flex items-center gap-1">
-                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-brand-400"></span> ขีดบนแถบ
-                    </span>
-                    <span class="text-slate-400"><i class="ph ph-egg"></i> เช้า 25%</span>
-                    <span class="text-slate-400"><i class="ph ph-bowl-food"></i> เที่ยง 60%</span>
-                    <span class="text-slate-400"><i class="ph ph-fork-knife"></i> เย็น 90%</span>
-                </div>
 
-                <!-- Sugar, Sodium & Fiber Limits (เป้าหมายควบคุมสุขภาพ) -->
-                <div class="grid grid-cols-3 gap-2.5 pt-3 mt-3 border-t border-zinc-800/60 text-xs">
-                    <div class="space-y-1 py-1">
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 flex items-center gap-1 font-medium">
-                                <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> น้ำตาล
-                            </span>
-                            <span id="totalSugarDisplay" class="font-medium text-purple-400">0g</span>
+                <!-- พับรายละเอียดเสริม (งบ 7 วัน + น้ำตาล/โซเดียม/ไฟเบอร์) ให้หน้าหลักโล่งสบายตา -->
+                <details id="homeNutritionDetails" class="mt-3 pt-2.5 border-t border-zinc-800/60">
+                    <summary class="cursor-pointer select-none flex items-center justify-between text-[11px] text-slate-400 hover:text-white transition">
+                        <span class="flex items-center gap-1.5 font-medium">
+                            <i class="ph-bold ph-sliders-horizontal text-brand-400"></i>
+                            <span>งบ 7 วัน · น้ำตาล · โซเดียม · ไฟเบอร์</span>
+                        </span>
+                        <i class="ph-bold ph-caret-down det-caret text-xs transition-transform duration-200"></i>
+                    </summary>
+                    <div class="pt-3 space-y-3">
+                        <!-- Sugar, Sodium & Fiber Limits -->
+                        <div class="grid grid-cols-3 gap-2.5 text-xs">
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-[11px]">
+                                    <span class="text-slate-300 flex items-center gap-1 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> น้ำตาล</span>
+                                    <span id="totalSugarDisplay" class="font-medium text-purple-400">0g</span>
+                                </div>
+                                <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                                    <div id="sugarBar" class="bg-purple-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                                </div>
+                                <div class="text-[10px] text-slate-400 text-right"><span id="sugarLimitText" class="font-medium">ไม่เกิน 24g</span></div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-[11px]">
+                                    <span class="text-slate-300 flex items-center gap-1 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> โซเดียม</span>
+                                    <span id="totalSodiumDisplay" class="font-medium text-sky-400">0mg</span>
+                                </div>
+                                <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                                    <div id="sodiumBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                                </div>
+                                <div class="text-[10px] text-slate-400 text-right"><span id="sodiumLimitText" class="font-medium">ไม่เกิน 2,000mg</span></div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between items-center text-[11px]">
+                                    <span class="text-slate-300 flex items-center gap-1 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ไฟเบอร์</span>
+                                    <span id="totalFiberDisplay" class="font-medium text-emerald-400">0g</span>
+                                </div>
+                                <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                                    <div id="fiberBar" class="bg-emerald-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                                </div>
+                                <div class="text-[10px] text-slate-400 text-right"><span id="fiberLimitText" class="font-medium">เป้า 25g</span></div>
+                            </div>
                         </div>
-                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                            <div id="sugarBar" class="bg-purple-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+
+                        <!-- Weekly Rolling Calorie Budget -->
+                        <div class="pt-2.5 border-t border-zinc-800/60 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-slate-400 flex items-center gap-1.5">
+                                    <i class="ph-bold ph-calendar-blank text-brand-400"></i>
+                                    <span>งบ 7 วันล่าสุด</span>
+                                </span>
+                                <span id="weeklyBudgetText" class="text-slate-300 font-medium">0 / 14,000 kcal</span>
+                            </div>
+                            <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                                <div id="weeklyBudgetBar" class="bg-brand-500/80 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                <span id="weeklyBudgetHint">เฉลี่ยรายสัปดาห์สำคัญกว่าตัวเลขวันเดียว</span>
+                                <button type="button" id="calmModeQuickBtn" onclick="toggleAdherenceNeutral()" class="text-slate-400 hover:text-brand-400 font-medium">โหมดไม่กดดัน: ปิด</button>
+                            </div>
                         </div>
-                        <div class="text-[10px] text-slate-400 text-right pt-0.5">
-                            <span id="sugarLimitText" class="font-medium">ไม่เกิน 24g</span>
+
+                        <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1">
+                            <span>ขีดบนแถบ: เช้า 25% · เที่ยง 60% · เย็น 90%</span>
                         </div>
                     </div>
-                    <div class="space-y-1 py-1">
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 flex items-center gap-1 font-medium">
-                                <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> โซเดียม
-                            </span>
-                            <span id="totalSodiumDisplay" class="font-medium text-sky-400">0mg</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                            <div id="sodiumBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div class="text-[10px] text-slate-400 text-right pt-0.5">
-                            <span id="sodiumLimitText" class="font-medium">ไม่เกิน 2,000mg</span>
-                        </div>
-                    </div>
-                    <div class="space-y-1 py-1">
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 flex items-center gap-1 font-medium">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ไฟเบอร์
-                            </span>
-                            <span id="totalFiberDisplay" class="font-medium text-emerald-400">0g</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                            <div id="fiberBar" class="bg-emerald-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div class="text-[10px] text-slate-400 text-right pt-0.5">
-                            <span id="fiberLimitText" class="font-medium">เป้า 25g</span>
-                        </div>
-                    </div>
-                </div>
+                </details>
             </div>
 
-            <!-- ZONE 2: น้ำดื่ม + วินัย & กระปุกออมแคล (Bento Grid แยกหมวดชัด) -->
-            <div class="space-y-2.5">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 flex items-center gap-1.5">
-                    <i class="ph-bold ph-lightning text-brand-400"></i> กิจวัตร & วินัยวันนี้
-                </div>
-
-                <!-- Water Tracker Card -->
-                <div id="waterTrackerCard" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2">
+            <!-- ZONE 2: แถบกิจวัตรกระชับ (น้ำดื่ม + วินัย/ออมแคล) -->
+            <div class="space-y-2">
+                <!-- Water Tracker Compact Bar -->
+                <div id="waterTrackerCard" class="px-3.5 py-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-base">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-sm flex-shrink-0">
                                 <i class="ph-bold ph-drop"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-medium text-white flex items-center gap-1.5">
-                                    <span>น้ำดื่ม</span>
-                                    <span id="waterDisplay" class="text-sky-400 font-semibold">0 / 2,000 ml</span>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-medium text-white truncate">
+                                    น้ำดื่ม <span id="waterDisplay" class="text-sky-400 font-semibold">0 / 2,000 ml</span>
                                 </div>
-                                <div id="waterStatusText" class="text-[10px] text-slate-400">คำนวณเป้าน้ำตามน้ำหนักตัว</div>
+                                <span id="waterStatusText" class="hidden"></span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1 flex-shrink-0">
                             <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-xs flex items-center justify-center">
                                 <i class="ph-bold ph-minus"></i>
                             </button>
-                            <button type="button" onclick="addWater(250)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[11px] font-medium">+250</button>
-                            <button type="button" onclick="addWater(500)" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-[11px] font-semibold">+500</button>
+                            <button type="button" onclick="addWater(250)" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[11px] font-medium">+250</button>
+                            <button type="button" onclick="addWater(500)" class="px-2 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-[11px] font-semibold">+500</button>
                         </div>
                     </div>
-                    <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
                         <div id="waterBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- Compact 2-Column Bento: Streak + Calorie Bank -->
-                <div class="grid grid-cols-2 gap-2.5">
-                    <!-- Streak & Level Compact Card -->
-                    <div onclick="openStreakModal()" class="cursor-pointer p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-2 transition">
-                        <div class="flex items-center justify-between">
-                            <div class="relative w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-base">
-                                <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
-                                <span id="streakActiveDot" class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-900"></span>
-                            </div>
-                            <span class="text-[11px] font-semibold text-brand-400" id="userLevelBadge">Lv.1</span>
+                <!-- Slim 2-Pill Strip: Streak + Calorie Bank -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div onclick="openStreakModal()" class="cursor-pointer px-3 py-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 flex items-center gap-2.5 transition">
+                        <div class="relative w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-sm flex-shrink-0">
+                            <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
+                            <span id="streakActiveDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-900"></span>
                         </div>
-                        <div>
-                            <div id="streakCountText" class="text-sm font-semibold text-white leading-tight">0 วันติด</div>
-                            <div id="userLevelTitle" class="text-[10px] text-slate-400 truncate mt-0.5">ผู้เริ่มต้นรักสุขภาพ</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span id="streakCountText" class="text-xs font-semibold text-white truncate">0 วันติด</span>
+                                <span id="userLevelBadge" class="text-[10px] font-semibold text-brand-400">Lv.1</span>
+                            </div>
+                            <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
+                                <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                            </div>
+                            <span id="userLevelTitle" class="hidden">ผู้เริ่มต้นรักสุขภาพ</span>
                             <span id="streakStatusBadge" class="hidden"></span>
                         </div>
-                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                            <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
                     </div>
 
-                    <!-- Calorie Bank Compact Card -->
-                    <div onclick="openBankModal()" class="cursor-pointer p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex flex-col justify-between space-y-2 transition">
-                        <div class="flex items-center justify-between">
-                            <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-base">
+                    <div onclick="openBankModal()" class="cursor-pointer px-3 py-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex items-center justify-between gap-2 transition">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-sm flex-shrink-0">
                                 <i class="ph-bold ph-piggy-bank"></i>
                             </div>
-                            <i class="ph-bold ph-caret-right text-slate-500 text-xs"></i>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-slate-400">กระปุกออมแคล</div>
-                            <div class="text-sm font-semibold text-white mt-0.5">
-                                <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-[11px] font-normal text-slate-400">kcal</span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] text-slate-400 leading-tight">ออมแคล</div>
+                                <div class="text-xs font-semibold text-white truncate">
+                                    <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-[10px] font-normal text-slate-400">kcal</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="text-[10px] text-slate-500">แตะเพื่อถอน / ตั้งค่า</div>
+                        <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- ZONE 3: แผนรายมื้อ & คำแนะนำ -->
+            <!-- ZONE 3: มื้ออาหารวันนี้ + เป้ารายมื้อ (รวมเป็นชุดเดียว) -->
             <div class="space-y-2.5">
-                <div class="flex justify-between items-center px-1">
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="ph-bold ph-chart-pie-slice text-brand-400"></i> แผนรายมื้อ & คำแนะนำ
-                    </span>
-                    <span class="text-[10px] text-slate-500">แตะมื้อเพื่อดูรายละเอียด</span>
-                </div>
-                <div class="grid grid-cols-4 gap-2">
-                    <!-- Breakfast -->
-                    <div onclick="openMealTargetModal('breakfast')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition shadow-sm group">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-base transition"><i class="ph ph-egg"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">เช้า</span>
-                        </div>
-                        <div class="text-xs font-medium text-white mt-1">
-                            <span id="breakfastCal">0</span>
-                            <span id="breakfastTargetCal" class="text-[11px] text-slate-500 font-normal">/ 500</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1.5">
-                            <div id="breakfastBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div id="breakfastMacroHint" class="text-[11px] text-slate-400 mt-1 font-medium truncate">P38 C62 F14</div>
-                    </div>
-                    <!-- Lunch -->
-                    <div onclick="openMealTargetModal('lunch')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition shadow-sm group">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-base transition"><i class="ph ph-bowl-food"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">กลางวัน</span>
-                        </div>
-                        <div class="text-xs font-medium text-white mt-1">
-                            <span id="lunchCal">0</span>
-                            <span id="lunchTargetCal" class="text-[11px] text-slate-500 font-normal">/ 700</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1.5">
-                            <div id="lunchBar" class="bg-amber-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div id="lunchMacroHint" class="text-[11px] text-slate-400 mt-1 font-medium truncate">P53 C88 F19</div>
-                    </div>
-                    <!-- Dinner -->
-                    <div onclick="openMealTargetModal('dinner')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition shadow-sm group">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-base transition"><i class="ph ph-fork-knife"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">เย็น</span>
-                        </div>
-                        <div class="text-xs font-medium text-white mt-1">
-                            <span id="dinnerCal">0</span>
-                            <span id="dinnerTargetCal" class="text-[11px] text-slate-500 font-normal">/ 600</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1.5">
-                            <div id="dinnerBar" class="bg-emerald-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div id="dinnerMacroHint" class="text-[11px] text-slate-400 mt-1 font-medium truncate">P45 C75 F17</div>
-                    </div>
-                    <!-- Snack -->
-                    <div onclick="openMealTargetModal('snack')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition shadow-sm group">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-base transition"><i class="ph ph-coffee"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">ของว่าง</span>
-                        </div>
-                        <div class="text-xs font-medium text-white mt-1">
-                            <span id="snackCal">0</span>
-                            <span id="snackTargetCal" class="text-[11px] text-slate-500 font-normal">/ 200</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1.5">
-                            <div id="snackBar" class="bg-rose-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div id="snackMacroHint" class="text-[11px] text-slate-400 mt-1 font-medium truncate">P15 C25 F6</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Next Meal Smart Recommendation Banner (คำแนะนำสำหรับมื้อถัดไป) -->
-            <div id="nextMealAdviceCard" class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2 transition">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div id="nextMealIconBox" class="w-7 h-7 rounded-lg bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center text-sm">
-                            <i id="nextMealIcon" class="ph-bold ph-sparkle"></i>
-                        </div>
-                        <div>
-                            <span class="text-[11px] font-medium text-slate-400 block">คำแนะนำสำหรับมื้อถัดไป</span>
-                            <span id="nextMealTitle" class="text-xs font-semibold text-white">มื้อกลางวัน</span>
-                        </div>
-                    </div>
-                    <span id="nextMealBudgetBadge" class="px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 font-medium text-[11px]">
-                        โควต้า ~550 kcal
-                    </span>
-                </div>
-                <div id="nextMealMacroBudget" class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5 pt-0.5">
-                    <!-- Dynamic Recommendation Nutrients -->
-                </div>
-                <p id="nextMealAdviceText" class="text-xs text-slate-300 leading-relaxed font-medium">
-                    กำลังคำนวณคำแนะนำโภชนาการ...
-                </p>
-                <div id="nextMealTags" class="flex flex-wrap gap-1.5 pt-0.5">
-                    <!-- Dynamic Recommendation Chips -->
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" onclick="openMenuScanModal()" class="py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-medium text-[11px] flex items-center justify-center gap-1.5">
-                        <i class="ph-bold ph-read-cv-logo text-sm"></i> สแกนเมนู / ตู้เย็น
-                    </button>
-                    <button type="button" onclick="switchTab('chat'); sendQuickChatMessage('ช่วยวิเคราะห์มื้ออาหารที่กินวันนี้และแนะนำมื้อถัดไปตามโควต้าที่เหลือให้หน่อย');" class="py-2 px-3 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/20 text-brand-400 font-medium text-[11px] flex items-center justify-center gap-1.5">
-                        <i class="ph-bold ph-chat-circle-dots text-sm"></i> ปรึกษา AI
-                    </button>
-                </div>
-            </div>
-
-            <!-- ZONE 4: มื้ออาหารวันนี้ + กินบ่อย -->
-            <div class="space-y-3 pt-1">
                 <div class="flex justify-between items-center gap-2 px-1">
                     <h3 class="font-semibold text-xs tracking-wider text-slate-400 uppercase flex items-center gap-1.5">
                         <i class="ph-bold ph-fork-knife text-brand-500"></i> มื้ออาหารวันนี้
@@ -1150,11 +1033,112 @@
                             <i class="ph-bold ph-stack"></i> ชุดโปรด
                         </button>
                         <button type="button" onclick="copyYesterdayMeals()" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-medium text-slate-300 hover:text-white flex items-center gap-1">
-                            <i class="ph-bold ph-copy"></i> กินเหมือนเมื่อวาน
+                            <i class="ph-bold ph-copy"></i> เหมือนเมื่อวาน
                         </button>
-                        <span id="itemCountDisplay" class="text-xs text-slate-400 font-medium">0 รายการ</span>
+                        <span id="itemCountDisplay" class="text-[11px] text-slate-400 font-medium">0 รายการ</span>
                     </div>
                 </div>
+
+                <!-- 4 Meal Target Chips -->
+                <div class="grid grid-cols-4 gap-2">
+                    <!-- Breakfast -->
+                    <div onclick="openMealTargetModal('breakfast')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
+                        <div class="flex items-center justify-center gap-1">
+                            <span class="text-sm"><i class="ph ph-egg"></i></span>
+                            <span class="text-[11px] text-slate-400 font-medium">เช้า</span>
+                        </div>
+                        <div class="text-xs font-medium text-white mt-0.5">
+                            <span id="breakfastCal">0</span>
+                            <span id="breakfastTargetCal" class="text-[10px] text-slate-500 font-normal">/ 500</span>
+                        </div>
+                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
+                            <div id="breakfastBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                        </div>
+                        <div id="breakfastMacroHint" class="hidden">P38 C62 F14</div>
+                    </div>
+                    <!-- Lunch -->
+                    <div onclick="openMealTargetModal('lunch')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
+                        <div class="flex items-center justify-center gap-1">
+                            <span class="text-sm"><i class="ph ph-bowl-food"></i></span>
+                            <span class="text-[11px] text-slate-400 font-medium">กลางวัน</span>
+                        </div>
+                        <div class="text-xs font-medium text-white mt-0.5">
+                            <span id="lunchCal">0</span>
+                            <span id="lunchTargetCal" class="text-[10px] text-slate-500 font-normal">/ 700</span>
+                        </div>
+                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
+                            <div id="lunchBar" class="bg-amber-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                        </div>
+                        <div id="lunchMacroHint" class="hidden">P53 C88 F19</div>
+                    </div>
+                    <!-- Dinner -->
+                    <div onclick="openMealTargetModal('dinner')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
+                        <div class="flex items-center justify-center gap-1">
+                            <span class="text-sm"><i class="ph ph-fork-knife"></i></span>
+                            <span class="text-[11px] text-slate-400 font-medium">เย็น</span>
+                        </div>
+                        <div class="text-xs font-medium text-white mt-0.5">
+                            <span id="dinnerCal">0</span>
+                            <span id="dinnerTargetCal" class="text-[10px] text-slate-500 font-normal">/ 600</span>
+                        </div>
+                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
+                            <div id="dinnerBar" class="bg-emerald-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                        </div>
+                        <div id="dinnerMacroHint" class="hidden">P45 C75 F17</div>
+                    </div>
+                    <!-- Snack -->
+                    <div onclick="openMealTargetModal('snack')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
+                        <div class="flex items-center justify-center gap-1">
+                            <span class="text-sm"><i class="ph ph-coffee"></i></span>
+                            <span class="text-[11px] text-slate-400 font-medium">ของว่าง</span>
+                        </div>
+                        <div class="text-xs font-medium text-white mt-0.5">
+                            <span id="snackCal">0</span>
+                            <span id="snackTargetCal" class="text-[10px] text-slate-500 font-normal">/ 200</span>
+                        </div>
+                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
+                            <div id="snackBar" class="bg-rose-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                        </div>
+                        <div id="snackMacroHint" class="hidden">P15 C25 F6</div>
+                    </div>
+                </div>
+
+                <!-- คำแนะนำมื้อถัดไป (พับเป็นแถบเดียว กดเพื่อดูคำแนะนำ & สแกนเมนู/ตู้เย็น) -->
+                <details id="nextMealDetails" class="rounded-2xl bg-zinc-900/80 border border-zinc-800/80 px-3.5 py-2.5">
+                    <summary id="nextMealAdviceCard" class="cursor-pointer select-none flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div id="nextMealIconBox" class="w-7 h-7 rounded-lg bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center text-sm flex-shrink-0">
+                                <i id="nextMealIcon" class="ph-bold ph-sparkle"></i>
+                            </div>
+                            <div class="min-w-0 flex items-center gap-1.5 truncate">
+                                <span class="text-[11px] text-slate-400">มื้อถัดไป:</span>
+                                <span id="nextMealTitle" class="text-xs font-semibold text-white truncate">มื้อกลางวัน</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <span id="nextMealBudgetBadge" class="px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 font-medium text-[10px]">
+                                โควต้า ~550 kcal
+                            </span>
+                            <i class="ph-bold ph-caret-down det-caret text-slate-400 text-xs transition-transform duration-200"></i>
+                        </div>
+                    </summary>
+                    <div class="pt-2.5 mt-2.5 border-t border-zinc-800/60 space-y-2">
+                        <div id="nextMealMacroBudget" class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5"></div>
+                        <p id="nextMealAdviceText" class="text-xs text-slate-300 leading-relaxed font-medium">
+                            กำลังคำนวณคำแนะนำโภชนาการ...
+                        </p>
+                        <div id="nextMealTags" class="flex flex-wrap gap-1.5"></div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="button" onclick="openMenuScanModal()" class="py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-medium text-[11px] flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-read-cv-logo text-sm"></i> สแกนเมนู / ตู้เย็น
+                            </button>
+                            <button type="button" onclick="switchTab('chat'); sendQuickChatMessage('ช่วยวิเคราะห์มื้ออาหารที่กินวันนี้และแนะนำมื้อถัดไปตามโควต้าที่เหลือให้หน่อย');" class="py-2 px-3 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/20 text-brand-400 font-medium text-[11px] flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-chat-circle-dots text-sm"></i> ปรึกษา AI
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
                 <!-- เมนูที่กินบ่อย: แตะครั้งเดียวบันทึกซ้ำ -->
                 <div id="frequentMealsCard" class="hidden space-y-1.5">
                     <span class="text-[11px] text-slate-400 px-1">กินบ่อย แตะเพื่อบันทึกซ้ำ</span>
@@ -1714,9 +1698,9 @@
                 </button>
             </section>
 
-            <!-- 4. การตั้งค่าแอป & AI -->
+            <!-- 4. การตั้งค่าแอป & เป้าหมาย -->
             <section data-settings-page="app" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
-                <span class="text-xs font-medium text-slate-400">การตั้งค่า AI & เป้าหมาย</span>
+                <span class="text-xs font-medium text-slate-400">การตั้งค่าแอป & เป้าหมาย</span>
                 <div>
                     <label class="text-xs text-slate-400 font-medium">เป้าหมายแคลอรี่ประจำวัน (kcal)</label>
                     <input id="calorieGoalInput" type="number" value="2000" class="w-full mt-1.5 p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs focus:border-brand-500 outline-none text-white">
@@ -1728,37 +1712,6 @@
                     </div>
                     <input id="adherenceNeutralToggle" type="checkbox" onchange="toggleAdherenceNeutral(this.checked)" class="w-4 h-4 accent-brand-500 rounded">
                 </label>
-                <label class="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800 cursor-pointer">
-                    <div>
-                        <div class="text-xs font-medium text-white">ธีมสว่าง (Light Mode)</div>
-                        <div class="text-[11px] text-slate-500">สลับระหว่างโหมดสว่างและโหมดมืด</div>
-                    </div>
-                    <input id="lightThemeToggle" type="checkbox" onchange="applyAppTheme(this.checked ? 'light' : 'dark')" class="w-4 h-4 accent-brand-500 rounded">
-                </label>
-                <div id="accessTokenField">
-                    <label class="text-xs text-slate-400 font-medium">Access Token (ต้องตรงกับ ACCESS_TOKEN บน Vercel)</label>
-                    <input id="accessTokenInput" type="password" autocomplete="off" placeholder="ปล่อยว่างถ้ายังไม่ได้ตั้งค่า" class="w-full mt-1.5 p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs">
-                </div>
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="text-xs text-slate-400 font-medium">AI Model Name</label>
-                        <span class="text-[11px] text-brand-400 font-semibold">เลือกโมเดลที่ต้องการ</span>
-                    </div>
-                    <select id="modelPresetSelect" onchange="onModelPresetChange()" class="w-full p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-xs focus:border-brand-500 outline-none text-white font-medium">
-                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (แนะนำ)</option>
-                        <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
-                        <option value="gemini-3.5-flash">Gemini 3.5 Flash (ฉลาด เสถียร)</option>
-                        <option value="gemini-3.6-flash">Gemini 3.6 Flash (High Intelligence)</option>
-                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (รุ่นประหยัด)</option>
-                        <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-                        <option value="custom">กำหนดชื่อโมเดลเอง (Custom Model)...</option>
-                    </select>
-
-                    <div id="customModelBox" class="hidden mt-2">
-                        <label class="text-[11px] text-slate-400 block mb-1">ระบุรหัสโมเดล</label>
-                        <input id="modelNameInput" type="text" placeholder="เช่น gemini-4-hydrogen" class="w-full p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-xs focus:border-brand-500 outline-none text-brand-400 font-mono">
-                    </div>
-                </div>
                 <button type="button" onclick="saveAppSettings()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 rounded-xl font-medium text-xs text-zinc-950 active:scale-95 transition">
                     บันทึกการตั้งค่า
                 </button>
@@ -6159,17 +6112,13 @@ ${lines.join('\n')}
 
         function saveAppSettings() {
             const modelSelect = document.getElementById('modelPresetSelect');
-            let chosenModel = 'gemini-4-hydrogen';
-            if (modelSelect && modelSelect.value === 'custom') {
-                chosenModel = document.getElementById('modelNameInput')?.value.trim() || 'gemini-4-hydrogen';
-            } else if (modelSelect) {
-                chosenModel = modelSelect.value;
-            } else {
-                chosenModel = document.getElementById('modelNameInput')?.value.trim() || 'gemini-4-hydrogen';
+            if (modelSelect) {
+                config.model = modelSelect.value === 'custom'
+                    ? (document.getElementById('modelNameInput')?.value.trim() || 'gemini-4-hydrogen')
+                    : modelSelect.value;
             }
-
-            config.model = chosenModel;
-            config.accessToken = (document.getElementById('accessTokenInput')?.value || '').trim();
+            const tokenEl = document.getElementById('accessTokenInput');
+            if (tokenEl) config.accessToken = tokenEl.value.trim();
             config.goal = parseInt(document.getElementById('calorieGoalInput').value) || 2000;
             localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
             document.getElementById('goalDisplay').innerText = config.goal;
@@ -6177,7 +6126,7 @@ ${lines.join('\n')}
             if (badge) badge.innerText = config.model;
             renderHomeDashboard();
             syncWidgetData();
-            alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
+            showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
         }
 
         // โหลดไลบรารีหนักเฉพาะตอนกดใช้
