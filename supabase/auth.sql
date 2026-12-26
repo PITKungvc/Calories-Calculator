@@ -13,6 +13,7 @@ create table if not exists public.calsnap_usage (
 -- RLS ไม่มี policy: เข้าถึงได้เฉพาะ service role จากเซิร์ฟเวอร์
 alter table public.calsnap_allowed enable row level security;
 alter table public.calsnap_usage enable row level security;
+revoke all on public.calsnap_allowed, public.calsnap_usage, public.calsnap_backup from public, anon, authenticated;
 grant select, insert, update, delete on public.calsnap_allowed, public.calsnap_usage to service_role;
 
 -- เพิ่มตัวนับแบบ atomic แล้วคืนค่าปัจจุบัน

@@ -248,8 +248,9 @@
                 <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="สลับธีมมืด / สว่าง">
                     <i id="themeToggleIcon" class="ph-bold ph-sun text-lg"></i>
                 </button>
-                <button onclick="switchTab('profile')" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="โปรไฟล์ & ตั้งค่า">
+                <button type="button" id="headerSettingsBtn" onclick="switchTab('profile')" class="relative p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="โปรไฟล์ & ตั้งค่า">
                     <i class="ph-bold ph-gear-six text-lg"></i>
+                    <span id="adminPendingBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-[18px] text-center shadow ring-2 ring-zinc-950" aria-label="มีผู้ใช้รออนุมัติ"></span>
                 </button>
             </div>
         </header>
@@ -1058,6 +1059,48 @@
                 <button type="button" id="accountSignIn" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium">เข้าสู่ระบบด้วย Google</button>
                 <button type="button" id="accountSignOut" onclick="signOutAndWipe()" class="hidden w-full py-2.5 rounded-xl border border-zinc-800 text-slate-300 text-xs">ออกจากระบบ</button>
             </div>
+
+            <!-- จัดการผู้ใช้ (Admin - เฉพาะเจ้าของแอป) -->
+            <section id="adminUsersCard" aria-labelledby="adminUsersHeading" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h3 id="adminUsersHeading" class="text-xs font-semibold text-white">จัดการผู้ใช้ (Admin)</h3>
+                        <span id="adminPendingPill" class="hidden px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-semibold"></span>
+                    </div>
+                    <button type="button" id="adminRefreshBtn" class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-white text-[11px] font-medium flex items-center gap-1 active:scale-95 transition">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                        <span>รีเฟรช</span>
+                    </button>
+                </div>
+
+                <div id="adminStatusMsg" role="status" aria-live="polite" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+
+                <!-- รายชื่อรออนุมัติ -->
+                <div id="adminPendingSection" class="hidden space-y-2">
+                    <div class="text-[11px] font-semibold text-rose-300">รออนุมัติ</div>
+                    <div id="adminPendingList" class="space-y-2"></div>
+                </div>
+
+                <!-- รายชื่อที่ได้รับอนุญาต -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-400">ผู้ที่ได้รับอนุญาต</span>
+                        <span id="adminQuotaLabel" class="text-[11px] text-slate-500">โควตา AI 30 ครั้ง/วัน</span>
+                    </div>
+                    <div id="adminAllowedList" class="space-y-2">
+                        <div class="text-xs text-slate-500">กำลังโหลด...</div>
+                    </div>
+                </div>
+
+                <!-- เพิ่มอีเมลล่วงหน้า -->
+                <form id="adminAddForm" aria-labelledby="adminUsersHeading" class="space-y-2 pt-2 border-t border-zinc-800/80">
+                    <label for="adminAddEmailInput" class="block text-[11px] font-medium text-slate-400">เพิ่มอีเมลล่วงหน้า</label>
+                    <div class="flex gap-2">
+                        <input id="adminAddEmailInput" name="email" type="email" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="friend@gmail.com" class="flex-1 min-w-0 px-3 py-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-base sm:text-xs text-white placeholder:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                        <button type="submit" id="adminAddBtn" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-zinc-950 font-semibold text-xs whitespace-nowrap active:scale-95 transition">เพิ่ม</button>
+                    </div>
+                </form>
+            </section>
 
             <!-- iOS Home Screen Widget Setup Card -->
             <div id="widgetSetupCard" class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3 glow-card">
@@ -2430,9 +2473,256 @@
             location.reload();
         }
 
+        function isOwnerAccount() {
+            const tag = localStorage.getItem(DATA_OWNER_KEY);
+            if (tag === 'owner') return true;
+            return !tag && !currentUser() && !!config.accessToken;
+        }
+
+        function formatThaiDateTime(iso) {
+            if (!iso) return 'ยังไม่เคยเข้าสู่ระบบ';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return '';
+            try {
+                return d.toLocaleString('th-TH', {
+                    timeZone: 'Asia/Bangkok',
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return iso.slice(0, 16).replace('T', ' ');
+            }
+        }
+
+        function setAdminStatus(message, isError = false) {
+            const el = document.getElementById('adminStatusMsg');
+            if (!el) return;
+            if (!message) {
+                el.classList.add('hidden');
+                el.textContent = '';
+                return;
+            }
+            el.textContent = message;
+            el.className = isError
+                ? 'text-xs rounded-xl px-3 py-2 border bg-rose-500/10 border-rose-500/30 text-rose-300'
+                : 'text-xs rounded-xl px-3 py-2 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+        }
+
+        function updateAdminPendingBadges(count) {
+            const n = Number(count) || 0;
+            const headerBadge = document.getElementById('adminPendingBadge');
+            const pill = document.getElementById('adminPendingPill');
+            if (headerBadge) {
+                headerBadge.textContent = n > 99 ? '99+' : String(n);
+                headerBadge.classList.toggle('hidden', n <= 0 || !isOwnerAccount());
+            }
+            if (pill) {
+                pill.textContent = `${n} รออนุมัติ`;
+                pill.classList.toggle('hidden', n <= 0);
+            }
+        }
+
+        function createAdminRow({ title, subtitle, meta, buttonText, buttonClass, onClick }) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2.5 p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/80';
+
+            const info = document.createElement('div');
+            info.className = 'min-w-0 flex-1 space-y-0.5';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'text-xs font-medium text-white truncate';
+            titleEl.textContent = title;
+            info.appendChild(titleEl);
+
+            if (subtitle) {
+                const subEl = document.createElement('div');
+                subEl.className = 'text-[11px] text-slate-400 truncate';
+                subEl.textContent = subtitle;
+                info.appendChild(subEl);
+            }
+
+            if (meta) {
+                const metaEl = document.createElement('div');
+                metaEl.className = 'text-[11px] text-slate-500';
+                metaEl.textContent = meta;
+                info.appendChild(metaEl);
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = buttonClass;
+            btn.textContent = buttonText;
+            btn.addEventListener('click', () => onClick(btn));
+
+            row.append(info, btn);
+            return row;
+        }
+
+        function renderAdminUsers(data) {
+            const pending = Array.isArray(data?.pending) ? data.pending : [];
+            const allowed = Array.isArray(data?.allowed) ? data.allowed : [];
+            const limit = Number(data?.dailyLimit) || 30;
+
+            updateAdminPendingBadges(pending.length);
+
+            const quotaEl = document.getElementById('adminQuotaLabel');
+            if (quotaEl) quotaEl.textContent = `โควตา AI ${limit} ครั้ง/วัน`;
+
+            const pendingSection = document.getElementById('adminPendingSection');
+            const pendingList = document.getElementById('adminPendingList');
+            if (pendingSection && pendingList) {
+                pendingSection.classList.toggle('hidden', pending.length === 0);
+                const nodes = pending.map(u => createAdminRow({
+                    title: u.name || u.email,
+                    subtitle: u.name ? u.email : '',
+                    meta: `ล็อกอินล่าสุด: ${formatThaiDateTime(u.lastSignInAt || u.createdAt)}`,
+                    buttonText: 'อนุมัติ',
+                    buttonClass: 'px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-zinc-950 font-semibold text-xs whitespace-nowrap active:scale-95 transition',
+                    onClick: (btn) => adminAllowEmail(u.email, btn)
+                }));
+                pendingList.replaceChildren(...nodes);
+            }
+
+            const allowedList = document.getElementById('adminAllowedList');
+            if (allowedList) {
+                if (allowed.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-xs text-slate-500 py-1';
+                    empty.textContent = 'ยังไม่มีผู้ใช้อื่นที่ได้รับอนุญาต';
+                    allowedList.replaceChildren(empty);
+                } else {
+                    const nodes = allowed.map(u => createAdminRow({
+                        title: u.name || u.email,
+                        subtitle: u.name ? u.email : '',
+                        meta: `AI วันนี้ ${u.usedToday || 0}/${limit} ครั้ง${u.lastSignInAt ? ' • ล่าสุด ' + formatThaiDateTime(u.lastSignInAt) : ' • ยังไม่เคยล็อกอิน'}`,
+                        buttonText: 'ถอดสิทธิ์',
+                        buttonClass: 'px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-medium whitespace-nowrap active:scale-95 transition',
+                        onClick: (btn) => adminRevokeEmail(u.email, btn)
+                    }));
+                    allowedList.replaceChildren(...nodes);
+                }
+            }
+        }
+
+        let adminLoading = false;
+        async function loadAdminUsers({ silent = false } = {}) {
+            if (adminLoading || !isOwnerAccount()) return;
+            adminLoading = true;
+            const refreshBtn = document.getElementById('adminRefreshBtn');
+            if (refreshBtn) refreshBtn.disabled = true;
+            try {
+                const res = await apiFetch('/api/admin');
+                if (res.status === 401 || res.status === 403) {
+                    document.getElementById('adminUsersCard')?.classList.add('hidden');
+                    updateAdminPendingBadges(0);
+                    return;
+                }
+                if (!res.ok) {
+                    if (!silent) setAdminStatus('โหลดรายชื่อผู้ใช้ไม่สำเร็จ ลองกดรีเฟรชอีกครั้ง', true);
+                    return;
+                }
+                const data = await res.json();
+                document.getElementById('adminUsersCard')?.classList.remove('hidden');
+                renderAdminUsers(data);
+            } catch (e) {
+                if (!silent) setAdminStatus('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', true);
+            } finally {
+                adminLoading = false;
+                if (refreshBtn) refreshBtn.disabled = false;
+            }
+        }
+
+        async function adminAllowEmail(email, triggerBtn) {
+            if (!email) return;
+            if (triggerBtn) triggerBtn.disabled = true;
+            setAdminStatus('');
+            try {
+                const res = await apiFetch('/api/admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setAdminStatus(body.error || 'อนุมัติไม่สำเร็จ', true);
+                    return false;
+                }
+                setAdminStatus(`อนุมัติ ${body.email || email} เรียบร้อยแล้ว`);
+                await loadAdminUsers({ silent: true });
+                return true;
+            } catch (e) {
+                setAdminStatus('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', true);
+                return false;
+            } finally {
+                if (triggerBtn) triggerBtn.disabled = false;
+            }
+        }
+
+        async function adminRevokeEmail(email, triggerBtn) {
+            if (!email) return;
+            if (!confirm(`ต้องการถอดสิทธิ์การใช้งานของ ${email} ใช่ไหม?`)) return;
+            if (triggerBtn) triggerBtn.disabled = true;
+            setAdminStatus('');
+            try {
+                const res = await apiFetch('/api/admin', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setAdminStatus(body.error || 'ถอดสิทธิ์ไม่สำเร็จ', true);
+                    return;
+                }
+                setAdminStatus(`ถอดสิทธิ์ ${body.email || email} แล้ว`);
+                await loadAdminUsers({ silent: true });
+            } catch (e) {
+                setAdminStatus('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', true);
+            } finally {
+                if (triggerBtn) triggerBtn.disabled = false;
+            }
+        }
+
+        function initAdminPanel() {
+            const refreshBtn = document.getElementById('adminRefreshBtn');
+            if (refreshBtn && !refreshBtn.dataset.bound) {
+                refreshBtn.dataset.bound = '1';
+                refreshBtn.addEventListener('click', () => {
+                    setAdminStatus('');
+                    loadAdminUsers({ silent: false });
+                });
+            }
+            const form = document.getElementById('adminAddForm');
+            const input = document.getElementById('adminAddEmailInput');
+            const submitBtn = document.getElementById('adminAddBtn');
+            if (form && input && !form.dataset.bound) {
+                form.dataset.bound = '1';
+                input.addEventListener('input', () => {
+                    input.removeAttribute('aria-invalid');
+                });
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (!form.reportValidity()) {
+                        input.setAttribute('aria-invalid', 'true');
+                        input.focus();
+                        return;
+                    }
+                    const email = input.value.trim();
+                    const ok = await adminAllowEmail(email, submitBtn);
+                    if (ok) {
+                        input.value = '';
+                        input.removeAttribute('aria-invalid');
+                    }
+                });
+            }
+        }
+
         function renderAccount() {
             const tag = localStorage.getItem(DATA_OWNER_KEY);
             const guest = !!tag && tag !== 'owner';
+            const owner = isOwnerAccount();
             const user = currentUser();
             if (user || config.accessToken) document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('accountEmail').textContent = user ? user.email : (config.accessToken ? 'ใช้ Access Token' : 'ยังไม่ได้เข้าสู่ระบบ');
@@ -2440,6 +2730,9 @@
             document.getElementById('accountSignOut').classList.toggle('hidden', !user);
             document.getElementById('widgetSetupCard').classList.toggle('hidden', guest);
             document.getElementById('accessTokenField').classList.toggle('hidden', guest);
+            const adminCard = document.getElementById('adminUsersCard');
+            if (adminCard) adminCard.classList.toggle('hidden', !owner);
+            if (!owner) updateAdminPendingBadges(0);
         }
 
         let meals = [];
@@ -2456,6 +2749,7 @@
             if (savedConfig) config = JSON.parse(savedConfig);
             const tokenEl = document.getElementById('accessTokenInput');
             if (tokenEl) tokenEl.value = config.accessToken || '';
+            initAdminPanel();
             authReady = initAuth();
             authReady.then(pullSync);
 
@@ -2554,6 +2848,7 @@
             } else if (tabName === 'profile') {
                 document.getElementById('viewProfile').classList.remove('hidden');
                 activateTabBtn('profile', 'ph-user-circle');
+                if (isOwnerAccount()) loadAdminUsers({ silent: true });
             } else if (tabName === 'workout') {
                 document.getElementById('viewWorkout').classList.remove('hidden');
                 window.PanHoonWorkout?.renderWorkoutView();
@@ -4695,7 +4990,9 @@ ${lines.join('\n')}
                 }
                 if (!res.ok) return;
                 const out = await res.json();
-                if (!claimLocalData(out.isOwner !== false)) return;
+                const isOwner = out.isOwner !== false;
+                if (!claimLocalData(isOwner)) return;
+                if (isOwner) loadAdminUsers({ silent: true });
                 const inbox = Array.isArray(out.inbox) ? out.inbox : [];
                 if (!out.exists) { syncReady = true; await pushSync(); return; }
                 const lastTs = localStorage.getItem(SYNC_TS_KEY);
