@@ -668,13 +668,14 @@
                             <span class="block text-xs text-slate-400 mt-2">kcal ที่เหลือ</span>
                         </div>
                         <div class="flex items-baseline gap-1 mt-3 text-xs text-slate-500">
-                            กินไป <span id="totalCalDisplay" class="text-slate-200 font-medium">0</span>
-                            / <span id="goalDisplay">2000</span>
+                            เป้าหมาย <span id="goalDisplay" class="text-slate-200 font-medium">2000</span> kcal
+                            <span class="text-slate-600">·</span>
+                            <span id="percentDisplay" class="text-brand-400 font-medium tabular-nums">0%</span>
                         </div>
                     </div>
 
-                    <!-- Circular Progress Ring (SVG) -->
-                    <div class="relative w-24 h-24 flex items-center justify-center">
+                    <!-- Circular Progress Ring (SVG) — แสดงจำนวนแคลวันนี้ไว้กลางวงกลม -->
+                    <div class="relative w-28 h-28 flex items-center justify-center flex-shrink-0">
                         <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                             <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="text-zinc-800/70" fill="none" />
                             <circle id="progressCircle" cx="50" cy="50" r="40" stroke="url(#orangeGrad)" stroke-width="8" stroke-linecap="round" fill="none"
@@ -694,8 +695,9 @@
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <div class="absolute text-center">
-                            <span id="percentDisplay" class="text-base font-semibold text-white">0%</span>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                            <span id="totalCalDisplay" class="text-lg font-semibold text-white leading-tight tabular-nums">0</span>
+                            <span class="text-[10px] text-slate-400 leading-none mt-0.5">kcal วันนี้</span>
                         </div>
                     </div>
                 </div>
@@ -719,28 +721,23 @@
                     </div>
                 </div>
 
-                <!-- พับงบ 7 วันไว้ใต้ Hero Card -->
-                <details id="homeNutritionDetails" class="mt-3 pt-2.5 border-t border-zinc-800/60">
-                    <summary class="cursor-pointer select-none flex items-center justify-between text-[11px] text-slate-400 hover:text-white transition">
-                        <span class="flex items-center gap-1.5 font-medium">
+                <!-- งบแคลอรี่ 7 วันล่าสุด (เปิดแสดงไว้เลยไม่ต้องซ่อน) -->
+                <div class="mt-3 pt-3 border-t border-zinc-800/60 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400 flex items-center gap-1.5 font-medium">
                             <i class="ph-bold ph-calendar-blank text-brand-400"></i>
                             <span>งบ 7 วันล่าสุด</span>
                         </span>
-                        <span class="flex items-center gap-1.5">
-                            <span id="weeklyBudgetText" class="text-slate-300 font-medium tabular-nums">0 / 14,000 kcal</span>
-                            <i class="ph-bold ph-caret-down det-caret text-xs transition-transform duration-200"></i>
-                        </span>
-                    </summary>
-                    <div class="pt-2.5 space-y-1.5">
-                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                            <div id="weeklyBudgetBar" class="bg-brand-500/80 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] text-slate-500">
-                            <span id="weeklyBudgetHint">เฉลี่ยรายสัปดาห์สำคัญกว่าตัวเลขวันเดียว</span>
-                            <button type="button" id="calmModeQuickBtn" onclick="toggleAdherenceNeutral()" class="text-slate-400 hover:text-brand-400 font-medium">โหมดไม่กดดัน: ปิด</button>
-                        </div>
+                        <span id="weeklyBudgetText" class="text-slate-200 font-semibold tabular-nums">0 / 14,000 kcal</span>
                     </div>
-                </details>
+                    <div class="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
+                        <div id="weeklyBudgetBar" class="bg-brand-500/85 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span id="weeklyBudgetHint">เฉลี่ยรายสัปดาห์สำคัญกว่าตัวเลขวันเดียว</span>
+                        <button type="button" id="calmModeQuickBtn" onclick="toggleAdherenceNeutral()" class="text-slate-400 hover:text-brand-400 font-medium">โหมดไม่กดดัน: ปิด</button>
+                    </div>
+                </div>
             </div>
 
             <!-- ZONE 1B: สารอาหารวันนี้ (วงกลมครบทุกประเภท 6 วงในบล็อกเดียว) -->
@@ -839,68 +836,98 @@
                 </div>
             </div>
 
-            <!-- ZONE 2: แถบกิจวัตรกระชับ (น้ำดื่ม + วินัย/ออมแคล) -->
-            <div class="space-y-2">
-                <!-- Water Tracker Compact Bar -->
-                <div id="waterTrackerCard" class="px-3.5 py-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-sm flex-shrink-0">
-                                <i class="ph-bold ph-drop"></i>
-                            </span>
-                            <div class="min-w-0">
-                                <div class="text-xs font-medium text-white truncate">
-                                    น้ำดื่ม <span id="waterDisplay" class="text-sky-400 font-semibold">0 / 2,000 ml</span>
-                                </div>
-                                <span id="waterStatusText" class="hidden"></span>
+            <!-- ZONE 2: น้ำดื่มทรงกระบอกน้ำขนาดใหญ่ + วินัย & ออมแคลขนาดใหญ่ -->
+            <div class="space-y-3">
+                <!-- Water Tracker Large Bottle Card -->
+                <div id="waterTrackerCard" class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 flex items-center gap-4">
+                    <!-- SVG Sports Water Bottle Tank -->
+                    <div class="relative w-16 h-28 flex-shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 68 112" class="w-full h-full" aria-hidden="true">
+                            <defs>
+                                <clipPath id="waterBottleClip">
+                                    <path d="M22 22 L46 22 Q58 26 58 38 L58 96 Q58 106 48 106 L20 106 Q10 106 10 96 L10 38 Q10 26 22 22 Z" />
+                                </clipPath>
+                            </defs>
+                            <!-- Bottle Cap & Neck -->
+                            <rect x="23" y="4" width="22" height="9" rx="3" fill="#3f3f46" />
+                            <rect x="26" y="13" width="16" height="9" rx="1.5" fill="#27272a" />
+                            <!-- Bottle Body Base -->
+                            <path d="M22 22 L46 22 Q58 26 58 38 L58 96 Q58 106 48 106 L20 106 Q10 106 10 96 L10 38 Q10 26 22 22 Z"
+                                  fill="#09090b" stroke="#3f3f46" stroke-width="2" />
+                            <!-- Dynamic Water Level Fill -->
+                            <g clip-path="url(#waterBottleClip)">
+                                <rect id="waterBottleFill" x="8" y="106" width="52" height="0" fill="#38bdf8" opacity="0.88" style="transition: y 0.5s ease, height 0.5s ease, fill 0.3s ease;" />
+                                <path id="waterBottleWave" d="M8 106 Q21 102 34 106 T60 106 L60 112 L8 112 Z" fill="#7dd3fc" opacity="0.55" style="transition: transform 0.5s ease;" />
+                            </g>
+                            <!-- Measurement Ticks -->
+                            <line x1="46" y1="43" x2="54" y2="43" stroke="#71717a" stroke-width="1.2" opacity="0.7" />
+                            <line x1="48" y1="64" x2="54" y2="64" stroke="#71717a" stroke-width="1.2" opacity="0.7" />
+                            <line x1="46" y1="85" x2="54" y2="85" stroke="#71717a" stroke-width="1.2" opacity="0.7" />
+                            <!-- Glass Highlight -->
+                            <line x1="16" y1="38" x2="16" y2="92" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.16" />
+                        </svg>
+                        <span id="waterPctBadge" class="absolute bottom-2 text-[10px] font-semibold text-white drop-shadow tabular-nums">0%</span>
+                    </div>
+
+                    <!-- Water Controls & Info -->
+                    <div class="flex-1 min-w-0 space-y-2.5">
+                        <div class="space-y-0.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-white flex items-center gap-1.5">
+                                    <i class="ph-bold ph-drop text-sky-400"></i> น้ำดื่มวันนี้
+                                </span>
                             </div>
+                            <div id="waterDisplay" class="text-xl font-semibold text-sky-400 tabular-nums leading-tight">0 / 2,000 ml</div>
+                            <div id="waterStatusText" class="text-[11px] text-slate-400">คำนวณเป้าน้ำตามน้ำหนักตัว</div>
                         </div>
-                        <div class="flex items-center gap-1 flex-shrink-0">
-                            <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-xs flex items-center justify-center">
+                        <div class="flex items-center gap-2 pt-0.5">
+                            <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-sm flex items-center justify-center flex-shrink-0">
                                 <i class="ph-bold ph-minus"></i>
                             </button>
-                            <button type="button" onclick="addWater(250)" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-[11px] font-medium">+250</button>
-                            <button type="button" onclick="addWater(500)" class="px-2 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-[11px] font-semibold">+500</button>
+                            <button type="button" onclick="addWater(250)" class="flex-1 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold">+250 ml</button>
+                            <button type="button" onclick="addWater(500)" class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-semibold">+500 ml</button>
                         </div>
-                    </div>
-                    <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
-                        <div id="waterBar" class="bg-sky-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
+                        <div id="waterBar" class="hidden"></div>
                     </div>
                 </div>
 
-                <!-- Slim 2-Pill Strip: Streak + Calorie Bank -->
-                <div class="grid grid-cols-2 gap-2">
-                    <div onclick="openStreakModal()" class="cursor-pointer px-3 py-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 flex items-center gap-2.5 transition">
-                        <div class="relative w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-sm flex-shrink-0">
-                            <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
-                            <span id="streakActiveDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-zinc-900"></span>
+                <!-- Large 2-Column Bento: Streak + Calorie Bank (อ่านง่าย ชัดเจน) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Streak & Level Large Card -->
+                    <div onclick="openStreakModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-3 transition">
+                        <div class="flex items-center justify-between">
+                            <div class="relative w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-lg">
+                                <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
+                                <span id="streakActiveDot" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-zinc-900"></span>
+                            </div>
+                            <span id="userLevelBadge" class="px-2 py-0.5 rounded-lg bg-brand-500/15 text-brand-400 text-[11px] font-semibold">Lv.1</span>
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-1">
-                                <span id="streakCountText" class="text-xs font-semibold text-white truncate">0 วันติด</span>
-                                <span id="userLevelBadge" class="text-[10px] font-semibold text-brand-400">Lv.1</span>
-                            </div>
-                            <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
-                                <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                            </div>
-                            <span id="userLevelTitle" class="hidden">ผู้เริ่มต้นรักสุขภาพ</span>
+                        <div>
+                            <div class="text-[11px] text-slate-400">บันทึกติดต่อกัน</div>
+                            <div id="streakCountText" class="text-lg font-semibold text-white leading-tight mt-0.5 tabular-nums">0 วันติด</div>
+                            <div id="userLevelTitle" class="text-[11px] text-slate-400 truncate mt-0.5">ผู้เริ่มต้นรักสุขภาพ</div>
                             <span id="streakStatusBadge" class="hidden"></span>
+                        </div>
+                        <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+                            <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
                         </div>
                     </div>
 
-                    <div onclick="openBankModal()" class="cursor-pointer px-3 py-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex items-center justify-between gap-2 transition">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-sm flex-shrink-0">
+                    <!-- Calorie Bank Large Card -->
+                    <div onclick="openBankModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex flex-col justify-between space-y-3 transition">
+                        <div class="flex items-center justify-between">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-lg">
                                 <i class="ph-bold ph-piggy-bank"></i>
                             </div>
-                            <div class="min-w-0">
-                                <div class="text-[10px] text-slate-400 leading-tight">ออมแคล</div>
-                                <div class="text-xs font-semibold text-white truncate">
-                                    <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-[10px] font-normal text-slate-400">kcal</span>
-                                </div>
-                            </div>
+                            <i class="ph-bold ph-caret-right text-slate-500 text-sm"></i>
                         </div>
-                        <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0"></i>
+                        <div>
+                            <div class="text-[11px] text-slate-400">กระปุกออมแคล</div>
+                            <div class="text-lg font-semibold text-white leading-tight mt-0.5 tabular-nums">
+                                <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-xs font-normal text-slate-400">kcal</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">แตะเพื่อถอน / ตั้งค่า</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1121,23 +1148,47 @@
                 <!-- Injected via renderChatView -->
             </div>
 
-            <!-- Quick Question Chips -->
-            <div class="space-y-1.5">
-                <span class="text-[11px] font-medium text-slate-400 px-1">คำถามแนะนำด่วน</span>
-                <div class="flex flex-wrap gap-1.5">
-                    <button onclick="sendQuickChatMessage('วันนี้สารอาหารที่กินไปครบถ้วนไหม มีอะไรขาดหรือเกินบ้าง?')" class="px-2.5 py-1 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
-                        <i class="ph ph-lightbulb"></i> วันนี้สารอาหารครบไหม?
+            <!-- Gemini-Style AI Welcome Home (แสดงเมื่อเปิดแชทใหม่/ยังไม่มีข้อความ แชทเก่าเก็บในปุ่มประวัติ ☰) -->
+            <div id="chatWelcomeHero" class="hidden py-10 px-4 flex flex-col items-center text-center space-y-5">
+                <div class="w-20 h-20 rounded-3xl bg-zinc-900 border border-brand-500/40 flex items-center justify-center">
+                    <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
+                        <circle cx="16" cy="18" r="8" fill="#84cc16"/>
+                        <circle cx="16" cy="18" r="4" fill="#18181b"/>
+                        <circle cx="48" cy="18" r="8" fill="#84cc16"/>
+                        <circle cx="48" cy="18" r="4" fill="#18181b"/>
+                        <circle cx="32" cy="34" r="20" fill="#a3e635"/>
+                        <path d="M13 27 Q32 22 51 27 L50 32 Q32 27 14 32 Z" fill="#18181b"/>
+                        <rect x="27" y="25" width="10" height="3" rx="1.5" fill="#bef264"/>
+                        <circle cx="24" cy="37" r="3" fill="#09090b"/>
+                        <circle cx="40" cy="37" r="3" fill="#09090b"/>
+                        <circle cx="25" cy="36" r="1" fill="#ffffff"/>
+                        <circle cx="41" cy="36" r="1" fill="#ffffff"/>
+                        <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill="#ecfccb"/>
+                        <circle cx="32" cy="41" r="1.8" fill="#09090b"/>
+                        <path d="M29 44.5 Q32 47 35 44.5" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h2 class="text-lg font-semibold text-white">PanHoon AI Coach</h2>
+                    <p class="text-xs text-slate-400">ถามเรื่องอาหาร สารอาหาร หรือขอคำแนะนำมื้อถัดไปได้เลย</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 pt-1 max-w-sm">
+                    <button type="button" onclick="sendQuickChatMessage('วันนี้สารอาหารที่กินไปครบถ้วนไหม มีอะไรขาดหรือเกินบ้าง?')" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
+                        วันนี้สารอาหารครบไหม?
                     </button>
-                    <button onclick="sendQuickChatMessage('ช่วยแนะนำเมนูมื้อถัดไปตามโควต้าแคลอรี่และสารอาหารที่เหลือให้หน่อย')" class="px-2.5 py-1 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
-                        <i class="ph ph-fork-knife"></i> มื้อถัดไปกินอะไรดี?
+                    <button type="button" onclick="sendQuickChatMessage('ช่วยแนะนำเมนูมื้อถัดไปตามโควต้าแคลอรี่และสารอาหารที่เหลือให้หน่อย')" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
+                        มื้อถัดไปกินอะไรดี?
                     </button>
-                    <button onclick="sendQuickChatMessage('โซเดียมและน้ำตาลที่กินไปวันนี้ เกินเกณฑ์มาตรฐานสุขภาพหรือยัง?')" class="px-2.5 py-1 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
-                        <i class="ph ph-warning"></i> โซเดียม/น้ำตาลวันนี้เยอะไปไหม?
+                    <button type="button" onclick="sendQuickChatMessage('โซเดียมและน้ำตาลที่กินไปวันนี้ เกินเกณฑ์มาตรฐานสุขภาพหรือยัง?')" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
+                        โซเดียม/น้ำตาลเยอะไปไหม?
                     </button>
-                    <button onclick="sendQuickChatMessage('แนะนำของกินคลีนโปรตีนสูงใน 7-Eleven ที่เหมาะกับโควต้าวันนี้หน่อย')" class="px-2.5 py-1 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
-                        <i class="ph ph-storefront"></i> แนะนำของกิน 7-11 ให้หน่อย
+                    <button type="button" onclick="sendQuickChatMessage('แนะนำของกินคลีนโปรตีนสูงใน 7-Eleven ที่เหมาะกับโควต้าวันนี้หน่อย')" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 active:scale-95 transition">
+                        แนะนำของกิน 7-11
                     </button>
                 </div>
+                <button type="button" onclick="openChatSidebar()" class="text-[11px] text-slate-400 hover:text-brand-400 inline-flex items-center gap-1.5 pt-1">
+                    <i class="ph ph-clock-counter-clockwise"></i> ดูประวัติแชทเดิม
+                </button>
             </div>
 
             <!-- Chat Messages Container -->
@@ -1863,7 +1914,7 @@
     </nav>
 
     <!-- Floating Cartoon AI Coach Mascot (มุมขวาล่างเหนือแถบเมนู) -->
-    <button type="button" id="aiMascotFab" onclick="switchTab('chat')" aria-label="ถาม AI โค้ชโภชนาการ" title="ถาม AI โค้ชโภชนาการ"
+    <button type="button" id="aiMascotFab" onclick="openAiCoachHome()" aria-label="ถาม AI โค้ชโภชนาการ" title="ถาม AI โค้ชโภชนาการ"
             class="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-40 flex flex-col items-center group active:scale-90 transition">
         <span class="w-14 h-14 rounded-full bg-zinc-900 border-2 border-brand-500/80 flex items-center justify-center shadow-lg overflow-hidden">
             <!-- Mascot: PanHoon Fit Bear Buddy -->
@@ -4002,6 +4053,15 @@
             return html;
         }
 
+        function openAiCoachHome() {
+            loadChatMessages();
+            // ถ้าแชทปัจจุบันมีข้อความเก่าแล้ว ให้เปิดหน้าแรกแชทใหม่เหมือน Gemini (แชทเก่ายังอยู่ในประวัติ ☰)
+            if (chatMessages.some(m => m.role === 'user')) {
+                startNewChat();
+            }
+            switchTab('chat');
+        }
+
         function renderChatView() {
             loadChatMessages();
 
@@ -4033,8 +4093,14 @@
             }
 
             const listEl = document.getElementById('chatMessagesList');
+            const welcomeHero = document.getElementById('chatWelcomeHero');
             if (!listEl) return;
             listEl.innerHTML = '';
+
+            const hasUserMessages = chatMessages.some(m => m.role === 'user');
+            if (welcomeHero) welcomeHero.classList.toggle('hidden', hasUserMessages);
+            listEl.classList.toggle('hidden', !hasUserMessages);
+            if (!hasUserMessages) return;
 
             chatMessages.forEach(msg => {
                 const isUser = msg.role === 'user';
@@ -4434,13 +4500,24 @@
 
             const disp = document.getElementById('waterDisplay');
             if (disp) disp.innerText = `${ml.toLocaleString()} / ${target.toLocaleString()} ml`;
-            const bar = document.getElementById('waterBar');
-            if (bar) {
-                bar.style.width = `${pct}%`;
-                bar.className = ml >= target
-                    ? 'bg-emerald-400 h-full rounded-full transition duration-500'
-                    : 'bg-sky-400 h-full rounded-full transition duration-500';
+            const pctBadge = document.getElementById('waterPctBadge');
+            if (pctBadge) pctBadge.innerText = `${pct}%`;
+
+            // อัปเดตระดับน้ำในกระบอกน้ำ SVG (ช่วง y = 24..106, ความสูงสูงสุด 82)
+            const fillH = (82 * pct) / 100;
+            const fillY = 106 - fillH;
+            const bottleFill = document.getElementById('waterBottleFill');
+            if (bottleFill) {
+                bottleFill.setAttribute('y', fillY.toFixed(1));
+                bottleFill.setAttribute('height', fillH.toFixed(1));
+                bottleFill.setAttribute('fill', ml >= target ? '#34d399' : '#38bdf8');
             }
+            const bottleWave = document.getElementById('waterBottleWave');
+            if (bottleWave) {
+                bottleWave.style.transform = `translateY(${(-fillH).toFixed(1)}px)`;
+                bottleWave.setAttribute('fill', ml >= target ? '#6ee7b7' : '#7dd3fc');
+            }
+
             const status = document.getElementById('waterStatusText');
             if (status) {
                 status.innerText = ml >= target
