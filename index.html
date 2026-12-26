@@ -754,88 +754,94 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 text-center">
                     <!-- Protein Ring -->
-                    <div class="p-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
-                        <div class="relative w-14 h-14">
+                    <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
+                        <div class="relative w-16 h-16">
                             <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="5" class="text-zinc-800/90" />
-                                <circle id="pBar" cx="30" cy="30" r="24" fill="none" stroke="#a3e635" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-800/90" />
+                                <circle id="pBar" cx="30" cy="30" r="25" fill="none" stroke="#a3e635" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="proteinDisplay" class="text-xs font-semibold text-white tabular-nums">0g</span>
+                                <img src="assets/nutrients/protein.jpg" alt="โปรตีน" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
-                        <div class="text-[11px] font-medium text-slate-300 mt-1">โปรตีน</div>
-                        <div id="targetProteinDisplay" class="text-[10px] text-slate-500 tabular-nums">เป้า 150g</div>
+                        <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">โปรตีน</div>
+                        <div id="proteinDisplay" class="text-xs font-semibold text-white tabular-nums mt-0.5 leading-tight">0g</div>
+                        <div id="targetProteinDisplay" class="text-[10px] text-slate-500 tabular-nums leading-tight mt-0.5">เป้า 150g</div>
                     </div>
                     <!-- Carbs Ring -->
-                    <div class="p-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
-                        <div class="relative w-14 h-14">
+                    <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
+                        <div class="relative w-16 h-16">
                             <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="5" class="text-zinc-800/90" />
-                                <circle id="cBar" cx="30" cy="30" r="24" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-800/90" />
+                                <circle id="cBar" cx="30" cy="30" r="25" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="carbsDisplay" class="text-xs font-semibold text-amber-400 tabular-nums">0g</span>
+                                <img src="assets/nutrients/carbs.jpg" alt="คาร์บ" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
-                        <div class="text-[11px] font-medium text-slate-300 mt-1">คาร์บ</div>
-                        <div id="targetCarbsDisplay" class="text-[10px] text-slate-500 tabular-nums">เป้า 225g</div>
+                        <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">คาร์บ</div>
+                        <div id="carbsDisplay" class="text-xs font-semibold text-amber-400 tabular-nums mt-0.5 leading-tight">0g</div>
+                        <div id="targetCarbsDisplay" class="text-[10px] text-slate-500 tabular-nums leading-tight mt-0.5">เป้า 225g</div>
                     </div>
                     <!-- Fat Ring -->
-                    <div class="p-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
-                        <div class="relative w-14 h-14">
+                    <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
+                        <div class="relative w-16 h-16">
                             <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="5" class="text-zinc-800/90" />
-                                <circle id="fBar" cx="30" cy="30" r="24" fill="none" stroke="#fb7185" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-800/90" />
+                                <circle id="fBar" cx="30" cy="30" r="25" fill="none" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="fatDisplay" class="text-xs font-semibold text-rose-400 tabular-nums">0g</span>
+                                <img src="assets/nutrients/fat.jpg" alt="ไขมัน" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
-                        <div class="text-[11px] font-medium text-slate-300 mt-1">ไขมัน</div>
-                        <div id="targetFatDisplay" class="text-[10px] text-slate-500 tabular-nums">เป้า 56g</div>
+                        <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">ไขมัน</div>
+                        <div id="fatDisplay" class="text-xs font-semibold text-rose-400 tabular-nums mt-0.5 leading-tight">0g</div>
+                        <div id="targetFatDisplay" class="text-[10px] text-slate-500 tabular-nums leading-tight mt-0.5">เป้า 56g</div>
                     </div>
                     <!-- Sugar Ring -->
-                    <div class="p-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
-                        <div class="relative w-14 h-14">
+                    <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
+                        <div class="relative w-16 h-16">
                             <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="5" class="text-zinc-800/90" />
-                                <circle id="sugarBar" cx="30" cy="30" r="24" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-800/90" />
+                                <circle id="sugarBar" cx="30" cy="30" r="25" fill="none" stroke="#c084fc" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="totalSugarDisplay" class="text-xs font-semibold text-purple-400 tabular-nums">0g</span>
+                                <img src="assets/nutrients/sugar.jpg" alt="น้ำตาล" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
-                        <div class="text-[11px] font-medium text-slate-300 mt-1">น้ำตาล</div>
-                        <div id="sugarLimitText" class="text-[10px] text-slate-500 tabular-nums">ไม่เกิน 24g</div>
+                        <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">น้ำตาล</div>
+                        <div id="totalSugarDisplay" class="text-xs font-semibold text-purple-400 tabular-nums mt-0.5 leading-tight">0g</div>
+                        <div id="sugarLimitText" class="text-[10px] text-slate-500 tabular-nums leading-tight mt-0.5">ไม่เกิน 24g</div>
                     </div>
                     <!-- Sodium Ring -->
-                    <div class="p-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
-                        <div class="relative w-14 h-14">
+                    <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
+                        <div class="relative w-16 h-16">
                             <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="5" class="text-zinc-800/90" />
-                                <circle id="sodiumBar" cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
-                            </svg>
-                            <div class="absolute inset-0 flex items-center justify-center px-1">
-                                <span id="totalSodiumDisplay" class="text-[10px] font-semibold text-sky-400 tabular-nums leading-none">0mg</span>
-                            </div>
-                        </div>
-                        <div class="text-[11px] font-medium text-slate-300 mt-1">โซเดียม</div>
-                        <div id="sodiumLimitText" class="text-[10px] text-slate-500 tabular-nums">ไม่เกิน 2,000mg</div>
-                    </div>
-                    <!-- Fiber Ring -->
-                    <div class="p-2 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
-                        <div class="relative w-14 h-14">
-                            <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="5" class="text-zinc-800/90" />
-                                <circle id="fiberBar" cx="30" cy="30" r="24" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-800/90" />
+                                <circle id="sodiumBar" cx="30" cy="30" r="25" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <span id="totalFiberDisplay" class="text-xs font-semibold text-emerald-400 tabular-nums">0g</span>
+                                <img src="assets/nutrients/sodium.jpg" alt="โซเดียม" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
-                        <div class="text-[11px] font-medium text-slate-300 mt-1">ไฟเบอร์</div>
-                        <div id="fiberLimitText" class="text-[10px] text-slate-500 tabular-nums">เป้า 25g</div>
+                        <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">โซเดียม</div>
+                        <div id="totalSodiumDisplay" class="text-xs font-semibold text-sky-400 tabular-nums mt-0.5 leading-tight">0mg</div>
+                        <div id="sodiumLimitText" class="text-[10px] text-slate-500 tabular-nums leading-tight mt-0.5">ไม่เกิน 2,000mg</div>
+                    </div>
+                    <!-- Fiber Ring -->
+                    <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 flex flex-col items-center">
+                        <div class="relative w-16 h-16">
+                            <svg viewBox="0 0 60 60" class="w-full h-full -rotate-90">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4.5" class="text-zinc-800/90" />
+                                <circle id="fiberBar" cx="30" cy="30" r="25" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <img src="assets/nutrients/fiber.jpg" alt="ไฟเบอร์" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                            </div>
+                        </div>
+                        <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">ไฟเบอร์</div>
+                        <div id="totalFiberDisplay" class="text-xs font-semibold text-emerald-400 tabular-nums mt-0.5 leading-tight">0g</div>
+                        <div id="fiberLimitText" class="text-[10px] text-slate-500 tabular-nums leading-tight mt-0.5">เป้า 25g</div>
                     </div>
                 </div>
             </div>
@@ -1084,47 +1090,51 @@
         <!-- TAB 2: HISTORY VIEW (แถบประวัติย้อนหลัง)  -->
         <!-- ========================================== -->
         <div id="viewHistory" class="tab-view hidden space-y-4">
-            <!-- Date Navigator -->
-            <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-3 flex items-center justify-between">
-                <button onclick="navigateHistoryDate(-1)" class="p-2 rounded-xl bg-zinc-800/80 text-slate-300 hover:text-white active:scale-90 transition">
-                    <i class="ph-bold ph-caret-left text-lg"></i>
-                </button>
-                <div class="text-center">
-                    <input id="historyDateInput" type="date" onchange="renderHistoryView()" class="bg-transparent text-sm font-medium text-brand-400 text-center outline-none cursor-pointer">
-                    <span id="historyDayLabel" class="block text-[11px] text-slate-400">วันนี้</span>
+            <!-- 7-Day Quick Strip + Older Date Picker -->
+            <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div id="historyDayLabel" class="text-sm font-semibold text-white truncate">วันนี้</div>
+                        <div id="historyDateSub" class="text-[11px] text-slate-400">7 วันล่าสุด</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" id="historyBackTodayBtn" onclick="selectHistoryDate(getLocalDateString())" class="hidden h-8 px-2.5 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] font-semibold active:scale-95 transition">
+                            วันนี้
+                        </button>
+                        <label class="relative h-8 px-2.5 rounded-xl bg-zinc-800/90 border border-zinc-700/70 text-slate-200 hover:text-white text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                            <i class="ph-bold ph-calendar-blank text-brand-400 text-sm"></i>
+                            <span>เลือกวันอื่น</span>
+                            <input id="historyDateInput" type="date" onchange="renderHistoryView()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                        </label>
+                    </div>
                 </div>
-                <button onclick="navigateHistoryDate(1)" class="p-2 rounded-xl bg-zinc-800/80 text-slate-300 hover:text-white active:scale-90 transition">
-                    <i class="ph-bold ph-caret-right text-lg"></i>
-                </button>
+                <div id="historyWeekStrip" class="grid grid-cols-7 gap-1.5"></div>
             </div>
 
             <!-- Selected Day Summary Card -->
-            <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 space-y-3 glow-card">
+            <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 space-y-3 glow-card">
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-medium text-slate-400">สรุปสารอาหารของวัน</span>
-                    <span id="historyTotalCal" class="text-2xl font-semibold text-brand-400">0 kcal</span>
+                    <span id="historyTotalCal" class="text-2xl font-semibold text-brand-400 tabular-nums">0 kcal</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-zinc-800/80">
                     <div class="bg-zinc-950/60 p-2 rounded-xl">
                         <span class="text-slate-400 text-[11px]">โปรตีน</span>
-                        <div id="historyProtein" class="font-medium text-white text-sm mt-0.5">0g</div>
+                        <div id="historyProtein" class="font-medium text-white text-sm mt-0.5 tabular-nums">0g</div>
                     </div>
                     <div class="bg-zinc-950/60 p-2 rounded-xl">
                         <span class="text-slate-400 text-[11px]">คาร์บ</span>
-                        <div id="historyCarbs" class="font-medium text-amber-400 text-sm mt-0.5">0g</div>
+                        <div id="historyCarbs" class="font-medium text-amber-400 text-sm mt-0.5 tabular-nums">0g</div>
                     </div>
                     <div class="bg-zinc-950/60 p-2 rounded-xl">
                         <span class="text-slate-400 text-[11px]">ไขมัน</span>
-                        <div id="historyFat" class="font-medium text-rose-400 text-sm mt-0.5">0g</div>
+                        <div id="historyFat" class="font-medium text-rose-400 text-sm mt-0.5 tabular-nums">0g</div>
                     </div>
                 </div>
             </div>
 
-            <!-- List of Meals for Selected Day -->
-            <div class="space-y-2">
-                <h4 class="font-medium text-xs text-slate-400 px-1">รายการอาหารในวันที่เลือก</h4>
-                <div id="historyMealList" class="space-y-2"></div>
-            </div>
+            <!-- List of Meals Grouped by Meal Type (เช้า -> กลางวัน -> เย็น -> อาหารว่าง) -->
+            <div id="historyMealList" class="space-y-3"></div>
         </div>
 
         <!-- ========================================== -->
@@ -2000,6 +2010,15 @@
                 <button type="button" onclick="switchBuilderMode('barcode')" id="modeBtn-barcode" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white flex items-center justify-center gap-1">
                     <i class="ph-bold ph-barcode"></i> <span>บาร์โค้ด</span>
                 </button>
+            </div>
+
+            <!-- Past-Date Indicator Banner (แสดงเมื่อเพิ่มอาหารจากหน้าประวัติย้อนหลัง) -->
+            <div id="builderDateBanner" class="hidden px-3 py-2 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-between gap-2 text-xs">
+                <span class="text-brand-400 font-medium flex items-center gap-1.5 min-w-0 truncate">
+                    <i class="ph-bold ph-calendar-check text-sm flex-shrink-0"></i>
+                    <span id="builderDateBannerText" class="truncate">บันทึกให้วันที่เลือก</span>
+                </span>
+                <button type="button" onclick="resetPendingMealDateToToday()" class="text-[11px] text-slate-300 hover:text-white underline flex-shrink-0">เปลี่ยนเป็นวันนี้</button>
             </div>
 
             <!-- Meal Type Selector -->
@@ -3748,6 +3767,7 @@
         function updateWorkoutHeaderBtn(isWorkout) {
             const btn = document.getElementById('tabBtn-workout');
             if (!btn) return;
+            const showWorkoutBtn = (currentActiveTab === 'home' || currentActiveTab === 'workout');
             if (isWorkout) {
                 btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
                 btn.innerHTML = '<i class="ph-bold ph-arrow-left text-sm"></i><span>กลับ</span>';
@@ -3755,6 +3775,7 @@
                 btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
                 btn.innerHTML = '<i class="ph-bold ph-barbell text-sm"></i><span>เวท</span>';
             }
+            btn.classList.toggle('hidden', !showWorkoutBtn);
         }
 
         function switchTab(tabName) {
@@ -4698,7 +4719,7 @@
             if (sugarEl) sugarEl.innerText = `${Math.round(totalSugar * 10) / 10}g`;
             const sodiumEl = document.getElementById('totalSodiumDisplay');
             if (sodiumEl) sodiumEl.innerText = `${Math.round(totalSodium).toLocaleString()}mg`;
-            const NUTRIENT_RING_C = 150.8;
+            const NUTRIENT_RING_C = 157.08;
             const setRing = (id, pct, color) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -5012,49 +5033,146 @@
         // ==========================================
         // TAB 2: HISTORY VIEW LOGIC
         // ==========================================
-        function navigateHistoryDate(offsetDays) {
-            const date = new Date(selectedHistoryDate + 'T12:00:00');
-            date.setDate(date.getDate() + offsetDays);
-            selectedHistoryDate = getLocalDateString(date);
-            document.getElementById('historyDateInput').value = selectedHistoryDate;
+        function selectHistoryDate(dateStr) {
+            if (!dateStr) return;
+            selectedHistoryDate = dateStr;
+            const inputEl = document.getElementById('historyDateInput');
+            if (inputEl) inputEl.value = selectedHistoryDate;
             renderHistoryView();
         }
 
-        function renderHistoryView() {
-            selectedHistoryDate = document.getElementById('historyDateInput').value;
-            const todayStr = getLocalDateString();
-            
-            const labelEl = document.getElementById('historyDayLabel');
-            if (selectedHistoryDate === todayStr) {
-                labelEl.innerText = 'วันนี้';
-            } else {
-                const dateObj = new Date(selectedHistoryDate + 'T12:00:00');
-                labelEl.innerText = dateObj.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+        function navigateHistoryDate(offsetDays) {
+            const date = new Date(selectedHistoryDate + 'T12:00:00');
+            date.setDate(date.getDate() + offsetDays);
+            selectHistoryDate(getLocalDateString(date));
+        }
+
+        function renderHistoryWeekStrip(todayStr) {
+            const stripEl = document.getElementById('historyWeekStrip');
+            if (!stripEl) return;
+
+            const daysWithMeals = new Set(meals.map(m => m.date).filter(Boolean));
+            const shortWeekdays = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+            const todayDate = new Date(todayStr + 'T12:00:00');
+            let inRecent7 = false;
+            const htmlParts = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(todayDate);
+                d.setDate(todayDate.getDate() - i);
+                const dStr = getLocalDateString(d);
+                const isSelected = dStr === selectedHistoryDate;
+                if (isSelected) inRecent7 = true;
+                const isToday = dStr === todayStr;
+                const hasMeals = daysWithMeals.has(dStr);
+                const wd = shortWeekdays[d.getDay()];
+                const dayNum = d.getDate();
+
+                const pillClass = isSelected
+                    ? 'bg-brand-500 text-zinc-950 border-brand-400 shadow-sm'
+                    : (isToday
+                        ? 'bg-zinc-800/90 text-white border-brand-500/40 hover:border-brand-500/70'
+                        : 'bg-zinc-950/70 text-slate-300 border-zinc-800/80 hover:border-zinc-700');
+                const dotColor = isSelected ? 'bg-zinc-950' : 'bg-brand-400';
+
+                htmlParts.push(`
+                    <button type="button" onclick="selectHistoryDate('${dStr}')" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition active:scale-95 ${pillClass}">
+                        <span class="text-[10px] font-medium leading-none ${isSelected ? 'text-zinc-900' : 'text-slate-400'}">${wd}</span>
+                        <span class="text-sm font-semibold mt-1 leading-none tabular-nums">${dayNum}</span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${hasMeals ? dotColor : 'opacity-0'}"></span>
+                    </button>
+                `);
             }
+
+            stripEl.innerHTML = htmlParts.join('');
+            const backTodayBtn = document.getElementById('historyBackTodayBtn');
+            if (backTodayBtn) backTodayBtn.classList.toggle('hidden', selectedHistoryDate === todayStr);
+            const subEl = document.getElementById('historyDateSub');
+            if (subEl) {
+                subEl.innerText = inRecent7 ? 'เลือกดูย้อนหลัง 7 วันล่าสุด หรือกดเลือกวันอื่น' : 'กำลังดูวันที่ก่อนหน้า 7 วันล่าสุด';
+            }
+        }
+
+        function renderHistoryView() {
+            const inputEl = document.getElementById('historyDateInput');
+            const todayStr = getLocalDateString();
+            if (inputEl && inputEl.value) {
+                selectedHistoryDate = inputEl.value;
+            } else {
+                selectedHistoryDate = selectedHistoryDate || todayStr;
+                if (inputEl) inputEl.value = selectedHistoryDate;
+            }
+
+            const labelEl = document.getElementById('historyDayLabel');
+            const dateObj = new Date(selectedHistoryDate + 'T12:00:00');
+            const formattedDate = dateObj.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            if (selectedHistoryDate === todayStr) {
+                labelEl.innerText = `วันนี้ · ${formattedDate}`;
+            } else {
+                labelEl.innerText = formattedDate;
+            }
+
+            renderHistoryWeekStrip(todayStr);
 
             const targetMeals = meals.filter(m => m.date === selectedHistoryDate);
 
-            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0, totalSugar = 0, totalSodium = 0, totalFiber = 0;
+            let totalCal = 0, totalP = 0, totalC = 0, totalF = 0;
+            const grouped = { breakfast: [], lunch: [], dinner: [], snack: [] };
+            targetMeals.forEach(m => {
+                totalCal += Number(m.calories) || 0;
+                totalP += Number(m.protein_g) || 0;
+                totalC += Number(m.carbs_g) || 0;
+                totalF += Number(m.fat_g) || 0;
+                const key = grouped[m.meal_type] ? m.meal_type : 'snack';
+                grouped[key].push(m);
+            });
+
+            const sections = [
+                { key: 'breakfast', label: 'มื้อเช้า', icon: 'ph-sun-horizon', iconColor: 'text-amber-400' },
+                { key: 'lunch',     label: 'มื้อกลางวัน', icon: 'ph-sun', iconColor: 'text-sky-400' },
+                { key: 'dinner',    label: 'มื้อเย็น', icon: 'ph-moon-stars', iconColor: 'text-indigo-400' },
+                { key: 'snack',     label: 'อาหารว่าง', icon: 'ph-coffee', iconColor: 'text-emerald-400' }
+            ];
+
             const listEl = document.getElementById('historyMealList');
             listEl.innerHTML = '';
 
-            if (targetMeals.length === 0) {
-                listEl.innerHTML = `<div class="bg-zinc-900/40 border border-dashed border-zinc-800 p-6 rounded-2xl text-center text-xs text-slate-500">ไม่มีข้อมูลมื้ออาหารในวันนี้</div>`;
-            } else {
-                targetMeals.forEach(m => {
-                    const cal = Number(m.calories) || 0;
-                    totalCal += cal;
-                    totalP += Number(m.protein_g) || 0;
-                    totalC += Number(m.carbs_g) || 0;
-                    totalF += Number(m.fat_g) || 0;
-                    totalSugar += Number(m.sugar_g) || 0;
-                    totalSodium += Number(m.sodium_mg) || 0;
+            sections.forEach(sec => {
+                const items = grouped[sec.key];
+                const secCal = items.reduce((s, m) => s + (Number(m.calories) || 0), 0);
 
-                    listEl.appendChild(createMealCardElement(m));
-                });
-            }
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-zinc-900/75 border border-zinc-800/80 rounded-2xl p-3.5 space-y-2.5';
 
-            document.getElementById('historyTotalCal').innerText = `${totalCal.toLocaleString()} kcal`;
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between gap-2';
+                header.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center flex-shrink-0">
+                            <i class="ph-bold ${sec.icon} ${sec.iconColor} text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-white">${sec.label}</div>
+                            <div class="text-[11px] text-slate-400 tabular-nums">${items.length > 0 ? `${Math.round(secCal).toLocaleString()} kcal · ${items.length} รายการ` : 'ยังไม่มีรายการ'}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openMealBuilderModal('${sec.key}', selectedHistoryDate)" aria-label="เพิ่ม${sec.label}" class="w-8 h-8 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/35 text-brand-400 flex items-center justify-center active:scale-90 transition flex-shrink-0" title="เพิ่ม${sec.label}ในวันที่เลือก">
+                        <i class="ph-bold ph-plus text-sm"></i>
+                    </button>
+                `;
+                wrapper.appendChild(header);
+
+                if (items.length > 0) {
+                    const body = document.createElement('div');
+                    body.className = 'space-y-2 pt-1 border-t border-zinc-800/60';
+                    items.forEach(m => body.appendChild(createMealCardElement(m)));
+                    wrapper.appendChild(body);
+                }
+
+                listEl.appendChild(wrapper);
+            });
+
+            document.getElementById('historyTotalCal').innerText = `${Math.round(totalCal).toLocaleString()} kcal`;
             document.getElementById('historyProtein').innerText = `${Math.round(totalP)}g`;
             document.getElementById('historyCarbs').innerText = `${Math.round(totalC)}g`;
             document.getElementById('historyFat').innerText = `${Math.round(totalF)}g`;
@@ -6797,7 +6915,7 @@ ${lines.join('\n')}
             currentEditingMealId = null;
             currentScanMeta = { is_official: false, source: 'คัดเลือกจากเมนูร้านโดย AI' };
             document.getElementById('officialBadge')?.classList.add('hidden');
-            document.getElementById('editMealDate').value = getLocalDateString();
+            document.getElementById('editMealDate').value = getPendingMealDate();
             document.getElementById('editMealTime').value = getLocalTimeString();
             document.getElementById('editName').value = rec.name;
             document.getElementById('editMealType').value = getAutoMealTypeByCurrentTime();
@@ -6857,7 +6975,7 @@ ${lines.join('\n')}
                     officialBadge.classList.add('hidden');
                 }
 
-                document.getElementById('editMealDate').value = getLocalDateString();
+                document.getElementById('editMealDate').value = getPendingMealDate();
                 document.getElementById('editMealTime').value = getLocalTimeString();
                 document.getElementById('editName').value = result.name || 'อาหารจานนี้';
                 document.getElementById('editMealType').value = result.meal_type || 'lunch';
@@ -7298,7 +7416,7 @@ ${lines.join('\n')}
         function selectOfficialProduct(product) {
             closeOfficialSearchModal();
 
-            document.getElementById('editMealDate').value = getLocalDateString();
+            document.getElementById('editMealDate').value = getPendingMealDate();
             document.getElementById('editMealTime').value = getLocalTimeString();
             document.getElementById('editName').value = product.name;
             document.getElementById('editCal').value = product.calories;
@@ -7376,12 +7494,43 @@ ${lines.join('\n')}
             }).observe(modal, { attributes: true, attributeFilter: ['class'] });
         });
 
-        function openMealBuilderModal(preselectedMealType) {
+        let pendingMealDate = null;
+
+        function getPendingMealDate() {
+            return pendingMealDate || getLocalDateString();
+        }
+
+        function updateBuilderDateBanner() {
+            const banner = document.getElementById('builderDateBanner');
+            const textEl = document.getElementById('builderDateBannerText');
+            if (!banner || !textEl) return;
+            const todayStr = getLocalDateString();
+            const target = getPendingMealDate();
+            if (target && target !== todayStr) {
+                const dObj = new Date(target + 'T12:00:00');
+                const label = dObj.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+                textEl.innerText = `บันทึกให้วันที่ ${label}`;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function resetPendingMealDateToToday() {
+            pendingMealDate = getLocalDateString();
+            updateBuilderDateBanner();
+        }
+
+        function openMealBuilderModal(preselectedMealType, targetDate) {
             if (mealBuilderItems.length === 0) {
                 mealBuilderItems = [
                     { id: 1, label: 'สินค้า / อาหาร 1', photos: [] }
                 ];
             }
+
+            // กำหนดวันที่เป้าหมาย (ถ้าเปิดจากหน้าประวัติให้ใช้วันที่เลือกไว้ ไม่งั้นใช้วันนี้)
+            pendingMealDate = (typeof targetDate === 'string' && targetDate) ? targetDate : getLocalDateString();
+            updateBuilderDateBanner();
 
             // ตรวจสอบเวลาปัจจุบันและเลือกช่วงเวลามื้ออาหารอัตโนมัติ หรือใช้มื้อที่ระบุ
             const autoMeal = (typeof preselectedMealType === 'string' && preselectedMealType) ? preselectedMealType : getAutoMealTypeByCurrentTime();
@@ -7481,7 +7630,7 @@ ${lines.join('\n')}
             if (!currentNormalPhoto) return;
             const noteInput = document.getElementById('normalExtraNote');
             const job = {
-                date: getLocalDateString(),
+                date: getPendingMealDate(),
                 time: getLocalTimeString(),
                 payload: {
                     images: [{ data: currentNormalPhoto.data, mimeType: currentNormalPhoto.mimeType }],
@@ -7837,13 +7986,13 @@ ${lines.join('\n')}
         }
 
         function saveAllReviewedMeals() {
-            const today = getLocalDateString();
+            const targetDate = getPendingMealDate();
             const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
 
             multiAnalyzedResults.forEach(item => {
                 const newMeal = {
                     id: 'meal_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-                    date: today,
+                    date: targetDate,
                     time: nowTime,
                     name: item.name.trim() || 'อาหาร',
                     meal_type: builderMealType,
@@ -7871,6 +8020,7 @@ ${lines.join('\n')}
 
             localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
             renderHomeDashboard();
+            if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistoryView();
             closeMultiReviewModal();
 
             // รีเซ็ตตัวสร้างมื้ออาหาร
@@ -8100,7 +8250,7 @@ ${lines.join('\n')}
                 loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร...';
 
                 // นำเข้าสู่หน้าต่าง Review เพื่อตรวจสอบและยืนยัน
-                document.getElementById('editMealDate').value = getLocalDateString();
+                document.getElementById('editMealDate').value = getPendingMealDate();
                 document.getElementById('editMealTime').value = getLocalTimeString();
                 document.getElementById('editName').value = data.name || text;
                 document.getElementById('editMealType').value = data.meal_type || builderMealType;
@@ -8936,7 +9086,7 @@ Script.complete();`;
         function populateReviewModalFromBarcode(product) {
             closeMealBuilderModal();
 
-            document.getElementById('editMealDate').value = getLocalDateString();
+            document.getElementById('editMealDate').value = getPendingMealDate();
             document.getElementById('editMealTime').value = getLocalTimeString();
             document.getElementById('editName').value = product.name || '';
             document.getElementById('editCal').value = product.calories || 0;
