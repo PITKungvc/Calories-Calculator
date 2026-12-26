@@ -5086,7 +5086,7 @@
 
             stripEl.innerHTML = htmlParts.join('');
             const backTodayBtn = document.getElementById('historyBackTodayBtn');
-            if (backTodayBtn) backTodayBtn.classList.toggle('hidden', selectedHistoryDate === todayStr);
+            if (backTodayBtn) backTodayBtn.classList.toggle('hidden', inRecent7);
             const subEl = document.getElementById('historyDateSub');
             if (subEl) {
                 subEl.innerText = inRecent7 ? 'เลือกดูย้อนหลัง 7 วันล่าสุด หรือกดเลือกวันอื่น' : 'กำลังดูวันที่ก่อนหน้า 7 วันล่าสุด';
