@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     
     <!-- PWA & Mobile Fullscreen Meta Tags (ปิดแถบ Chrome และ Safari) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -55,6 +55,8 @@
         }
     </script>
     <style>
+        html { color-scheme: dark; }
+        html.theme-light { color-scheme: light; }
         body {
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
@@ -63,6 +65,13 @@
             -moz-osx-font-smoothing: grayscale;
             -webkit-tap-highlight-color: transparent;
         }
+        @media (pointer: coarse) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="date"]), select, textarea {
+                font-size: max(16px, 1em);
+            }
+        }
+        .hit-expand { position: relative; }
+        .hit-expand::after { content: ''; position: absolute; inset: -6px; }
         .glow-card {
             box-shadow: none;
         }
@@ -72,28 +81,40 @@
         body.kb-open #viewChat .sticky.bottom-20 { bottom: 0.5rem; }
         body.kb-open #mealBuilderModal h3 + p { display: none; }
         button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
-        /* iOS Spring Press (Bouncy Scale) Micro-interaction */
+        /* Global Crisp Press Feedback (emil-design-eng: no global will-change, no 380ms bounce) */
         button, [role="button"], [onclick]:not(body) {
             touch-action: manipulation;
             -webkit-user-select: none;
             user-select: none;
-            will-change: transform;
-            transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 200ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+            transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), filter 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
         }
         button:not(:disabled):active, [role="button"]:active {
-            transform: scale(0.94) !important;
-            filter: brightness(0.92);
-            transition: transform 90ms cubic-bezier(0.2, 0, 0, 1), filter 90ms ease !important;
+            transform: scale(0.97);
+            filter: brightness(0.94);
+            transition-duration: 90ms;
         }
         [onclick]:not(button):not([role="button"]):not(body):active {
-            transform: scale(0.975) !important;
-            filter: brightness(0.95);
-            transition: transform 90ms cubic-bezier(0.2, 0, 0, 1), filter 90ms ease !important;
+            transform: scale(0.985);
+            filter: brightness(0.96);
+            transition-duration: 90ms;
+        }
+        @keyframes modalPanelIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        [role="dialog"]:not(.hidden) > div,
+        [role="dialog"]:not(.hidden) > aside {
+            animation: modalPanelIn 200ms cubic-bezier(0.32, 0.72, 0, 1);
         }
         @media (prefers-reduced-motion: reduce) {
             button, [role="button"], [onclick]:not(body) {
                 transition: none !important;
                 transform: none !important;
+            }
+            .dn-star,
+            [role="dialog"]:not(.hidden) > div,
+            [role="dialog"]:not(.hidden) > aside {
+                animation: none !important;
             }
         }
         /* Elevated Card Separation (Dark Mode: พื้นหลังดำลึก การ์ดลอยชัดเจนแยกบล็อกง่าย) */
@@ -120,6 +141,7 @@
         html.theme-light .bg-zinc-900\/95,
         html.theme-light .bg-zinc-900\/90,
         html.theme-light .bg-zinc-900\/80,
+        html.theme-light .bg-zinc-900\/75,
         html.theme-light .bg-zinc-900\/70,
         html.theme-light .bg-zinc-900\/60,
         html.theme-light .bg-zinc-900\/40,
@@ -137,22 +159,36 @@
         html.theme-light .bg-zinc-950\/90,
         html.theme-light .bg-zinc-950\/80,
         html.theme-light .bg-zinc-950\/70,
+        html.theme-light .bg-zinc-950\/65,
         html.theme-light .bg-zinc-950\/60,
         html.theme-light .bg-zinc-950\/50,
         html.theme-light .bg-zinc-950\/40 {
             background-color: #f1f4f1 !important;
         }
         html.theme-light .bg-zinc-800,
+        html.theme-light .bg-zinc-800\/90,
         html.theme-light .bg-zinc-800\/80,
         html.theme-light .bg-zinc-800\/70 {
             background-color: #e4e7e4 !important;
         }
-        html.theme-light .hover\:bg-zinc-700:hover,
-        html.theme-light .hover\:bg-zinc-800:hover,
-        html.theme-light .hover\:bg-zinc-800\/80:hover,
-        html.theme-light .hover\:bg-zinc-900:hover,
-        html.theme-light .hover\:bg-zinc-950:hover {
-            background-color: #dde3de !important;
+        html.theme-light #waterTrackerCard svg path[fill="#09090b"] {
+            fill: #f1f5f9 !important;
+            stroke: #cbd5e1 !important;
+        }
+        html.theme-light #waterTrackerCard svg rect[fill="#3f3f46"] {
+            fill: #94a3b8 !important;
+        }
+        html.theme-light #waterTrackerCard svg rect[fill="#27272a"] {
+            fill: #cbd5e1 !important;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            html.theme-light .hover\:bg-zinc-700:hover,
+            html.theme-light .hover\:bg-zinc-800:hover,
+            html.theme-light .hover\:bg-zinc-800\/80:hover,
+            html.theme-light .hover\:bg-zinc-900:hover,
+            html.theme-light .hover\:bg-zinc-950:hover {
+                background-color: #dde3de !important;
+            }
         }
         html.theme-light .border-zinc-900,
         html.theme-light .border-zinc-800,
@@ -207,28 +243,6 @@
         html.theme-light select,
         html.theme-light textarea {
             color: #18181b !important;
-        }
-
-        /* Settings Dropdown Menu (Header Top-Down Navigation) */
-        #headerSettingsBtn .settings-gear-icon {
-            display: inline-block;
-            rotate: 0deg;
-        }
-        #headerSettingsBtn[aria-expanded="true"] .settings-gear-icon {
-            rotate: 60deg;
-        }
-        @media (prefers-reduced-motion: no-preference) {
-            #headerSettingsBtn .settings-gear-icon {
-                transition: rotate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-            }
-        }
-        html.theme-light #settingsDropdownMenu {
-            background-color: #ffffff !important;
-            border-color: #d2d8d3 !important;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
-        }
-        html.theme-light .settings-menu-item:hover {
-            background-color: #f1f4f1 !important;
         }
 
         /* Universal Multi-Age Readability: ขยายเฉพาะข้อความอ่านในเนื้อหา ไม่กระทบปุ่ม/แท็บ/Badge เพื่อไม่ให้ปุ่มล้นจอ */
@@ -366,7 +380,7 @@
     </div>
 
     <!-- หน้ากรอกข้อมูลเริ่มต้นทีละขั้นสำหรับผู้ใช้ใหม่ (Onboarding Wizard) -->
-    <div id="onboardingWizard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle" class="hidden fixed inset-0 z-[95] bg-[#0b0c0e] flex flex-col overflow-y-auto pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)]">
+    <div id="onboardingWizard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle" class="hidden fixed inset-0 z-[95] bg-[#0b0c0e] flex flex-col overflow-y-auto overscroll-contain pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)]">
         <div class="w-full max-w-md mx-auto flex-1 flex flex-col px-6">
             <!-- Top Bar: Back + Progress + Optional Close -->
             <div class="flex items-center gap-3 pt-1 pb-6">
@@ -707,23 +721,23 @@
                 </div>
 
                 <!-- BMI · BMR · TDEE Strip ใน Hero Card (แตะเพื่อไปปรับข้อมูลร่างกาย) -->
-                <div onclick="openSettingsSection('health')" class="cursor-pointer grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-zinc-800/80 text-center">
-                    <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70 hover:border-brand-500/40 transition">
+                <button type="button" onclick="openSettingsSection('health')" class="w-full cursor-pointer grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-zinc-800/80 text-center">
+                    <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70 hover:border-brand-500/40 transition">
                         <div class="text-[10px] text-slate-400">BMI</div>
                         <div id="heroBmiVal" class="text-sm font-semibold text-white mt-0.5 tabular-nums">--</div>
                         <div id="heroBmiStatus" class="text-[10px] text-brand-400 mt-0.5">ตั้งค่าโปรไฟล์</div>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70 hover:border-brand-500/40 transition">
+                    <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70 hover:border-brand-500/40 transition">
                         <div class="text-[10px] text-slate-400">BMR</div>
                         <div id="heroBmrVal" class="text-sm font-semibold text-white mt-0.5 tabular-nums">--</div>
                         <div class="text-[10px] text-slate-500 mt-0.5">kcal พื้นฐาน</div>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70 hover:border-brand-500/40 transition">
+                    <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70 hover:border-brand-500/40 transition">
                         <div class="text-[10px] text-slate-400">TDEE</div>
                         <div id="heroTdeeVal" class="text-sm font-semibold text-brand-400 mt-0.5 tabular-nums">--</div>
                         <div class="text-[10px] text-slate-500 mt-0.5">kcal / วัน</div>
                     </div>
-                </div>
+                </button>
 
                 <!-- งบแคลอรี่ 7 วันล่าสุด (เปิดแสดงไว้เลยไม่ต้องซ่อน) -->
                 <div class="mt-3 pt-3 border-t border-zinc-800/60 space-y-1.5">
@@ -761,7 +775,7 @@
                                 <circle id="pBar" cx="30" cy="30" r="25" fill="none" stroke="#a3e635" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <img src="assets/nutrients/protein.jpg" alt="โปรตีน" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                                <img src="assets/nutrients/protein.jpg" alt="โปรตีน" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
                         <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">โปรตีน</div>
@@ -776,7 +790,7 @@
                                 <circle id="cBar" cx="30" cy="30" r="25" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <img src="assets/nutrients/carbs.jpg" alt="คาร์บ" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                                <img src="assets/nutrients/carbs.jpg" alt="คาร์บ" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
                         <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">คาร์บ</div>
@@ -791,7 +805,7 @@
                                 <circle id="fBar" cx="30" cy="30" r="25" fill="none" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <img src="assets/nutrients/fat.jpg" alt="ไขมัน" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                                <img src="assets/nutrients/fat.jpg" alt="ไขมัน" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
                         <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">ไขมัน</div>
@@ -806,7 +820,7 @@
                                 <circle id="sugarBar" cx="30" cy="30" r="25" fill="none" stroke="#c084fc" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <img src="assets/nutrients/sugar.jpg" alt="น้ำตาล" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                                <img src="assets/nutrients/sugar.jpg" alt="น้ำตาล" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
                         <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">น้ำตาล</div>
@@ -821,7 +835,7 @@
                                 <circle id="sodiumBar" cx="30" cy="30" r="25" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <img src="assets/nutrients/sodium.jpg" alt="โซเดียม" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                                <img src="assets/nutrients/sodium.jpg" alt="โซเดียม" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
                         <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">โซเดียม</div>
@@ -836,7 +850,7 @@
                                 <circle id="fiberBar" cx="30" cy="30" r="25" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="157.08" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <img src="assets/nutrients/fiber.jpg" alt="ไฟเบอร์" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
+                                <img src="assets/nutrients/fiber.jpg" alt="ไฟเบอร์" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-full object-cover shadow-sm" />
                             </div>
                         </div>
                         <div class="text-[11px] font-medium text-slate-300 mt-1.5 leading-tight">ไฟเบอร์</div>
@@ -891,7 +905,7 @@
                             <div id="waterStatusText" class="text-[11px] text-slate-400">คำนวณเป้าน้ำตามน้ำหนักตัว</div>
                         </div>
                         <div class="flex items-center gap-2 pt-0.5">
-                            <button type="button" onclick="addWater(-250)" title="ลด 250ml" class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-sm flex items-center justify-center flex-shrink-0">
+                            <button type="button" onclick="addWater(-250)" title="ลด 250ml" aria-label="ลดน้ำดื่ม 250 มล." class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-white text-sm flex items-center justify-center flex-shrink-0">
                                 <i class="ph-bold ph-minus"></i>
                             </button>
                             <button type="button" onclick="addWater(250)" class="flex-1 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold">+250 ml</button>
@@ -904,7 +918,7 @@
                 <!-- Full-Width Stacked Blocks: Streak & Calorie Bank (แยกคนละบรรทัด อ่านง่าย) -->
                 <div class="space-y-3">
                     <!-- Streak & Level Full-Width Card -->
-                    <div onclick="openStreakModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-2.5 transition">
+                    <button type="button" onclick="openStreakModal()" class="w-full text-left cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-2.5 transition">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="relative w-11 h-11 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-xl flex-shrink-0">
@@ -928,10 +942,10 @@
                         <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                             <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
                         </div>
-                    </div>
+                    </button>
 
                     <!-- Calorie Bank Full-Width Card -->
-                    <div onclick="openBankModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex items-center justify-between gap-3 transition">
+                    <button type="button" onclick="openBankModal()" class="w-full text-left cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex items-center justify-between gap-3 transition">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl flex-shrink-0">
                                 <i class="ph-bold ph-piggy-bank"></i>
@@ -945,7 +959,7 @@
                             </div>
                         </div>
                         <i class="ph-bold ph-caret-right text-slate-500 text-sm flex-shrink-0"></i>
-                    </div>
+                    </button>
                 </div>
             </div>
 
@@ -969,7 +983,7 @@
                 <!-- 4 Meal Car-Gauge Cards (หน้าปัดวงกลมเปิดด้านล่างสไตล์มาตรวัดรถยนต์) -->
                 <div class="grid grid-cols-4 gap-2">
                     <!-- Breakfast -->
-                    <div onclick="openMealTargetModal('breakfast')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                    <button type="button" onclick="openMealTargetModal('breakfast')" class="w-full cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
                         <div class="relative w-16 h-16 mx-auto">
                             <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
                                 <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
@@ -983,9 +997,9 @@
                         </div>
                         <div class="text-[11px] text-slate-300 font-medium -mt-1">เช้า</div>
                         <div id="breakfastMacroHint" class="hidden">P38 C62 F14</div>
-                    </div>
+                    </button>
                     <!-- Lunch -->
-                    <div onclick="openMealTargetModal('lunch')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                    <button type="button" onclick="openMealTargetModal('lunch')" class="w-full cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
                         <div class="relative w-16 h-16 mx-auto">
                             <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
                                 <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
@@ -999,9 +1013,9 @@
                         </div>
                         <div class="text-[11px] text-slate-300 font-medium -mt-1">กลางวัน</div>
                         <div id="lunchMacroHint" class="hidden">P53 C88 F19</div>
-                    </div>
+                    </button>
                     <!-- Dinner -->
-                    <div onclick="openMealTargetModal('dinner')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                    <button type="button" onclick="openMealTargetModal('dinner')" class="w-full cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
                         <div class="relative w-16 h-16 mx-auto">
                             <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
                                 <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
@@ -1015,9 +1029,9 @@
                         </div>
                         <div class="text-[11px] text-slate-300 font-medium -mt-1">เย็น</div>
                         <div id="dinnerMacroHint" class="hidden">P45 C75 F17</div>
-                    </div>
+                    </button>
                     <!-- Snack -->
-                    <div onclick="openMealTargetModal('snack')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                    <button type="button" onclick="openMealTargetModal('snack')" class="w-full cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
                         <div class="relative w-16 h-16 mx-auto">
                             <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
                                 <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
@@ -1031,7 +1045,7 @@
                         </div>
                         <div class="text-[11px] text-slate-300 font-medium -mt-1">ของว่าง</div>
                         <div id="snackMacroHint" class="hidden">P15 C25 F6</div>
-                    </div>
+                    </button>
                 </div>
 
                 <!-- คำแนะนำมื้อถัดไป (พับเป็นแถบเดียว กดเพื่อดูคำแนะนำ & สแกนเมนู/ตู้เย็น) -->
@@ -1156,7 +1170,7 @@
                     <button type="button" onclick="startNewChat()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition" aria-label="แชทใหม่" title="แชทใหม่">
                         <i class="ph ph-note-pencil text-lg"></i>
                     </button>
-                    <button type="button" onclick="clearChatHistory()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-rose-400 flex items-center justify-center active:scale-95 transition" title="ล้างประวัติการคุย">
+                    <button type="button" onclick="clearChatHistory()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-rose-400 flex items-center justify-center active:scale-95 transition" title="ล้างประวัติการคุย" aria-label="ล้างประวัติการคุย">
                         <i class="ph-bold ph-trash text-base"></i>
                     </button>
                 </div>
@@ -1226,8 +1240,8 @@
             <!-- Sticky Chat Input Area (ชิดขอบล่างเต็มจอเพราะซ่อน Bottom Nav แล้ว) -->
             <div class="pt-2 sticky bottom-3 z-30">
                 <form onsubmit="handleSendChatMessage(event)" class="flex items-center gap-2 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-1.5 shadow-2xl backdrop-blur-xl">
-                    <input id="chatInputText" type="text" placeholder="ถาม AI เรื่องอาหาร เช่น มื้อเย็นกินอะไรดี..." class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-slate-500 outline-none" autocomplete="off">
-                    <button type="submit" id="btnSendChat" class="w-10 h-10 rounded-xl bg-brand-500 hover:bg-brand-400 active:scale-90 text-zinc-950 flex items-center justify-center font-medium transition shadow-md">
+                    <input id="chatInputText" type="text" placeholder="ถาม AI เรื่องอาหาร เช่น มื้อเย็นกินอะไรดี…" class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-slate-500 outline-none" autocomplete="off">
+                    <button type="submit" id="btnSendChat" aria-label="ส่งข้อความ" class="w-10 h-10 rounded-xl bg-brand-500 hover:bg-brand-400 active:scale-90 text-zinc-950 flex items-center justify-center font-medium transition shadow-md">
                         <i class="ph-bold ph-paper-plane-right text-lg"></i>
                     </button>
                 </form>
@@ -1699,34 +1713,34 @@
                 <!-- Personal Metrics -->
                 <div class="grid grid-cols-2 gap-3 text-xs">
                     <div>
-                        <label class="text-slate-400">เพศ</label>
+                        <label for="userGender" class="text-slate-400">เพศ</label>
                         <select id="userGender" onchange="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
                             <option value="male">ชาย</option>
                             <option value="female">หญิง</option>
                         </select>
                     </div>
                     <div>
-                        <label class="text-slate-400">อายุ (ปี)</label>
-                        <input id="userAge" type="number" value="25" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
+                        <label for="userAge" class="text-slate-400">อายุ (ปี)</label>
+                        <input id="userAge" type="number" inputmode="numeric" autocomplete="off" value="25" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
                     </div>
                     <div>
-                        <label class="text-slate-400">ส่วนสูง (cm)</label>
-                        <input id="userHeight" type="number" value="175" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
+                        <label for="userHeight" class="text-slate-400">ส่วนสูง (cm)</label>
+                        <input id="userHeight" type="number" inputmode="numeric" autocomplete="off" value="175" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
                     </div>
                     <div>
-                        <label class="text-slate-400">น้ำหนักปัจจุบัน (kg)</label>
-                        <input id="userWeight" type="number" value="70" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
+                        <label for="userWeight" class="text-slate-400">น้ำหนักปัจจุบัน (kg)</label>
+                        <input id="userWeight" type="number" inputmode="decimal" autocomplete="off" value="70" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white outline-none">
                     </div>
                 </div>
 
                 <!-- Weight Goal & Target Weight -->
                 <div class="grid grid-cols-2 gap-3 text-xs pt-1 border-t border-zinc-800/60">
                     <div>
-                        <label class="text-slate-400">น้ำหนักเป้าหมาย (kg)</label>
-                        <input id="userTargetWeight" type="number" value="65" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-brand-400 font-medium outline-none">
+                        <label for="userTargetWeight" class="text-slate-400">น้ำหนักเป้าหมาย (kg)</label>
+                        <input id="userTargetWeight" type="number" inputmode="decimal" autocomplete="off" value="65" oninput="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-brand-400 font-medium outline-none">
                     </div>
                     <div>
-                        <label class="text-slate-400">ระดับกิจกรรม</label>
+                        <label for="userActivity" class="text-slate-400">ระดับกิจกรรม</label>
                         <select id="userActivity" onchange="calculateBmrTdee()" class="w-full mt-1 p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none">
                             <option value="1.2">นั่งทำงานอยู่กับที่ (ไม่ออกกำลังกาย)</option>
                             <option value="1.375" selected>ออกกำลังกายเบาๆ 1-3 วัน/สัปดาห์</option>
@@ -1738,7 +1752,7 @@
 
                 <!-- Goal Selection -->
                 <div>
-                    <label class="text-xs text-slate-400 block mb-1">เป้าหมายการกิน (Deficit / Surplus)</label>
+                    <label for="userWeightGoal" class="text-xs text-slate-400 block mb-1">เป้าหมายการกิน (Deficit / Surplus)</label>
                     <select id="userWeightGoal" onchange="calculateBmrTdee()" class="w-full p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none font-medium">
                         <option value="lose_standard" selected>ลดน้ำหนักมาตรฐาน (-500 kcal/วัน | ลด ~0.5 kg/สัปดาห์) [แนะนำ]</option>
                         <option value="lose_chill">ลดน้ำหนักแบบสบายๆ (-250 kcal/วัน | ลด ~0.25 kg/สัปดาห์)</option>
@@ -1875,12 +1889,12 @@
         <i class="ph ph-list text-xl"></i>
     </button>
 
-    <div id="toastHost" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[70] max-w-md mx-auto space-y-2 pointer-events-none" aria-live="polite"></div>
+    <div id="toastHost" role="status" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[70] max-w-md mx-auto space-y-2 pointer-events-none" aria-live="polite"></div>
 
     <!-- แถบรายการแชท (เลื่อนจากด้านซ้าย) -->
-    <div id="chatSidebar" class="hidden fixed inset-0 z-[60]">
+    <div id="chatSidebar" role="dialog" aria-modal="true" aria-label="ประวัติแชท" class="hidden fixed inset-0 z-[60] overscroll-contain">
         <div class="absolute inset-0 bg-black/60" onclick="closeChatSidebar()"></div>
-        <aside id="chatSidebarPanel" class="absolute inset-y-0 left-0 w-72 max-w-[85%] bg-zinc-950 border-r border-zinc-800 flex flex-col -translate-x-full transition-transform duration-200 pt-[max(env(safe-area-inset-top),12px)] pb-[env(safe-area-inset-bottom)]">
+        <aside id="chatSidebarPanel" class="absolute inset-y-0 left-0 w-72 max-w-[85%] bg-zinc-950 border-r border-zinc-800 flex flex-col -translate-x-full transition-transform duration-200 overscroll-contain pt-[max(env(safe-area-inset-top),12px)] pb-[env(safe-area-inset-bottom)]">
             <div class="flex items-center justify-between px-4 py-2">
                 <span class="text-sm font-medium text-white">แชท</span>
                 <button type="button" onclick="closeChatSidebar()" class="p-2 -mr-2 text-slate-400" aria-label="ปิด"><i class="ph ph-x text-lg"></i></button>
@@ -1911,7 +1925,7 @@
 
             <!-- Tab 3 (Center): Raised Circular Snap / Plus Button -->
             <div class="relative -top-5">
-                <button onclick="openMealBuilderModal()" class="w-14 h-14 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center border-4 border-[#0e0e10] active:scale-90 transition">
+                <button onclick="openMealBuilderModal()" aria-label="เพิ่มรายการอาหาร" class="w-14 h-14 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center border-4 border-[#0e0e10] active:scale-90 transition">
                     <i class="ph-bold ph-plus text-2xl text-zinc-950"></i>
                 </button>
             </div>
@@ -1975,7 +1989,7 @@
     <input id="slotGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleSlotPhotoCaptured(event)">
 
     <!-- Multi-Item Meal Scanner Modal (ช่องสินค้า 1, 2, 3... ถ่ายได้หลายรูปต่อสินค้า) -->
-    <div id="mealBuilderModal" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)]">
+    <div id="mealBuilderModal" role="dialog" aria-modal="true" aria-label="บันทึกมื้ออาหารด้วย AI" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)] overscroll-contain">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full flex flex-col">
             <!-- Modal Header -->
             <div class="shrink-0 flex justify-between items-center pb-3 border-b border-zinc-800">
@@ -1988,7 +2002,7 @@
                         <p class="text-[11px] text-slate-400">เลือกโหมดถ่ายปกติ, ถ่ายฉลากสินค้า (Advance) หรือพิมพ์ข้อความ</p>
                     </div>
                 </div>
-                <button onclick="closeMealBuilderModal()" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-400 hover:text-white transition">
+                <button onclick="closeMealBuilderModal()" aria-label="ปิดหน้าต่างเพิ่มอาหาร" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="ph-bold ph-x text-base"></i>
                 </button>
             </div>
@@ -2226,8 +2240,8 @@
     </div>
 
     <!-- Multi-Item Review Modal (สรุปผลหลายรายการก่อนบันทึก) -->
-    <div id="multiReviewModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+    <div id="multiReviewModal" role="dialog" aria-modal="true" aria-label="ผลการวิเคราะห์มื้ออาหาร" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col overscroll-contain">
             <!-- Header -->
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
@@ -2239,7 +2253,7 @@
                         <p class="text-[11px] text-slate-400">ตรวจสอบและแก้ไขก่อนบันทึก</p>
                     </div>
                 </div>
-                <button onclick="closeMultiReviewModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closeMultiReviewModal()" aria-label="ปิดหน้าต่างตรวจสอบหลายรายการ" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
 
             <!-- Grand Totals Banner -->
@@ -2288,11 +2302,11 @@
     </div>
 
     <!-- Photo Source Selector Modal -->
-    <div id="photoSourceModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div id="photoSourceModal" role="dialog" aria-modal="true" aria-label="เลือกวิธีเพิ่มรูปอาหาร" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4 overscroll-contain">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-2xl">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800/80">
                 <span class="text-xs font-medium text-slate-400">เลือกวิธีเพิ่มรูปอาหาร</span>
-                <button onclick="closePhotoSourceModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closePhotoSourceModal()" aria-label="ปิดหน้าต่างเลือกรูป" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
             
             <div class="grid grid-cols-2 gap-3 pt-1">
@@ -2335,14 +2349,14 @@
     </div>
 
     <!-- Official Product Search Modal -->
-    <div id="officialSearchModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+    <div id="officialSearchModal" role="dialog" aria-modal="true" aria-label="ค้นหาสินค้าสะดวกซื้อทางการ" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800/80">
                 <div class="flex items-center gap-2">
                     <i class="ph-fill ph-seal-check text-emerald-400 text-lg"></i>
                     <span class="text-xs font-medium text-white">ค้นหาสินค้าสะดวกซื้อทางการ</span>
                 </div>
-                <button onclick="closeOfficialSearchModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closeOfficialSearchModal()" aria-label="ปิดหน้าต่างค้นหาสินค้า" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
 
             <!-- Search Input -->
@@ -2361,22 +2375,22 @@
 
 
     <!-- Loading Modal -->
-    <div id="loadingModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6 space-y-4">
+    <div id="loadingModal" role="status" aria-live="polite" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6 space-y-4">
         <div class="w-16 h-16 rounded-full border-4 border-brand-500/20 border-t-brand-500 animate-spin"></div>
         <div class="text-center">
-            <div class="font-medium text-base text-white">กำลังวิเคราะห์อาหาร...</div>
+            <div class="font-medium text-base text-white">กำลังวิเคราะห์อาหาร…</div>
             <div class="text-xs text-brand-400 mt-1 font-mono">PanHoon AI Nutrition Analysis</div>
         </div>
     </div>
 
     <!-- Modal: Exercise Picker (เลือกท่าออกกำลังกาย / เพิ่มท่าเอง) -->
-    <div id="exercisePickerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-2xl max-h-[88vh] flex flex-col">
+    <div id="exercisePickerModal" role="dialog" aria-modal="true" aria-label="เลือกท่าออกกำลังกาย" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-2xl max-h-[88vh] flex flex-col overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="text-sm font-semibold text-white flex items-center gap-2">
                     <i class="ph-bold ph-barbell text-brand-400"></i> เลือกท่าออกกำลังกาย
                 </div>
-                <button type="button" onclick="PanHoonWorkout.closePicker()" class="w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <button type="button" onclick="PanHoonWorkout.closePicker()" aria-label="ปิดหน้าต่างเลือกท่าออกกำลังกาย" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
                     <i class="ph-bold ph-x"></i>
                 </button>
             </div>
@@ -2404,8 +2418,8 @@
     </div>
 
     <!-- Modal: Saved Meal Combos (ชุดอาหารโปรด - กดทีเดียวลงครบชุด) -->
-    <div id="combosModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+    <div id="combosModal" role="dialog" aria-modal="true" aria-label="ชุดอาหารโปรด" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center">
@@ -2416,7 +2430,7 @@
                         <p class="text-[11px] text-slate-400">มัดรวมเมนูที่กินคู่กันประจำ กดทีเดียวลงครบชุด</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeCombosModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <button type="button" onclick="closeCombosModal()" aria-label="ปิดหน้าต่างชุดเมนูโปรด" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
                     <i class="ph-bold ph-x"></i>
                 </button>
             </div>
@@ -2448,8 +2462,8 @@
     </div>
 
     <!-- Modal: Pre-Meal Menu / GrabFood / Fridge Scanner -->
-    <div id="menuScanModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="menuScanModal" role="dialog" aria-modal="true" aria-label="สแกนเมนูหรือตู้เย็น" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
@@ -2460,7 +2474,7 @@
                         <p class="text-[11px] text-slate-400">ถ่ายเมนูร้าน แคป GrabFood หรือตู้เย็น ให้ AI คัด 3 เมนูที่พอดีโควต้า</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeMenuScanModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <button type="button" onclick="closeMenuScanModal()" aria-label="ปิดหน้าต่างสแกนเมนู" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
                     <i class="ph-bold ph-x"></i>
                 </button>
             </div>
@@ -2478,13 +2492,13 @@
     </div>
 
     <!-- Pre-save Review Modal -->
-    <div id="reviewModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="reviewModal" role="dialog" aria-modal="true" aria-label="ตรวจสอบข้อมูลมื้ออาหาร" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-medium text-brand-400 flex items-center gap-1.5">
                     <i class="ph-bold ph-sparkle"></i> <span id="reviewModalTitle">ผลการประเมินสารอาหาร</span>
                 </span>
-                <button onclick="closeReviewModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closeReviewModal()" aria-label="ปิดหน้าต่างตรวจสอบมื้ออาหาร" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
 
             <!-- Official Store Product Badge -->
@@ -2619,13 +2633,13 @@
     </div>
 
     <!-- Modal: iOS Scriptable Widget Setup Guide -->
-    <div id="widgetModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="widgetModal" role="dialog" aria-modal="true" aria-label="ติดตั้ง iOS Widget" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-medium text-brand-400 flex items-center gap-1.5">
                     <i class="ph-bold ph-layout"></i> ติดตั้ง iOS Widget บนหน้าจอหลัก iPhone
                 </span>
-                <button onclick="closeWidgetModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closeWidgetModal()" aria-label="ปิดหน้าต่างตั้งค่า Widget" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
 
             <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
@@ -2675,13 +2689,13 @@
     </div>
 
     <!-- Modal: Streak & Level Achievements -->
-    <div id="streakModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="streakModal" role="dialog" aria-modal="true" aria-label="สถิติความสม่ำเสมอและเลเวล" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center">
                 <span class="text-xs font-medium text-brand-400 flex items-center gap-1.5">
                     <i class="ph-bold ph-fire"></i> สถิติความสม่ำเสมอ & เลเวล (Streak)
                 </span>
-                <button onclick="closeStreakModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closeStreakModal()" aria-label="ปิดหน้าต่างสถิติความสม่ำเสมอ" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
 
             <!-- Big Glowing Streak Hero -->
@@ -2733,8 +2747,8 @@
     </div>
 
     <!-- Modal: Calorie Bank / Cheat Day Mode -->
-    <div id="bankModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="bankModal" role="dialog" aria-modal="true" aria-label="กระปุกออมแคลอรี่" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg">
@@ -2745,7 +2759,7 @@
                         <p class="text-[11px] text-slate-400">ออมแคลที่เหลือรายวัน ไว้กินมื้อพิเศษ/Cheat Day</p>
                     </div>
                 </div>
-                <button onclick="closeBankModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                <button onclick="closeBankModal()" aria-label="ปิดหน้าต่างกระปุกออมแคล" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
 
             <!-- Balance Hero Card -->
@@ -2814,8 +2828,8 @@
     </div>
 
     <!-- Modal: Meal Target & Nutrient Breakdown Details (รายละเอียดเป้าหมายสารอาหารรายมื้อ) -->
-    <div id="mealTargetModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div id="mealTargetModal" role="dialog" aria-modal="true" aria-label="รายละเอียดเป้าหมายมื้ออาหาร" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2.5">
                     <span id="mealTargetModalEmoji" class="text-2xl"><i class="ph ph-egg"></i></span>
@@ -2824,7 +2838,7 @@
                         <p id="mealTargetModalSubtitle" class="text-[11px] text-slate-400">สัดส่วน 25% ของเป้าหมายประจำวัน</p>
                     </div>
                 </div>
-                <button onclick="closeMealTargetModal()" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-400 hover:text-white transition">
+                <button onclick="closeMealTargetModal()" aria-label="ปิดหน้าต่างรายละเอียดมื้ออาหาร" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="ph-bold ph-x text-base"></i>
                 </button>
             </div>
@@ -2905,8 +2919,8 @@
     </div>
 
     <!-- Modal: Smart Story Share Card Generator (9:16) -->
-    <div id="shareCardModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-4 space-y-3.5 shadow-2xl max-h-[95vh] flex flex-col">
+    <div id="shareCardModal" role="dialog" aria-modal="true" aria-label="แชร์การ์ดสรุป" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-4 space-y-3.5 shadow-2xl max-h-[95vh] flex flex-col overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <div class="w-7 h-7 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm">
@@ -2917,7 +2931,7 @@
                         <p class="text-[11px] text-slate-400">การ์ดสรุปสำหรับลง IG Stories / TikTok</p>
                     </div>
                 </div>
-                <button onclick="closeShareCardModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-base"></i></button>
+                <button onclick="closeShareCardModal()" aria-label="ปิดหน้าต่างแชร์การ์ด" class="hit-expand text-slate-400 hover:text-white"><i class="ph-bold ph-x text-base"></i></button>
             </div>
 
             <!-- Mode Switcher (สรุปทั้งวัน vs มื้อเดี่ยว) -->
@@ -3040,7 +3054,7 @@
 
         async function signInWithGoogle(targetEmail = '') {
             await authReady;
-            if (!authClient) { alert('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่'); return; }
+            if (!authClient) { showToast('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่', [], 4000); return; }
             const opts = window.PanHoonAccountSwitcher
                 ? window.PanHoonAccountSwitcher.buildSwitchOAuthOptions(location.origin, targetEmail)
                 : { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } };
@@ -3051,7 +3065,7 @@
         async function switchGoogleAccount(targetEmail = '') {
             closeSettingsMenu();
             await authReady;
-            if (!authClient) { alert('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่'); return; }
+            if (!authClient) { showToast('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่', [], 4000); return; }
             if (syncEnabled() && localStorage.getItem(SYNC_DIRTY_KEY) === '1') {
                 const pushed = await pushSync();
                 if (!pushed && !confirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าสลับบัญชีตอนนี้ข้อมูลล่าสุดอาจหาย สลับเลยไหม?')) return;
@@ -3654,9 +3668,35 @@
                 closeSettingsMenu();
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && settingsMenuOpen) {
+                if (e.key !== 'Escape') return;
+                if (settingsMenuOpen) {
                     e.preventDefault();
                     closeSettingsMenu({ restoreFocus: true });
+                    return;
+                }
+                const modalOrder = [
+                    ['shareCardModal', () => closeShareCardModal()],
+                    ['mealTargetModal', () => closeMealTargetModal()],
+                    ['bankModal', () => closeBankModal()],
+                    ['streakModal', () => closeStreakModal()],
+                    ['widgetModal', () => closeWidgetModal()],
+                    ['reviewModal', () => closeReviewModal()],
+                    ['menuScanModal', () => closeMenuScanModal()],
+                    ['combosModal', () => closeCombosModal()],
+                    ['exercisePickerModal', () => window.PanHoonWorkout?.closePicker()],
+                    ['officialSearchModal', () => closeOfficialSearchModal()],
+                    ['photoSourceModal', () => closePhotoSourceModal()],
+                    ['multiReviewModal', () => closeMultiReviewModal()],
+                    ['mealBuilderModal', () => closeMealBuilderModal()],
+                    ['chatSidebar', () => closeChatSidebar()]
+                ];
+                for (const [id, closeFn] of modalOrder) {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) {
+                        e.preventDefault();
+                        closeFn();
+                        return;
+                    }
                 }
             });
         }
@@ -3993,7 +4033,7 @@
         }, { passive: true });
 
         function startNewChat() {
-            if (isChatWaiting) { alert('รอ AI ตอบให้เสร็จก่อน'); return; }
+            if (isChatWaiting) { showToast('รอ AI ตอบให้เสร็จก่อน', [], 4000); return; }
             const active = chatStore.threads.find(t => t.id === chatStore.activeId);
             if (!active || active.messages.some(m => m.role === 'user')) {
                 const t = newThreadObject([welcomeChatMessage()]);
@@ -4006,7 +4046,7 @@
         }
 
         function selectChatThread(id) {
-            if (isChatWaiting) { alert('รอ AI ตอบให้เสร็จก่อน'); return; }
+            if (isChatWaiting) { showToast('รอ AI ตอบให้เสร็จก่อน', [], 4000); return; }
             chatStore.activeId = id;
             writeChatStore();
             closeChatSidebar();
@@ -4014,7 +4054,7 @@
         }
 
         function deleteChatThread(id) {
-            if (isChatWaiting) { alert('รอ AI ตอบให้เสร็จก่อน'); return false; }
+            if (isChatWaiting) { showToast('รอ AI ตอบให้เสร็จก่อน', [], 4000); return false; }
             const t = chatStore.threads.find(x => x.id === id);
             if (!t || !confirm(`ลบแชท "${t.title}" ใช่หรือไม่?`)) return false;
             chatStore.threads = chatStore.threads.filter(x => x.id !== id);
@@ -4619,21 +4659,21 @@
 
                 <!-- Middle Row: 3 Equal Thai Macro Boxes -->
                 <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-xl py-2 px-1.5">
+                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-lg py-2 px-1.5">
                         <div class="text-[11px] text-slate-400 flex items-center justify-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
                             <span>โปรตีน</span>
                         </div>
                         <div class="text-sm font-semibold text-white mt-0.5 tabular-nums">${p}g</div>
                     </div>
-                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-xl py-2 px-1.5">
+                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-lg py-2 px-1.5">
                         <div class="text-[11px] text-slate-400 flex items-center justify-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                             <span>คาร์บ</span>
                         </div>
                         <div class="text-sm font-semibold text-amber-400 mt-0.5 tabular-nums">${c}g</div>
                     </div>
-                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-xl py-2 px-1.5">
+                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-lg py-2 px-1.5">
                         <div class="text-[11px] text-slate-400 flex items-center justify-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
                             <span>ไขมัน</span>
@@ -4647,14 +4687,14 @@
                     <div class="flex items-center flex-wrap gap-1.5 min-w-0">
                         ${secondaryBadges.length > 0 ? secondaryBadges.join('') : '<span class="text-[11px] text-slate-500">ไม่มีข้อมูลน้ำตาล/โซเดียมเพิ่มเติม</span>'}
                     </div>
-                    <div class="flex items-center gap-1 flex-shrink-0">
-                        <button type="button" onclick="openMealShareCard('${m.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-zinc-800/80 flex items-center justify-center active:scale-90 transition" title="แชร์การ์ดเมนูนี้" aria-label="แชร์">
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" onclick="openMealShareCard('${m.id}')" class="hit-expand w-8 h-8 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-zinc-800/80 flex items-center justify-center active:scale-90 transition" title="แชร์การ์ดเมนูนี้" aria-label="แชร์">
                             <i class="ph-bold ph-share-network text-base"></i>
                         </button>
-                        <button type="button" onclick="openEditMealModal('${m.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-brand-400 hover:bg-zinc-800/80 flex items-center justify-center active:scale-90 transition" title="แก้ไขมื้อนี้" aria-label="แก้ไข">
+                        <button type="button" onclick="openEditMealModal('${m.id}')" class="hit-expand w-8 h-8 rounded-lg text-slate-400 hover:text-brand-400 hover:bg-zinc-800/80 flex items-center justify-center active:scale-90 transition" title="แก้ไขมื้อนี้" aria-label="แก้ไข">
                             <i class="ph-bold ph-pencil-simple text-base"></i>
                         </button>
-                        <button type="button" onclick="deleteMeal('${m.id}')" class="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center active:scale-90 transition" title="ลบรายการ" aria-label="ลบ">
+                        <button type="button" onclick="deleteMeal('${m.id}')" class="hit-expand w-8 h-8 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center active:scale-90 transition" title="ลบรายการ" aria-label="ลบ">
                             <i class="ph-bold ph-trash text-base"></i>
                         </button>
                     </div>
@@ -5151,7 +5191,7 @@
                             <div class="text-[11px] text-slate-400 tabular-nums">${items.length > 0 ? `${Math.round(secCal).toLocaleString()} kcal · ${items.length} รายการ` : 'ยังไม่มีรายการ'}</div>
                         </div>
                     </div>
-                    <button type="button" onclick="openMealBuilderModal('${sec.key}', selectedHistoryDate)" aria-label="เพิ่ม${sec.label}" class="w-8 h-8 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/35 text-brand-400 flex items-center justify-center active:scale-90 transition flex-shrink-0" title="เพิ่ม${sec.label}ในวันที่เลือก">
+                    <button type="button" onclick="openMealBuilderModal('${sec.key}', selectedHistoryDate)" aria-label="เพิ่ม${sec.label}" class="hit-expand w-8 h-8 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/35 text-brand-400 flex items-center justify-center active:scale-90 transition flex-shrink-0" title="เพิ่ม${sec.label}ในวันที่เลือก">
                         <i class="ph-bold ph-plus text-sm"></i>
                     </button>
                 `;
@@ -6355,7 +6395,7 @@ ${lines.join('\n')}
             localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
             renderHomeDashboard();
             syncWidgetData();
-            alert(`ตั้งเป้าหมายประจำวันตาม TDEE เป็น ${tdee} kcal เรียบร้อยแล้ว!`);
+            showToast(`ตั้งเป้าหมายประจำวันตาม TDEE เป็น ${tdee} kcal เรียบร้อยแล้ว!`, [], 4000);
         }
 
         function initModelSelector() {
@@ -6430,10 +6470,10 @@ ${lines.join('\n')}
 
         async function exportToExcel() {
             if (meals.length > 0) {
-                try { await loadLib(LIB_XLSX); } catch (e) { alert(e.message); return; }
+                try { await loadLib(LIB_XLSX); } catch (e) { showToast(e.message, [], 4000); return; }
             }
             if (meals.length === 0) {
-                alert('ยังไม่มีข้อมูลมื้ออาหารสำหรับบันทึกลง Excel');
+                showToast('ยังไม่มีข้อมูลมื้ออาหารสำหรับบันทึกลง Excel', [], 4000);
                 return;
             }
 
@@ -6506,13 +6546,13 @@ ${lines.join('\n')}
                         if (!confirm('กู้คืนข้อมูลทั้งหมดจากไฟล์สำรอง? ข้อมูลปัจจุบันจะถูกแทนที่')) return;
                         keys.forEach(k => localStorage.setItem(k, imported.data[k]));
                     } else {
-                        alert('โครงสร้างไฟล์ JSON ไม่ถูกต้อง');
+                        showToast('โครงสร้างไฟล์ JSON ไม่ถูกต้อง', [], 4000);
                         return;
                     }
-                    alert('กู้คืนข้อมูลสำเร็จ แอปจะโหลดใหม่');
-                    location.reload();
+                    showToast('กู้คืนข้อมูลสำเร็จ แอปจะโหลดใหม่', [], 4000);
+                    setTimeout(() => location.reload(), 800);
                 } catch (err) {
-                    alert('เกิดข้อผิดพลาดในการอ่านไฟล์: ' + err.message);
+                    showToast('เกิดข้อผิดพลาดในการอ่านไฟล์: ' + err.message, [], 4000);
                 }
             };
             reader.readAsText(file);
@@ -6753,7 +6793,7 @@ ${lines.join('\n')}
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                             <button type="button" onclick="applyMealCombo('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-500 text-zinc-950 text-[11px] font-semibold">ลงเลย</button>
-                            <button type="button" onclick="deleteMealCombo('${c.id}')" class="p-1.5 rounded-lg bg-zinc-900 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                            <button type="button" onclick="deleteMealCombo('${c.id}')" aria-label="ลบชุดเมนูโปรด" class="hit-expand p-1.5 rounded-lg bg-zinc-900 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
                         </div>
                     </div>
                     <div class="text-[10px] text-slate-500 truncate">${c.items.map(i => i.name).join(' + ')}</div>
@@ -6993,7 +7033,7 @@ ${lines.join('\n')}
 
             } catch (err) {
                 loadingModal.classList.add('hidden');
-                alert('เกิดข้อผิดพลาด: ' + err.message);
+                showToast('เกิดข้อผิดพลาด: ' + err.message, [], 4000);
             } finally {
                 event.target.value = '';
             }
@@ -7379,7 +7419,7 @@ ${lines.join('\n')}
                 }
 
                 listEl.innerHTML = items.map(item => `
-                    <div onclick='selectOfficialProduct(${JSON.stringify(item).replace(/'/g, "&#39;")})'
+                    <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick='selectOfficialProduct(${JSON.stringify(item).replace(/'/g, "&#39;")})'
                          class="p-3 rounded-2xl bg-zinc-950 hover:bg-zinc-800/80 border border-zinc-800/80 hover:border-emerald-500/40 cursor-pointer active:scale-98 transition flex items-center justify-between gap-3 group">
                         <div class="space-y-1 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -7587,7 +7627,7 @@ ${lines.join('\n')}
                 loadingModal.classList.add('hidden');
             } catch (err) {
                 loadingModal.classList.add('hidden');
-                alert('เกิดข้อผิดพลาดในการโหลดรูป: ' + err.message);
+                showToast('เกิดข้อผิดพลาดในการโหลดรูป: ' + err.message, [], 4000);
             } finally {
                 event.target.value = '';
             }
@@ -7700,8 +7740,8 @@ ${lines.join('\n')}
                     const tagLabel = p.tag === 'product' ? 'สินค้า' : (p.tag === 'label' ? 'ฉลาก' : (pIdx === 0 ? 'สินค้า' : 'ฉลาก'));
                     return `
                     <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-zinc-700 bg-zinc-950 flex-shrink-0 group">
-                        <img src="${p.previewUrl}" class="w-full h-full object-cover">
-                        <button type="button" onclick="removeSlotPhoto(${sIdx}, ${pIdx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs transition">
+                        <img src="${p.previewUrl}" alt="พรีวิวรูปอาหาร" width="96" height="96" class="w-full h-full object-cover">
+                        <button type="button" onclick="removeSlotPhoto(${sIdx}, ${pIdx})" aria-label="ลบรูปนี้" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs transition">
                             <i class="ph-bold ph-x"></i>
                         </button>
                         <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[11px] font-semibold text-center text-slate-200 py-0.5">
@@ -7805,7 +7845,7 @@ ${lines.join('\n')}
                 renderMealBuilderSlots();
             } catch (err) {
                 loadingModal.classList.add('hidden');
-                alert('เกิดข้อผิดพลาดในการโหลดรูป: ' + err.message);
+                showToast('เกิดข้อผิดพลาดในการโหลดรูป: ' + err.message, [], 4000);
             } finally {
                 event.target.value = '';
             }
@@ -7885,7 +7925,7 @@ ${lines.join('\n')}
             }
 
             loadingModal.classList.add('hidden');
-            loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร...';
+            loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร…';
 
             openMultiReviewModal();
         }
@@ -8209,7 +8249,7 @@ ${lines.join('\n')}
             stopVoiceFoodInput();
             const text = document.getElementById('builderTextInput').value.trim();
             if (!text) {
-                alert('กรุณาพิมพ์ชื่ออาหารหรือเครื่องดื่มที่ต้องการวิเคราะห์');
+                showToast('กรุณาพิมพ์ชื่ออาหารหรือเครื่องดื่มที่ต้องการวิเคราะห์', [], 4000);
                 return;
             }
 
@@ -8242,7 +8282,7 @@ ${lines.join('\n')}
                 }
 
                 loadingModal.classList.add('hidden');
-                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร...';
+                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร…';
 
                 // นำเข้าสู่หน้าต่าง Review เพื่อตรวจสอบและยืนยัน
                 document.getElementById('editMealDate').value = getPendingMealDate();
@@ -8281,8 +8321,8 @@ ${lines.join('\n')}
                 document.getElementById('builderTextInput').value = '';
             } catch (err) {
                 loadingModal.classList.add('hidden');
-                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร...';
-                alert('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message);
+                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร…';
+                showToast('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message, [], 4000);
             }
         }
 
@@ -8308,7 +8348,7 @@ ${lines.join('\n')}
                     deferredPrompt = null;
                 });
             } else {
-                alert('วิธีติดตั้งแบบแอปเต็มจอ (ปิดแถบ Chrome):\n\n• สำหรับ Android Chrome: แตะไอคอน 3 จุด (⋮) มุมขวาบน ➔ เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"\n\n• สำหรับ iOS Safari: แตะปุ่มแชร์ ➔ เลือก "เพิ่มไปยังหน้าจอโฮม"');
+                showToast('วิธีติดตั้งเต็มจอ: Android Chrome กด ⋮ → "ติดตั้งแอป" | iOS Safari กดแชร์ → "เพิ่มไปยังหน้าจอโฮม"', [], 6000);
             }
         }
 
@@ -8916,7 +8956,7 @@ Script.complete();`;
         }
 
         async function startBarcodeScanner() {
-            try { await loadLib(LIB_QRCODE); } catch (e) { alert(e.message); return; }
+            try { await loadLib(LIB_QRCODE); } catch (e) { showToast(e.message, [], 4000); return; }
 
             const placeholder = document.getElementById('barcodeScannerPlaceholder');
             const controls = document.getElementById('barcodeScanningControls');
@@ -8995,7 +9035,7 @@ Script.complete();`;
             const input = document.getElementById('manualBarcodeInput');
             const barcode = (input ? input.value : '').trim();
             if (!barcode) {
-                alert('กรุณากรอกตัวเลขบาร์โค้ด');
+                showToast('กรุณากรอกตัวเลขบาร์โค้ด', [], 4000);
                 return;
             }
             lookupBarcode(barcode);
@@ -9218,7 +9258,7 @@ Script.complete();`;
             }
 
             if (amount <= 0) {
-                alert('ไม่มียอดแคลอรี่สะสมในกระปุกให้ออกมาใช้');
+                showToast('ไม่มียอดแคลอรี่สะสมในกระปุกให้ออกมาใช้', [], 4000);
                 return;
             }
 
@@ -9235,7 +9275,7 @@ Script.complete();`;
             syncWidgetData();
             closeBankModal();
 
-            alert(`ถอนสำเร็จ! เพิ่มโควตาแคลอรี่สำหรับวันนี้อีก +${amount} kcal (เป้าหมายใหม่: ${config.goal.toLocaleString()} kcal)`);
+            showToast(`ถอนสำเร็จ! เพิ่มโควตาแคลอรี่สำหรับวันนี้อีก +${amount} kcal (เป้าหมายใหม่: ${config.goal.toLocaleString()} kcal)`, [], 4000);
         }
 
         function resetBankBalance() {
@@ -10106,7 +10146,7 @@ Script.complete();`;
                 canvas.toBlob(blob => {
                     if (!blob) return;
                     navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
-                        alert('คัดลอกรูปภาพลง Clipboard เรียบร้อยแล้ว! สามารถนำไปวางลงในแอปต่างๆ ได้ทันที');
+                        showToast('คัดลอกรูปภาพลง Clipboard เรียบร้อยแล้ว! สามารถนำไปวางลงในแอปต่างๆ ได้ทันที', [], 4000);
                     }).catch(() => {
                         downloadShareCardImage();
                     });
