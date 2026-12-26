@@ -218,23 +218,20 @@
         .settings-group .settings-chevron {
             rotate: 0deg;
         }
-        .settings-group[open] > summary .settings-chevron {
+        .settings-group[open]:not(.is-closing) > summary .settings-chevron {
             rotate: 180deg;
         }
-        .settings-group::details-content {
-            interpolate-size: allow-keywords;
-            overflow: clip;
-            contain: layout;
+        #headerSettingsBtn .settings-gear-icon {
+            display: inline-block;
+            rotate: 0deg;
         }
-        .settings-group:not([open])::details-content {
-            block-size: 0;
+        #headerSettingsBtn[aria-expanded="true"] .settings-gear-icon {
+            rotate: 60deg;
         }
         @media (prefers-reduced-motion: no-preference) {
-            .settings-group .settings-chevron {
-                transition: rotate 0.2s ease;
-            }
-            .settings-group::details-content {
-                transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete, display 0.25s allow-discrete;
+            .settings-group .settings-chevron,
+            #headerSettingsBtn .settings-gear-icon {
+                transition: rotate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
             }
         }
         html.theme-light .settings-group > summary:hover {
@@ -284,8 +281,8 @@
                 <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="สลับธีมมืด / สว่าง">
                     <i id="themeToggleIcon" class="ph-bold ph-sun text-lg"></i>
                 </button>
-                <button type="button" id="headerSettingsBtn" onclick="switchTab('profile')" class="relative p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="โปรไฟล์ & ตั้งค่า">
-                    <i class="ph-bold ph-gear-six text-lg"></i>
+                <button type="button" id="headerSettingsBtn" onclick="toggleSettingsTab()" aria-expanded="false" aria-controls="viewProfile" class="relative p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="โปรไฟล์ & ตั้งค่า">
+                    <i class="ph-bold ph-gear-six text-lg settings-gear-icon"></i>
                     <span id="adminPendingBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-[18px] text-center shadow ring-2 ring-zinc-950" aria-label="มีผู้ใช้รออนุมัติ"></span>
                 </button>
             </div>
@@ -2872,6 +2869,7 @@
             const tokenEl = document.getElementById('accessTokenInput');
             if (tokenEl) tokenEl.value = config.accessToken || '';
             initAdminPanel();
+            initSettingsAccordion();
             authReady = initAuth();
             authReady.then(pullSync);
 
@@ -2908,6 +2906,125 @@
         // ==========================================
         let currentActiveTab = 'home';
         let lastNonWorkoutTab = 'home';
+        let lastNonProfileTab = 'home';
+        let settingsClosing = false;
+
+        function prefersReducedMotion() {
+            return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        function initSettingsAccordion() {
+            document.querySelectorAll('#viewProfile details.settings-group').forEach(details => {
+                const summary = details.querySelector(':scope > summary');
+                const body = summary?.nextElementSibling;
+                if (!summary || !body || summary.dataset.animBound) return;
+                summary.dataset.animBound = '1';
+
+                summary.addEventListener('click', (e) => {
+                    if (prefersReducedMotion() || typeof details.animate !== 'function') return;
+                    e.preventDefault();
+
+                    const currentlyClosing = details.classList.contains('is-closing');
+                    const willClose = details.open && !currentlyClosing;
+                    const currentHeight = Math.round(details.getBoundingClientRect().height);
+
+                    details._anim?.cancel();
+                    details._bodyAnim?.cancel();
+
+                    if (willClose) {
+                        const targetHeight = Math.round(summary.getBoundingClientRect().height);
+                        details.classList.add('is-closing');
+                        details.style.overflow = 'hidden';
+
+                        const anim = details.animate(
+                            [{ height: `${currentHeight}px` }, { height: `${targetHeight}px` }],
+                            { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+                        );
+                        const bodyAnim = body.animate(
+                            [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-6px)' }],
+                            { duration: 180, easing: 'ease' }
+                        );
+                        details._anim = anim;
+                        details._bodyAnim = bodyAnim;
+                        anim.onfinish = () => {
+                            details.open = false;
+                            details.classList.remove('is-closing');
+                            details.style.height = '';
+                            details.style.overflow = '';
+                            details._anim = null;
+                            details._bodyAnim = null;
+                        };
+                    } else {
+                        details.classList.remove('is-closing');
+                        details.style.height = '';
+                        const startHeight = details.open ? currentHeight : Math.round(summary.getBoundingClientRect().height);
+                        details.open = true;
+                        const targetHeight = Math.round(details.getBoundingClientRect().height);
+                        details.style.overflow = 'hidden';
+
+                        const anim = details.animate(
+                            [{ height: `${startHeight}px` }, { height: `${targetHeight}px` }],
+                            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                        );
+                        const bodyAnim = body.animate(
+                            [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                            { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                        );
+                        details._anim = anim;
+                        details._bodyAnim = bodyAnim;
+                        anim.onfinish = () => {
+                            details.style.height = '';
+                            details.style.overflow = '';
+                            details._anim = null;
+                            details._bodyAnim = null;
+                        };
+                    }
+                });
+            });
+        }
+
+        function updateSettingsHeaderBtn(isProfile) {
+            const btn = document.getElementById('headerSettingsBtn');
+            if (!btn) return;
+            btn.setAttribute('aria-expanded', isProfile ? 'true' : 'false');
+            btn.className = isProfile
+                ? 'relative p-2.5 rounded-2xl bg-brand-500/15 border border-brand-500/40 text-brand-400 active:scale-95 transition'
+                : 'relative p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition';
+        }
+
+        function toggleSettingsTab() {
+            if (currentActiveTab === 'profile') {
+                if (settingsClosing) return;
+                const profileEl = document.getElementById('viewProfile');
+                const targetTab = lastNonProfileTab || 'home';
+                if (!profileEl || prefersReducedMotion() || typeof profileEl.animate !== 'function') {
+                    switchTab(targetTab);
+                    return;
+                }
+                settingsClosing = true;
+                updateSettingsHeaderBtn(false);
+                profileEl._panelAnim?.cancel();
+                const anim = profileEl.animate(
+                    [
+                        { opacity: 1, transform: 'translateY(0)' },
+                        { opacity: 0, transform: 'translateY(-16px)' }
+                    ],
+                    { duration: 210, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+                );
+                profileEl._panelAnim = anim;
+                anim.onfinish = () => {
+                    settingsClosing = false;
+                    anim.cancel();
+                    profileEl._panelAnim = null;
+                    switchTab(targetTab);
+                };
+                anim.oncancel = () => {
+                    settingsClosing = false;
+                };
+            } else {
+                switchTab('profile');
+            }
+        }
 
         function toggleWorkoutTab() {
             if (currentActiveTab === 'workout') {
@@ -2930,9 +3047,18 @@
         }
 
         function switchTab(tabName) {
+            const profileEl = document.getElementById('viewProfile');
+            if (profileEl?._panelAnim) {
+                profileEl._panelAnim.cancel();
+                profileEl._panelAnim = null;
+            }
+            settingsClosing = false;
+
             if (tabName !== 'workout') lastNonWorkoutTab = tabName;
+            if (tabName !== 'profile') lastNonProfileTab = tabName;
             currentActiveTab = tabName;
             updateWorkoutHeaderBtn(tabName === 'workout');
+            updateSettingsHeaderBtn(tabName === 'profile');
 
             // Hide all tab views
             document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
@@ -2968,9 +3094,20 @@
                 activateTabBtn('insights', 'ph-chart-pie-slice');
                 renderInsightsView();
             } else if (tabName === 'profile') {
-                document.getElementById('viewProfile').classList.remove('hidden');
+                profileEl.classList.remove('hidden');
                 activateTabBtn('profile', 'ph-user-circle');
                 if (isOwnerAccount()) loadAdminUsers({ silent: true });
+                if (!prefersReducedMotion() && typeof profileEl.animate === 'function') {
+                    const anim = profileEl.animate(
+                        [
+                            { opacity: 0, transform: 'translateY(-16px)' },
+                            { opacity: 1, transform: 'translateY(0)' }
+                        ],
+                        { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                    profileEl._panelAnim = anim;
+                    anim.onfinish = () => { profileEl._panelAnim = null; };
+                }
             } else if (tabName === 'workout') {
                 document.getElementById('viewWorkout').classList.remove('hidden');
                 window.PanHoonWorkout?.renderWorkoutView();
