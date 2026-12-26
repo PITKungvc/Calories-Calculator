@@ -331,6 +331,14 @@
         html.theme-fading, html.theme-fading * {
             transition: background-color 0.28s ease, color 0.22s ease, border-color 0.22s ease !important;
         }
+        /* โหมดเต็มจอหน้าแชต AI: ซ่อน Header บนและแถบ Bottom Nav ด้านล่างทั้งหมด */
+        body.in-chat-mode #appHeader,
+        body.in-chat-mode #bottomNav {
+            display: none !important;
+        }
+        body.in-chat-mode {
+            padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
+        }
     </style>
     <script>
         (function(){
@@ -631,7 +639,7 @@
     <div class="max-w-md mx-auto px-5 pt-3 space-y-4">
         
         <!-- Top App Header -->
-        <header class="relative z-40 flex justify-between items-center gap-2 py-2">
+        <header id="appHeader" class="relative z-40 flex justify-between items-center gap-2 py-2">
             <div class="min-w-0">
                 <h1 onclick="switchTab('home')" class="cursor-pointer text-xl font-semibold text-white flex items-center gap-1.5 whitespace-nowrap">
                     <span class="text-brand-500 flex items-center justify-center flex-shrink-0"><i class="ph-bold ph-barbell"></i></span>
@@ -656,29 +664,18 @@
                 
 
                 <div class="flex items-center justify-between">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-semibold text-slate-400">แคลอรี่วันนี้</span>
-                            <button type="button" onclick="openDailyShareCard()" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-medium inline-flex items-center gap-1 active:scale-95 transition" title="สร้างการ์ดสตอรี่แชร์ลง IG / TikTok">
-                                <i class="ph-bold ph-share-network"></i> แชร์สตอรี่
-                            </button>
-                        </div>
-                        <div id="remainingBadge" class="mt-2 text-white">
-                            <span class="block text-5xl font-semibold leading-none">2,000</span>
-                            <span class="block text-xs text-slate-400 mt-2">kcal ที่เหลือ</span>
-                        </div>
-                        <div class="flex items-baseline gap-1 mt-3 text-xs text-slate-500">
-                            เป้าหมาย <span id="goalDisplay" class="text-slate-200 font-medium">2000</span> kcal
-                            <span class="text-slate-600">·</span>
-                            <span id="percentDisplay" class="text-brand-400 font-medium tabular-nums">0%</span>
-                        </div>
-                    </div>
+                    <span class="text-xs font-semibold text-slate-400">แคลอรี่วันนี้</span>
+                    <button type="button" onclick="openDailyShareCard()" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white text-[11px] font-medium inline-flex items-center gap-1 active:scale-95 transition" title="สร้างการ์ดสตอรี่แชร์ลง IG / TikTok">
+                        <i class="ph-bold ph-share-network"></i> แชร์สตอรี่
+                    </button>
+                </div>
 
-                    <!-- Circular Progress Ring (SVG) — แสดงจำนวนแคลวันนี้ไว้กลางวงกลม -->
-                    <div class="relative w-28 h-28 flex items-center justify-center flex-shrink-0">
+                <!-- Big Centered Circular Progress Ring (ตัวเลขแคลขนาดใหญ่อยู่กลางวงกลม) -->
+                <div class="flex flex-col items-center pt-2 pb-1">
+                    <div class="relative w-44 h-44 flex items-center justify-center">
                         <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="text-zinc-800/70" fill="none" />
-                            <circle id="progressCircle" cx="50" cy="50" r="40" stroke="url(#orangeGrad)" stroke-width="8" stroke-linecap="round" fill="none"
+                            <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="7.5" class="text-zinc-800/70" fill="none" />
+                            <circle id="progressCircle" cx="50" cy="50" r="40" stroke="url(#orangeGrad)" stroke-width="7.5" stroke-linecap="round" fill="none"
                                 stroke-dasharray="251.2" stroke-dashoffset="251.2" class="transition duration-500" />
                             <defs>
                                 <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -695,10 +692,17 @@
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                            <span id="totalCalDisplay" class="text-lg font-semibold text-white leading-tight tabular-nums">0</span>
-                            <span class="text-[10px] text-slate-400 leading-none mt-0.5">kcal วันนี้</span>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+                            <div id="remainingBadge" class="text-white">
+                                <span class="block text-4xl font-semibold leading-none tabular-nums">2,000</span>
+                                <span class="block text-[11px] text-slate-400 mt-1">kcal ที่เหลือ</span>
+                            </div>
                         </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-400 tabular-nums">
+                        <span>กินไป <strong id="totalCalDisplay" class="text-white font-semibold">0</strong> / <span id="goalDisplay">2000</span> kcal</span>
+                        <span class="text-slate-600">·</span>
+                        <span id="percentDisplay" class="text-brand-400 font-semibold">0%</span>
                     </div>
                 </div>
 
@@ -891,43 +895,50 @@
                     </div>
                 </div>
 
-                <!-- Large 2-Column Bento: Streak + Calorie Bank (อ่านง่าย ชัดเจน) -->
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- Streak & Level Large Card -->
-                    <div onclick="openStreakModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-3 transition">
-                        <div class="flex items-center justify-between">
-                            <div class="relative w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-lg">
-                                <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
-                                <span id="streakActiveDot" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-zinc-900"></span>
+                <!-- Full-Width Stacked Blocks: Streak & Calorie Bank (แยกคนละบรรทัด อ่านง่าย) -->
+                <div class="space-y-3">
+                    <!-- Streak & Level Full-Width Card -->
+                    <div onclick="openStreakModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-brand-500/40 space-y-2.5 transition">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="relative w-11 h-11 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-xl flex-shrink-0">
+                                    <span id="streakFireIcon"><i class="ph ph-fire"></i></span>
+                                    <span id="streakActiveDot" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-zinc-900"></span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-slate-400">บันทึกติดต่อกัน</span>
+                                        <span id="userLevelBadge" class="px-2 py-0.5 rounded-lg bg-brand-500/15 text-brand-400 text-[11px] font-semibold">Lv.1</span>
+                                    </div>
+                                    <div class="flex items-baseline gap-2 mt-0.5">
+                                        <span id="streakCountText" class="text-xl font-semibold text-white leading-tight tabular-nums">0 วันติด</span>
+                                        <span id="userLevelTitle" class="text-[11px] text-slate-400 truncate">ผู้เริ่มต้นรักสุขภาพ</span>
+                                    </div>
+                                    <span id="streakStatusBadge" class="hidden"></span>
+                                </div>
                             </div>
-                            <span id="userLevelBadge" class="px-2 py-0.5 rounded-lg bg-brand-500/15 text-brand-400 text-[11px] font-semibold">Lv.1</span>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-slate-400">บันทึกติดต่อกัน</div>
-                            <div id="streakCountText" class="text-lg font-semibold text-white leading-tight mt-0.5 tabular-nums">0 วันติด</div>
-                            <div id="userLevelTitle" class="text-[11px] text-slate-400 truncate mt-0.5">ผู้เริ่มต้นรักสุขภาพ</div>
-                            <span id="streakStatusBadge" class="hidden"></span>
+                            <i class="ph-bold ph-caret-right text-slate-500 text-sm flex-shrink-0"></i>
                         </div>
                         <div class="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                             <div id="streakLevelBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
                         </div>
                     </div>
 
-                    <!-- Calorie Bank Large Card -->
-                    <div onclick="openBankModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex flex-col justify-between space-y-3 transition">
-                        <div class="flex items-center justify-between">
-                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-lg">
+                    <!-- Calorie Bank Full-Width Card -->
+                    <div onclick="openBankModal()" class="cursor-pointer p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/40 flex items-center justify-between gap-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-xl flex-shrink-0">
                                 <i class="ph-bold ph-piggy-bank"></i>
                             </div>
-                            <i class="ph-bold ph-caret-right text-slate-500 text-sm"></i>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-slate-400">กระปุกออมแคล</div>
-                            <div class="text-lg font-semibold text-white leading-tight mt-0.5 tabular-nums">
-                                <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-xs font-normal text-slate-400">kcal</span>
+                            <div class="min-w-0">
+                                <div class="text-xs text-slate-400">กระปุกออมแคล</div>
+                                <div class="text-xl font-semibold text-white leading-tight mt-0.5 tabular-nums">
+                                    <span id="bankBalanceDisplay" class="text-amber-400">0</span> <span class="text-xs font-normal text-slate-400">kcal สะสม</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">แตะเพื่อถอนแคลอรี่หรือตั้งค่าออมอัตโนมัติ</div>
                             </div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">แตะเพื่อถอน / ตั้งค่า</div>
                         </div>
+                        <i class="ph-bold ph-caret-right text-slate-500 text-sm flex-shrink-0"></i>
                     </div>
                 </div>
             </div>
@@ -1119,27 +1130,25 @@
         <!-- ========================================== -->
         <!-- TAB 3: AI CHAT VIEW (ถาม-ตอบกับ AI โภชนาการ) -->
         <!-- ========================================== -->
-        <div id="viewChat" class="tab-view hidden space-y-4 pb-16">
-            <!-- Chat Header Card with Status & Action -->
-            <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 glow-card flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="openChatSidebar()" class="p-2 -ml-2 text-slate-300 hover:text-white rounded-xl" aria-label="รายการแชท">
-                        <i class="ph ph-list text-xl"></i>
+        <div id="viewChat" class="tab-view hidden space-y-3 pb-4">
+            <!-- Minimal Full-Screen Chat Top Controls (ซ้ายบน: กลับหน้าหลัก และปุ่ม ☰ ประวัติแชทด้านล่าง) -->
+            <div class="flex items-start justify-between gap-2 pt-1">
+                <div class="flex flex-col items-start gap-2">
+                    <button type="button" onclick="switchTab('home')" class="h-9 px-3 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-200 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 active:scale-95 transition" aria-label="กลับหน้าหลัก">
+                        <i class="ph-bold ph-arrow-left text-base"></i>
+                        <span>หน้าหลัก</span>
                     </button>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="font-medium text-sm text-white">PanHoon AI Coach</h3>
-                        </div>
-                        <p class="text-[11px] text-slate-400">ผู้ช่วยโภชนาการ วิเคราะห์อาหารที่กินวันนี้แบบเรียลไทม์</p>
-                    </div>
+                    <button type="button" onclick="openChatSidebar()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition" aria-label="ประวัติแชท" title="ประวัติแชท">
+                        <i class="ph-bold ph-list text-lg"></i>
+                    </button>
                 </div>
-                <div class="flex items-center shrink-0">
-                <button type="button" onclick="startNewChat()" class="p-2 text-slate-400 hover:text-white rounded-xl" aria-label="แชทใหม่">
-                    <i class="ph ph-note-pencil text-lg"></i>
-                </button>
-                <button onclick="clearChatHistory()" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl active:scale-90 transition" title="ล้างประวัติการคุย">
-                    <i class="ph-bold ph-trash text-lg"></i>
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="startNewChat()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition" aria-label="แชทใหม่" title="แชทใหม่">
+                        <i class="ph ph-note-pencil text-lg"></i>
+                    </button>
+                    <button type="button" onclick="clearChatHistory()" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-rose-400 flex items-center justify-center active:scale-95 transition" title="ล้างประวัติการคุย">
+                        <i class="ph-bold ph-trash text-base"></i>
+                    </button>
                 </div>
             </div>
 
@@ -1204,8 +1213,8 @@
                 <span>AI กำลังวิเคราะห์ข้อมูลมื้ออาหารและคิดคำตอบ...</span>
             </div>
 
-            <!-- Sticky Chat Input Area -->
-            <div class="pt-2 sticky bottom-20 z-30">
+            <!-- Sticky Chat Input Area (ชิดขอบล่างเต็มจอเพราะซ่อน Bottom Nav แล้ว) -->
+            <div class="pt-2 sticky bottom-3 z-30">
                 <form onsubmit="handleSendChatMessage(event)" class="flex items-center gap-2 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-1.5 shadow-2xl backdrop-blur-xl">
                     <input id="chatInputText" type="text" placeholder="ถาม AI เรื่องอาหาร เช่น มื้อเย็นกินอะไรดี..." class="flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder-slate-500 outline-none" autocomplete="off">
                     <button type="submit" id="btnSendChat" class="w-10 h-10 rounded-xl bg-brand-500 hover:bg-brand-400 active:scale-90 text-zinc-950 flex items-center justify-center font-medium transition shadow-md">
@@ -1875,7 +1884,7 @@
         </aside>
     </div>
 
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/80 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)]">
+    <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/80 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),10px)]">
         <div class="max-w-md mx-auto flex items-center justify-around relative">
             
             <!-- Tab 1: Home -->
@@ -3764,7 +3773,8 @@
             updateSettingsHeaderBtn();
             updateSettingsMenuActiveState();
 
-            // แสดง/ซ่อนตัวการ์ตูนถาม AI (ซ่อนเฉพาะตอนอยู่ในหน้าแชต AI แล้ว)
+            // แสดง/ซ่อนตัวการ์ตูนถาม AI + เปิดโหมดเต็มจอเฉพาะหน้าแชต AI (ซ่อน Header บน & Bottom Nav)
+            document.body.classList.toggle('in-chat-mode', tabName === 'chat');
             const mascotFab = document.getElementById('aiMascotFab');
             if (mascotFab) mascotFab.classList.toggle('hidden', tabName === 'chat');
 
@@ -4758,9 +4768,9 @@
             const calmMode = !!config.adherenceNeutral;
             const overColor = calmMode ? 'text-amber-400' : 'text-rose-400';
             const overLabel = calmMode ? 'kcal เหนือเป้ารายวัน (ดูงบ 7 วัน)' : 'kcal เกินเป้า';
-            remainingBadge.innerHTML = `<span class="block text-5xl font-semibold leading-none">${Math.abs(remaining).toLocaleString()}</span>`
-                + `<span class="block text-xs mt-2 ${over ? overColor : 'text-slate-400'}">${over ? overLabel : 'kcal ที่เหลือ'}</span>`;
-            remainingBadge.className = 'mt-2 ' + (over ? overColor : 'text-white');
+            remainingBadge.innerHTML = `<span class="block text-4xl font-semibold leading-none tabular-nums">${Math.abs(remaining).toLocaleString()}</span>`
+                + `<span class="block text-[11px] mt-1.5 ${over ? overColor : 'text-slate-400'}">${over ? overLabel : 'kcal ที่เหลือ'}</span>`;
+            remainingBadge.className = over ? overColor : 'text-white';
 
             renderWeeklyBudgetBar();
 
