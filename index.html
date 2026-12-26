@@ -4571,97 +4571,92 @@
         }
 
         function createMealCardElement(m) {
-            const cal = Number(m.calories) || 0;
-            const p = Number(m.protein_g) || 0;
-            const c = Number(m.carbs_g) || 0;
-            const f = Number(m.fat_g) || 0;
-            const sugar = m.sugar_g !== undefined && m.sugar_g !== null ? Number(m.sugar_g) : null;
-            const sodium = m.sodium_mg !== undefined && m.sodium_mg !== null ? Number(m.sodium_mg) : null;
+            const cal = Math.round(Number(m.calories) || 0);
+            const p = Math.round((Number(m.protein_g) || 0) * 10) / 10;
+            const c = Math.round((Number(m.carbs_g) || 0) * 10) / 10;
+            const f = Math.round((Number(m.fat_g) || 0) * 10) / 10;
+            const sugar = m.sugar_g !== undefined && m.sugar_g !== null ? Number(m.sugar_g) : 0;
+            const sodium = m.sodium_mg !== undefined && m.sodium_mg !== null ? Number(m.sodium_mg) : 0;
+            const fiber = m.fiber_g !== undefined && m.fiber_g !== null ? Number(m.fiber_g) : 0;
 
-            const totalG = p + c + f;
-            let pPct = 0, cPct = 0, fPct = 0;
-            if (totalG > 0) {
-                pPct = Math.round((p / totalG) * 100);
-                cPct = Math.round((c / totalG) * 100);
-                fPct = Math.max(0, 100 - pPct - cPct);
+            const secondaryBadges = [];
+            if (!isNaN(sugar) && sugar > 0) {
+                secondaryBadges.push(`<span class="px-2 py-0.5 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] font-medium tabular-nums">น้ำตาล ${sugar}g</span>`);
+            }
+            if (!isNaN(sodium) && sodium > 0) {
+                secondaryBadges.push(`<span class="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-300 text-[11px] font-medium tabular-nums">โซเดียม ${Math.round(sodium).toLocaleString()}mg</span>`);
+            }
+            if (!isNaN(fiber) && fiber > 0) {
+                secondaryBadges.push(`<span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-medium tabular-nums">ไฟเบอร์ ${fiber}g</span>`);
             }
 
+            const metaParts = [getMealTypeName(m.meal_type)];
+            if (m.time) metaParts.push(m.time);
+            if (m.portion && Number(m.portion) !== 1) metaParts.push(`${Number(m.portion)} จาน`);
+
             const card = document.createElement('div');
-            card.className = 'bg-zinc-900/80 border border-zinc-800/80 p-3.5 rounded-2xl space-y-2.5 transition hover:border-zinc-700/80';
+            card.className = 'bg-zinc-900/80 border border-zinc-800/80 p-3.5 rounded-2xl space-y-3 transition hover:border-zinc-700/80';
             card.innerHTML = `
-                <div class="flex justify-between items-start gap-2">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex-shrink-0 flex items-center justify-center text-lg">
+                <!-- Top Row: Meal Name & Big Calories -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div class="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex-shrink-0 flex items-center justify-center text-base mt-0.5">
                             ${getMealIcon(m.meal_type)}
                         </div>
-                        <div class="min-w-0">
-                            <div class="font-medium text-sm text-white flex items-center flex-wrap gap-1.5 leading-snug">
-                                <span class="truncate">${m.name}</span>
-                                ${m.is_official ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-medium inline-flex items-center gap-1"><i class="ph-bold ph-seal-check"></i> ทางการ</span>' : ''}
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-sm text-white leading-snug break-words">
+                                ${m.name}
+                                ${m.is_official ? '<span class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-medium inline-flex items-center gap-0.5 align-middle"><i class="ph-bold ph-seal-check"></i> ทางการ</span>' : ''}
                             </div>
-                            <div class="text-[11px] text-slate-400 flex items-center gap-1.5 pt-0.5">
-                                <span class="text-slate-300 font-medium">${getMealTypeName(m.meal_type)}</span>
-                                <span class="text-slate-600">•</span>
-                                <span>${m.time || ''}</span>
-                                ${m.portion && m.portion !== 1 ? `<span class="text-slate-600">•</span><span>${Number(m.portion)} จาน</span>` : ''}
-                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">${metaParts.join(' · ')}</div>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <div class="text-right">
-                            <span class="font-semibold text-sm text-brand-400">${cal}</span>
-                            <span class="text-[11px] text-slate-500 block leading-tight">kcal</span>
-                        </div>
-                        <button onclick="openMealShareCard('${m.id}')" class="p-1.5 text-slate-400 hover:text-cyan-400 hover:bg-zinc-800/80 rounded-lg active:scale-90 transition" title="สร้างการ์ดสตอรี่แชร์ลง IG / TikTok">
-                            <i class="ph-bold ph-share-network text-base"></i>
-                        </button>
-                        <button onclick="openEditMealModal('${m.id}')" class="p-1.5 text-slate-400 hover:text-brand-400 hover:bg-zinc-800/80 rounded-lg active:scale-90 transition" title="แก้ไขมื้อนี้">
-                            <i class="ph-bold ph-pencil-simple text-base"></i>
-                        </button>
-                        <button onclick="deleteMeal('${m.id}')" class="p-1.5 text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg active:scale-90 transition" title="ลบรายการ">
-                            <i class="ph-bold ph-trash text-base"></i>
-                        </button>
+                    <div class="text-right flex-shrink-0">
+                        <div class="text-lg font-semibold text-brand-400 leading-none tabular-nums">${cal.toLocaleString()}</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">kcal</div>
                     </div>
                 </div>
 
-                <div class="space-y-1.5 pt-1 border-t border-zinc-800/60">
-                    <!-- Segmented Macro Bar (แถบสัดส่วนสารอาหาร) -->
-                    <div class="w-full bg-zinc-950/90 h-2 rounded-full overflow-hidden flex gap-0.5 p-0.5 border border-zinc-800/60">
-                        ${totalG > 0 ? `
-                            ${pPct > 0 ? `<div style="width: ${pPct}%" class="bg-brand-500 h-full rounded-sm transition" title="โปรตีน ${p}g (${pPct}%)"></div>` : ''}
-                            ${cPct > 0 ? `<div style="width: ${cPct}%" class="bg-amber-400 h-full rounded-sm transition" title="คาร์บ ${c}g (${cPct}%)"></div>` : ''}
-                            ${fPct > 0 ? `<div style="width: ${fPct}%" class="bg-rose-400 h-full rounded-sm transition" title="ไขมัน ${f}g (${fPct}%)"></div>` : ''}
-                        ` : `
-                            <div class="w-full bg-zinc-800 h-full rounded-sm"></div>
-                        `}
+                <!-- Middle Row: 3 Equal Thai Macro Boxes -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-xl py-2 px-1.5">
+                        <div class="text-[11px] text-slate-400 flex items-center justify-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+                            <span>โปรตีน</span>
+                        </div>
+                        <div class="text-sm font-semibold text-white mt-0.5 tabular-nums">${p}g</div>
                     </div>
-
-                    <!-- Macro Breakdown Numbers & Chips -->
-                    <div class="flex items-center justify-between text-[11px] flex-wrap gap-y-1.5">
-                        <div class="flex items-center gap-2.5">
-                            <span class="inline-flex items-center gap-1 font-medium text-white">
-                                <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
-                                <span class="text-slate-400 text-[11px]">P</span> ${p}g
-                                <span class="text-[11px] text-brand-400/90 font-normal">(${pPct}%)</span>
-                            </span>
-                            <span class="inline-flex items-center gap-1 font-medium text-white">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                                <span class="text-slate-400 text-[11px]">C</span> ${c}g
-                                <span class="text-[11px] text-amber-400/90 font-normal">(${cPct}%)</span>
-                            </span>
-                            <span class="inline-flex items-center gap-1 font-medium text-white">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-                                <span class="text-slate-400 text-[11px]">F</span> ${f}g
-                                <span class="text-[11px] text-rose-400/90 font-normal">(${fPct}%)</span>
-                            </span>
+                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-xl py-2 px-1.5">
+                        <div class="text-[11px] text-slate-400 flex items-center justify-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                            <span>คาร์บ</span>
                         </div>
-
-                        <!-- Sugar & Sodium Badges -->
-                        <div class="flex items-center gap-1.5 text-[11px]">
-                            ${sugar !== null && !isNaN(sugar) ? `<span class="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20 text-purple-300 font-semibold inline-flex items-center gap-1">น้ำตาล ${sugar}g</span>` : ''}
-                            ${sodium !== null && !isNaN(sodium) ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-300 font-semibold inline-flex items-center gap-1">โซเดียม ${sodium}mg</span>` : ''}
+                        <div class="text-sm font-semibold text-amber-400 mt-0.5 tabular-nums">${c}g</div>
+                    </div>
+                    <div class="bg-zinc-950/65 border border-zinc-800/70 rounded-xl py-2 px-1.5">
+                        <div class="text-[11px] text-slate-400 flex items-center justify-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                            <span>ไขมัน</span>
                         </div>
+                        <div class="text-sm font-semibold text-rose-400 mt-0.5 tabular-nums">${f}g</div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Secondary Nutrients + Clean Action Buttons -->
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/60">
+                    <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+                        ${secondaryBadges.length > 0 ? secondaryBadges.join('') : '<span class="text-[11px] text-slate-500">ไม่มีข้อมูลน้ำตาล/โซเดียมเพิ่มเติม</span>'}
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" onclick="openMealShareCard('${m.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-zinc-800/80 flex items-center justify-center active:scale-90 transition" title="แชร์การ์ดเมนูนี้" aria-label="แชร์">
+                            <i class="ph-bold ph-share-network text-base"></i>
+                        </button>
+                        <button type="button" onclick="openEditMealModal('${m.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-brand-400 hover:bg-zinc-800/80 flex items-center justify-center active:scale-90 transition" title="แก้ไขมื้อนี้" aria-label="แก้ไข">
+                            <i class="ph-bold ph-pencil-simple text-base"></i>
+                        </button>
+                        <button type="button" onclick="deleteMeal('${m.id}')" class="w-8 h-8 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center active:scale-90 transition" title="ลบรายการ" aria-label="ลบ">
+                            <i class="ph-bold ph-trash text-base"></i>
+                        </button>
                     </div>
                 </div>
             `;
