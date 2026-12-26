@@ -30,6 +30,7 @@
     <script src="/js/workout.js"></script>
     <script src="/js/onboarding.js"></script>
     <script src="/js/account-switcher.js"></script>
+    <script src="/js/sync-merge.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -6239,14 +6240,33 @@ ${lines.join('\n')}
                 }
                 const lastTs = localStorage.getItem(SYNC_TS_KEY);
                 if (lastTs) {
+                    const cloudIsNewer = new Date(out.updatedAt) > new Date(lastTs);
                     // เครื่องนี้มีของใหม่ที่ยังไม่ขึ้น cloud
                     if (localStorage.getItem(SYNC_DIRTY_KEY) === '1') {
+                        let needReload = false;
+                        // ถ้า Cloud ก็มีข้อมูลใหม่กว่าด้วย (เช่น บันทึกจากอีกเครื่อง) ให้รวมข้อมูลทั้ง 2 ฝั่งก่อน ห้ามทับทิ้ง!
+                        if (cloudIsNewer && out.data && window.PanHoonSyncMerge) {
+                            const merged = window.PanHoonSyncMerge.mergeCloudAndLocal(out.data, collectBackupData(), BACKUP_KEYS);
+                            Object.keys(merged.data).forEach(k => {
+                                if (k === STORAGE_CONFIG) {
+                                    try {
+                                        const cfgObj = JSON.parse(merged.data[k]);
+                                        cfgObj.accessToken = config.accessToken;
+                                        rawSetItem.call(localStorage, k, JSON.stringify(cfgObj));
+                                        return;
+                                    } catch (e) {}
+                                }
+                                rawSetItem.call(localStorage, k, merged.data[k]);
+                            });
+                            needReload = merged.addedFromCloud;
+                        }
                         syncReady = true;
                         await (inbox.length ? mergeInbox(inbox) : pushSync());
+                        if (needReload) { location.reload(); return; }
                         maybeShowOnboarding(isOwner, true);
                         return;
                     }
-                    if (new Date(out.updatedAt) <= new Date(lastTs)) {
+                    if (!cloudIsNewer) {
                         syncReady = true;
                         if (inbox.length) await mergeInbox(inbox); // ตรงกับ cloud แล้ว รวมมื้อจาก Shortcut ได้เลย
                         maybeShowOnboarding(isOwner, true);
@@ -8719,16 +8739,21 @@ Script.complete();`;
                 console.warn('Load calorie bank error:', e);
             }
 
-            checkAutoSaveYesterdaySurplus();
+            checkAutoSaveYesterdaySurplus(true);
             renderCalorieBank();
         }
 
-        function saveCalorieBank() {
-            localStorage.setItem(STORAGE_CALORIE_BANK, JSON.stringify(calorieBankData));
+        function saveCalorieBank(silent = false) {
+            const payload = JSON.stringify(calorieBankData);
+            if (silent && typeof rawSetItem === 'function') {
+                rawSetItem.call(localStorage, STORAGE_CALORIE_BANK, payload);
+            } else {
+                localStorage.setItem(STORAGE_CALORIE_BANK, payload);
+            }
             renderCalorieBank();
         }
 
-        function checkAutoSaveYesterdaySurplus() {
+        function checkAutoSaveYesterdaySurplus(silent = false) {
             if (!calorieBankData.autoSave) return;
 
             const yesterday = new Date();
@@ -8747,7 +8772,7 @@ Script.complete();`;
                     }
                 }
                 calorieBankData.lastSavedDate = yesterdayStr;
-                saveCalorieBank();
+                saveCalorieBank(silent);
             }
         }
 
