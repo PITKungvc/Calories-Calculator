@@ -655,10 +655,10 @@
                           <div class="text-[10px] text-slate-400">${fullEx.th || ''}</div>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${ex.id}')" title="วิธีเล่นที่ถูกต้อง" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${ex.id}')" title="วิธีเล่นที่ถูกต้อง" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
                         </div>
                       </div>
                       <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-800/60">

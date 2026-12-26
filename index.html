@@ -230,10 +230,11 @@
             background-color: #f1f4f1 !important;
         }
 
-        /* Universal Multi-Age Readability (18–60): ป้องกันตัวอักษรจิ๋วเกินอ่านยากบนมือถือ */
-        .text-\[10px\] { font-size: 11.5px !important; line-height: 1.35 !important; }
-        .text-\[11px\] { font-size: 12.5px !important; line-height: 1.4 !important; }
-        .text-xs { font-size: 13px !important; line-height: 1.45 !important; }
+        /* Universal Multi-Age Readability: ขยายเฉพาะข้อความอ่านในเนื้อหา ไม่กระทบปุ่ม/แท็บ/Badge เพื่อไม่ให้ปุ่มล้นจอ */
+        .tab-view .text-\[10px\]:not(button):not(button *):not([class*="rounded-full"]) {
+            font-size: 11px !important;
+            line-height: 1.35 !important;
+        }
         #settingsAdvancedGroup > summary { list-style: none; }
         #settingsAdvancedGroup > summary::-webkit-details-marker { display: none; }
         #settingsAdvancedGroup[open] .adv-caret { transform: rotate(180deg); }
@@ -537,22 +538,24 @@
     <div class="max-w-md mx-auto px-5 pt-3 space-y-4">
         
         <!-- Top App Header -->
-        <header class="relative z-40 flex justify-between items-center py-2">
-            <div>
-                <h1 onclick="switchTab('home')" class="cursor-pointer text-2xl font-semibold text-white flex items-center gap-1.5">
-                    <span class="text-brand-500 flex items-center justify-center"><i class="ph-bold ph-barbell"></i></span> PanHoon <span class="text-xs font-medium text-brand-400/90">ปั้นหุ่น</span>
+        <header class="relative z-40 flex justify-between items-center gap-2 py-2">
+            <div class="min-w-0">
+                <h1 onclick="switchTab('home')" class="cursor-pointer text-xl font-semibold text-white flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="text-brand-500 flex items-center justify-center flex-shrink-0"><i class="ph-bold ph-barbell"></i></span>
+                    <span>PanHoon</span>
+                    <span class="hidden min-[400px]:inline text-[11px] font-medium text-brand-400/90">ปั้นหุ่น</span>
                 </h1>
             </div>
 
-            <div class="flex items-center gap-1.5">
-                <button type="button" id="tabBtn-workout" onclick="toggleWorkoutTab()" class="min-h-[40px] px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5" title="บันทึกการออกกำลังกาย / เวท">
-                    <i class="ph-bold ph-barbell text-base"></i><span>เวท</span>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="tabBtn-workout" onclick="toggleWorkoutTab()" class="h-9 px-2.5 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1 whitespace-nowrap" title="บันทึกการออกกำลังกาย / เวท">
+                    <i class="ph-bold ph-barbell text-sm"></i><span>เวท</span>
                 </button>
-                <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" aria-label="สลับธีมมืดหรือสว่าง" class="min-w-[40px] min-h-[40px] p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition flex items-center justify-center" title="สลับธีมมืด / สว่าง">
-                    <i id="themeToggleIcon" class="ph-bold ph-sun text-lg"></i>
+                <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" aria-label="สลับธีมมืดหรือสว่าง" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition flex items-center justify-center flex-shrink-0" title="สลับธีมมืด / สว่าง">
+                    <i id="themeToggleIcon" class="ph-bold ph-sun text-base"></i>
                 </button>
-                <button type="button" id="headerSettingsBtn" onclick="toggleSettingsMenu()" aria-expanded="false" aria-controls="settingsDropdownMenu" class="relative min-h-[40px] px-3 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-200 hover:text-white active:scale-95 transition flex items-center gap-1.5 text-xs font-medium" title="โปรไฟล์ & ตั้งค่า">
-                    <i class="ph-bold ph-gear-six text-base settings-gear-icon"></i><span>ตั้งค่า</span>
+                <button type="button" id="headerSettingsBtn" onclick="toggleSettingsMenu()" aria-expanded="false" aria-controls="settingsDropdownMenu" class="relative h-9 px-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-200 hover:text-white active:scale-95 transition flex items-center gap-1 text-xs font-medium whitespace-nowrap" title="โปรไฟล์ & ตั้งค่า">
+                    <i class="ph-bold ph-gear-six text-sm settings-gear-icon"></i><span>ตั้งค่า</span>
                     <span id="adminPendingBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-[18px] text-center shadow ring-2 ring-zinc-950" aria-label="มีผู้ใช้รออนุมัติ"></span>
                 </button>
             </div>
@@ -3562,11 +3565,11 @@
             const btn = document.getElementById('tabBtn-workout');
             if (!btn) return;
             if (isWorkout) {
-                btn.className = 'px-3 py-2 rounded-2xl bg-brand-500 text-zinc-950 text-xs font-semibold flex items-center gap-1.5';
-                btn.innerHTML = '<i class="ph-bold ph-arrow-left text-base"></i><span>กลับ</span>';
+                btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
+                btn.innerHTML = '<i class="ph-bold ph-arrow-left text-sm"></i><span>กลับ</span>';
             } else {
-                btn.className = 'px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5';
-                btn.innerHTML = '<i class="ph-bold ph-barbell text-base"></i><span>เวท</span>';
+                btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
+                btn.innerHTML = '<i class="ph-bold ph-barbell text-sm"></i><span>เวท</span>';
             }
         }
 
