@@ -229,6 +229,14 @@
         html.theme-light .settings-menu-item:hover {
             background-color: #f1f4f1 !important;
         }
+
+        /* Universal Multi-Age Readability (18–60): ป้องกันตัวอักษรจิ๋วเกินอ่านยากบนมือถือ */
+        .text-\[10px\] { font-size: 11.5px !important; line-height: 1.35 !important; }
+        .text-\[11px\] { font-size: 12.5px !important; line-height: 1.4 !important; }
+        .text-xs { font-size: 13px !important; line-height: 1.45 !important; }
+        #settingsAdvancedGroup > summary { list-style: none; }
+        #settingsAdvancedGroup > summary::-webkit-details-marker { display: none; }
+        #settingsAdvancedGroup[open] .adv-caret { transform: rotate(180deg); }
     </style>
     <script>
         (function(){
@@ -297,6 +305,11 @@
                         <button type="button" data-ob-gender="female" onclick="selectOnboardingGender('female')" class="ob-choice p-6 rounded-3xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 flex flex-col items-center gap-3 active:scale-95 transition">
                             <span class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-3xl"><i class="ph-bold ph-gender-female"></i></span>
                             <span class="text-base font-semibold text-white">หญิง</span>
+                        </button>
+                    </div>
+                    <div class="text-center pt-1">
+                        <button type="button" onclick="skipOnboardingWizard()" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white underline underline-offset-4 transition">
+                            ข้ามไปลองใช้แอปก่อน (ตั้งค่าทีหลังได้)
                         </button>
                     </div>
                 </div>
@@ -531,15 +544,15 @@
                 </h1>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button type="button" id="tabBtn-workout" onclick="toggleWorkoutTab()" class="px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5" title="บันทึกการออกกำลังกาย / เวท">
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="tabBtn-workout" onclick="toggleWorkoutTab()" class="min-h-[40px] px-3 py-2 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1.5" title="บันทึกการออกกำลังกาย / เวท">
                     <i class="ph-bold ph-barbell text-base"></i><span>เวท</span>
                 </button>
-                <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" class="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="สลับธีมมืด / สว่าง">
+                <button type="button" id="themeToggleBtn" onclick="toggleAppTheme()" aria-label="สลับธีมมืดหรือสว่าง" class="min-w-[40px] min-h-[40px] p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition flex items-center justify-center" title="สลับธีมมืด / สว่าง">
                     <i id="themeToggleIcon" class="ph-bold ph-sun text-lg"></i>
                 </button>
-                <button type="button" id="headerSettingsBtn" onclick="toggleSettingsMenu()" aria-expanded="false" aria-controls="settingsDropdownMenu" class="relative p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition" title="โปรไฟล์ & ตั้งค่า">
-                    <i class="ph-bold ph-gear-six text-lg settings-gear-icon"></i>
+                <button type="button" id="headerSettingsBtn" onclick="toggleSettingsMenu()" aria-expanded="false" aria-controls="settingsDropdownMenu" class="relative min-h-[40px] px-3 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-200 hover:text-white active:scale-95 transition flex items-center gap-1.5 text-xs font-medium" title="โปรไฟล์ & ตั้งค่า">
+                    <i class="ph-bold ph-gear-six text-base settings-gear-icon"></i><span>ตั้งค่า</span>
                     <span id="adminPendingBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-[18px] text-center shadow ring-2 ring-zinc-950" aria-label="มีผู้ใช้รออนุมัติ"></span>
                 </button>
             </div>
@@ -548,12 +561,12 @@
             <nav id="settingsDropdownMenu" hidden aria-label="หมวดหมู่ตั้งค่า" class="hidden absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-zinc-900/95 backdrop-blur-xl border border-zinc-800 shadow-2xl p-2 space-y-1 z-50 origin-top">
                 <div class="px-2.5 pt-1 pb-1.5 flex items-center justify-between">
                     <span class="text-[11px] font-semibold text-slate-400">ตั้งค่า & โปรไฟล์</span>
-                    <button type="button" onclick="closeSettingsMenu()" class="text-[11px] text-slate-500 hover:text-slate-300 px-1.5 py-0.5 rounded-lg" aria-label="ปิดเมนูตั้งค่า">ปิด</button>
+                    <button type="button" onclick="closeSettingsMenu()" class="text-[11px] text-slate-400 hover:text-white px-2.5 py-1 rounded-lg" aria-label="ปิดเมนูตั้งค่า">ปิด</button>
                 </div>
 
                 <button type="button" data-settings-item="account" onclick="openSettingsSection('account')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 text-base flex-shrink-0"><i class="ph-bold ph-user-circle"></i></span>
+                        <span class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 text-base flex-shrink-0"><i class="ph-bold ph-user-circle"></i></span>
                         <div class="min-w-0">
                             <div class="text-xs font-semibold text-white">บัญชีผู้ใช้</div>
                             <div id="accountEmailPreview" class="text-[11px] text-slate-400 truncate">จัดการการเข้าสู่ระบบ</div>
@@ -565,7 +578,7 @@
                 <!-- แสดงเฉพาะ Admin/เจ้าของแอปเท่านั้น -->
                 <button type="button" id="adminMenuBtn" hidden data-settings-item="admin" onclick="openSettingsSection('admin')" class="hidden settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-base flex-shrink-0"><i class="ph-bold ph-shield-check"></i></span>
+                        <span class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-base flex-shrink-0"><i class="ph-bold ph-shield-check"></i></span>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-xs font-semibold text-white">จัดการสิทธิ์ผู้ใช้</span>
@@ -579,43 +592,10 @@
 
                 <button type="button" data-settings-item="health" onclick="openSettingsSection('health')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/25 flex items-center justify-center text-brand-400 text-base flex-shrink-0"><i class="ph-bold ph-heartbeat"></i></span>
+                        <span class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/25 flex items-center justify-center text-brand-400 text-base flex-shrink-0"><i class="ph-bold ph-heartbeat"></i></span>
                         <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white">เป้าหมายสุขภาพ & TDEE</div>
-                            <div class="text-[11px] text-slate-400 truncate">คำนวณ BMR, TDEE, เป้าน้ำหนัก</div>
-                        </div>
-                    </div>
-                    <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
-                </button>
-
-                <button type="button" data-settings-item="app" onclick="openSettingsSection('app')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-base flex-shrink-0"><i class="ph-bold ph-sliders"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white">การตั้งค่าแอป & AI</div>
-                            <div class="text-[11px] text-slate-400 truncate">เป้าแคลอรี่, ธีม, โมเดล AI</div>
-                        </div>
-                    </div>
-                    <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
-                </button>
-
-                <button type="button" data-settings-item="data" onclick="openSettingsSection('data')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-base flex-shrink-0"><i class="ph-bold ph-database"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white">ข้อมูล & สำรองข้อมูล</div>
-                            <div class="text-[11px] text-slate-400 truncate">ส่งออก Excel, สำรอง / กู้คืน JSON</div>
-                        </div>
-                    </div>
-                    <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
-                </button>
-
-                <button type="button" id="widgetMenuBtn" data-settings-item="widget" onclick="openSettingsSection('widget')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-base flex-shrink-0"><i class="ph-bold ph-layout"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white">Widget หน้าจอโฮม iPhone</div>
-                            <div class="text-[11px] text-slate-400 truncate">วิธีติดตั้งวิดเจ็ต iOS</div>
+                            <div class="text-xs font-semibold text-white">เป้าหมายสุขภาพ & แคลอรี่</div>
+                            <div class="text-[11px] text-slate-400 truncate">คำนวณเผาผลาญ (BMR/TDEE) และเป้าน้ำหนัก</div>
                         </div>
                     </div>
                     <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
@@ -623,20 +603,62 @@
 
                 <button type="button" data-settings-item="pwa" onclick="openSettingsSection('pwa')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/25 flex items-center justify-center text-brand-400 text-base flex-shrink-0"><i class="ph-bold ph-device-mobile"></i></span>
+                        <span class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/25 flex items-center justify-center text-brand-400 text-base flex-shrink-0"><i class="ph-bold ph-device-mobile"></i></span>
                         <div class="min-w-0">
                             <div class="text-xs font-semibold text-white">ติดตั้งแอปลงหน้าจอโฮม</div>
-                            <div class="text-[11px] text-slate-400 truncate">ใช้งานเต็มจอแบบแอป (PWA)</div>
+                            <div class="text-[11px] text-slate-400 truncate">ใช้งานเต็มจอเหมือนแอปทั่วไป</div>
                         </div>
                     </div>
                     <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
                 </button>
 
+                <!-- หมวดขั้นสูง (พับเก็บไว้ให้เมนูหลักสะอาด ใช้ง่ายทุกวัย) -->
+                <details id="settingsAdvancedGroup" class="rounded-xl border border-zinc-800/70 bg-zinc-950/40">
+                    <summary class="cursor-pointer select-none flex items-center justify-between px-3 py-2.5 text-xs font-medium text-slate-400 hover:text-white transition">
+                        <span class="flex items-center gap-2"><i class="ph-bold ph-sliders-horizontal text-sm"></i> ตั้งค่าขั้นสูง (AI, สำรองข้อมูล, Widget)</span>
+                        <i class="ph-bold ph-caret-down adv-caret text-xs transition-transform duration-200" aria-hidden="true"></i>
+                    </summary>
+                    <div class="px-1 pb-1.5 space-y-0.5">
+                        <button type="button" data-settings-item="app" onclick="openSettingsSection('app')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800/70 text-left transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-base flex-shrink-0"><i class="ph-bold ph-sliders"></i></span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-white">ตั้งค่าแอป & โมเดล AI</div>
+                                    <div class="text-[11px] text-slate-400 truncate">เป้าแคลอรี่, ธีม, โมเดล AI, API Key</div>
+                                </div>
+                            </div>
+                            <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
+                        </button>
+
+                        <button type="button" data-settings-item="data" onclick="openSettingsSection('data')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800/70 text-left transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-base flex-shrink-0"><i class="ph-bold ph-database"></i></span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-white">ข้อมูล & สำรองข้อมูล</div>
+                                    <div class="text-[11px] text-slate-400 truncate">ส่งออก Excel, สำรอง / กู้คืนไฟล์</div>
+                                </div>
+                            </div>
+                            <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
+                        </button>
+
+                        <button type="button" id="widgetMenuBtn" data-settings-item="widget" onclick="openSettingsSection('widget')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-zinc-800/70 text-left transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-base flex-shrink-0"><i class="ph-bold ph-layout"></i></span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-white">Widget หน้าจอโฮม iPhone</div>
+                                    <div class="text-[11px] text-slate-400 truncate">วิธีติดตั้งวิดเจ็ต iOS</div>
+                                </div>
+                            </div>
+                            <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </details>
+
                 <hr aria-hidden="true" class="border-zinc-800/80 my-1">
 
                 <button type="button" onclick="switchGoogleAccount()" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-400 text-base flex-shrink-0"><i class="ph-bold ph-arrows-left-right"></i></span>
+                        <span class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-400 text-base flex-shrink-0"><i class="ph-bold ph-arrows-left-right"></i></span>
                         <div class="min-w-0">
                             <div class="text-xs font-semibold text-white">สลับบัญชี Google</div>
                             <div class="text-[11px] text-slate-400 truncate">ซิงค์ข้อมูลก่อนแล้วเลือกบัญชีใหม่</div>
@@ -1264,27 +1286,27 @@
                             <i class="ph-bold ph-brain"></i>
                         </div>
                         <div>
-                            <div class="text-xs font-medium text-white">Adaptive TDEE & Trend Weight</div>
-                            <div class="text-[10px] text-slate-400">คำนวณเมตาบอลิซึมจริงจากน้ำหนักและแคลอรี่</div>
+                            <div class="text-xs font-medium text-white">เผาผลาญจริง & น้ำหนักแนวโน้ม</div>
+                            <div class="text-[10px] text-slate-400">คำนวณพลังงานที่ใช้จริงต่อวัน (ตัดน้ำหนักบวมน้ำออก)</div>
                         </div>
                     </div>
                     <span id="adaptiveConfidenceBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-slate-400">เก็บข้อมูล</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70">
-                        <div class="text-[10px] text-slate-400">Trend Weight</div>
+                        <div class="text-[10px] text-slate-400">น้ำหนักแนวโน้ม</div>
                         <div id="adaptiveTrendKg" class="text-sm font-semibold text-white mt-0.5">-- kg</div>
                         <div id="adaptiveTrendDelta" class="text-[10px] text-slate-500 mt-0.5">7 วัน: --</div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70">
-                        <div class="text-[10px] text-slate-400">TDEE จริง</div>
+                        <div class="text-[10px] text-slate-400">เผาผลาญจริง</div>
                         <div id="adaptiveTdeeVal" class="text-sm font-semibold text-brand-400 mt-0.5">--</div>
                         <div class="text-[10px] text-slate-500 mt-0.5">kcal / วัน</div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/70">
                         <div class="text-[10px] text-slate-400">เป้าแนะนำ</div>
                         <div id="adaptiveRecGoal" class="text-sm font-semibold text-emerald-400 mt-0.5">--</div>
-                        <div id="adaptiveDeltaGoal" class="text-[10px] text-slate-500 mt-0.5">Weekly Check-in</div>
+                        <div id="adaptiveDeltaGoal" class="text-[10px] text-slate-500 mt-0.5">ปรับเป้ารายสัปดาห์</div>
                     </div>
                 </div>
                 <p id="adaptiveStatusNote" class="text-[11px] text-slate-400 leading-relaxed">
@@ -1299,10 +1321,10 @@
             <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
                 <div class="flex justify-between items-start">
                     <div>
-                        <span class="text-xs font-medium text-slate-400">สัดส่วนสารอาหารที่กินจริง (Macro Ratio)</span>
+                        <span class="text-xs font-medium text-slate-400">สัดส่วนสารอาหารที่กินจริง</span>
                         <div id="targetMacroHint" class="text-[11px] text-brand-400 font-semibold mt-0.5">เป้าหมายตามแคลอรี่: P 30% : C 45% : F 25%</div>
                     </div>
-                    <span class="text-[11px] text-slate-500 font-medium">Protein / Carbs / Fat</span>
+                    <span class="text-[11px] text-slate-500 font-medium">โปรตีน / คาร์บ / ไขมัน</span>
                 </div>
                 
                 <div class="h-3 w-full rounded-full bg-zinc-800 overflow-hidden flex">
@@ -5859,6 +5881,21 @@ ${lines.join('\n')}
             }
             const anim = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' });
             anim.onfinish = finish;
+        }
+
+        function skipOnboardingWizard() {
+            try {
+                const prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}') || {};
+                prof.onboardingCompleted = true;
+                localStorage.setItem(STORAGE_PROFILE, JSON.stringify(prof));
+            } catch (e) {}
+            if (!Number(config.goal)) {
+                config.goal = 2000;
+                localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            }
+            closeOnboardingWizard();
+            renderHomeDashboard();
+            showToast('ข้ามการตั้งค่าแล้ว — แก้ไขข้อมูลส่วนตัวได้ตลอดที่ปุ่ม "ตั้งค่า"');
         }
 
         async function completeOnboardingWizard() {

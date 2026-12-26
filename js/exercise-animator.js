@@ -599,8 +599,8 @@
             </span>
             <div class="flex items-center gap-1.5">
               <span class="text-slate-400">กล้ามเนื้อสีแดง = มัดหลัก</span>
-              <button type="button" data-anim-speed onclick="PanHoonAnimator.toggleSpeed(this)" class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-slate-300 font-mono">${globalSpeed === 1 ? '1×' : '0.5×'}</button>
-              <button type="button" data-anim-toggle="${uid}" onclick="PanHoonAnimator.toggleVideoPause('${uid}')" aria-label="เล่น/หยุดวิดีโอ" class="w-5 h-5 rounded bg-zinc-900 border border-zinc-700 text-slate-300 flex items-center justify-center">
+              <button type="button" data-anim-speed onclick="PanHoonAnimator.toggleSpeed(this)" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-slate-300 font-mono text-[11px]">${globalSpeed === 1 ? '1×' : '0.5×'}</button>
+              <button type="button" data-anim-toggle="${uid}" onclick="PanHoonAnimator.toggleVideoPause('${uid}')" aria-label="เล่น/หยุดวิดีโอ" class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-700 text-slate-300 flex items-center justify-center">
                 <i class="ph-bold ph-pause"></i>
               </button>
             </div>
@@ -629,8 +629,8 @@
           </span>
           <div class="flex items-center gap-1.5">
             <span data-anim-phase class="text-slate-400">${preset.phaseLabel ? preset.phaseLabel[0] : ''}</span>
-            <button type="button" data-anim-speed onclick="PanHoonAnimator.toggleSpeed(this)" class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-slate-300 font-mono">${globalSpeed === 1 ? '1×' : '0.5×'}</button>
-            <button type="button" data-anim-toggle="${uid}" onclick="PanHoonAnimator.togglePause('${uid}')" aria-label="เล่น/หยุดอนิเมชัน" class="w-5 h-5 rounded bg-zinc-900 border border-zinc-700 text-slate-300 flex items-center justify-center">
+            <button type="button" data-anim-speed onclick="PanHoonAnimator.toggleSpeed(this)" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-slate-300 font-mono text-[11px]">${globalSpeed === 1 ? '1×' : '0.5×'}</button>
+            <button type="button" data-anim-toggle="${uid}" onclick="PanHoonAnimator.togglePause('${uid}')" aria-label="เล่น/หยุดอนิเมชัน" class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-700 text-slate-300 flex items-center justify-center">
               <i class="ph-bold ph-pause"></i>
             </button>
           </div>

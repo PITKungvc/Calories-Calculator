@@ -655,18 +655,18 @@
                           <div class="text-[10px] text-slate-400">${fullEx.th || ''}</div>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${ex.id}')" title="วิธีเล่นที่ถูกต้อง" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${ex.id}')" title="วิธีเล่นที่ถูกต้อง" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
                         </div>
                       </div>
                       <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-800/60">
                         <span class="text-slate-400">จำนวนเซตเริ่มต้น</span>
                         <div class="flex items-center gap-2">
-                          <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, -1)" class="w-6 h-6 rounded-md bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center">-</button>
-                          <span class="font-semibold text-white w-10 text-center">${ex.defaultSets || 3} เซต</span>
-                          <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, 1)" class="w-6 h-6 rounded-md bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center">+</button>
+                          <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, -1)" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center font-bold">-</button>
+                          <span class="font-semibold text-white w-12 text-center">${ex.defaultSets || 3} เซต</span>
+                          <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, 1)" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center font-bold">+</button>
                         </div>
                       </div>
                       ${showCue && typeof lib.renderExerciseDemoBox === 'function' ? lib.renderExerciseDemoBox(fullEx) : ''}
@@ -852,7 +852,7 @@
               <div class="text-sm font-semibold text-white mt-0.5">${weekWorkouts.length} วัน</div>
             </div>
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
-              <div class="text-[10px] text-slate-400">Volume รวม</div>
+              <div class="text-[10px] text-slate-400">น้ำหนักยกรวม</div>
               <div class="text-sm font-semibold text-brand-400 mt-0.5">${weekVolume.toLocaleString()} kg</div>
             </div>
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
@@ -861,14 +861,14 @@
             </div>
           </div>
           <button type="button" onclick="PanHoonWorkout.startWorkout()" class="w-full py-3 rounded-xl bg-brand-500 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5">
-            <i class="ph-bold ph-play-fill"></i> เริ่มเล่นเวทเปล่า (Empty Workout)
+            <i class="ph-bold ph-play-fill"></i> เริ่มเล่นเวทแบบอิสระ
           </button>
         </div>
 
         <!-- My Routines -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
-            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ตารางเวท (Routines)</div>
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ตารางเวทของคุณ</div>
             <button type="button" onclick="PanHoonWorkout.openRoutineEditor()" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-brand-400 flex items-center gap-1">
               <i class="ph-bold ph-plus"></i> สร้างตารางใหม่
             </button>
