@@ -1039,66 +1039,70 @@
                     </div>
                 </div>
 
-                <!-- 4 Meal Target Chips -->
+                <!-- 4 Meal Car-Gauge Cards (หน้าปัดวงกลมเปิดด้านล่างสไตล์มาตรวัดรถยนต์) -->
                 <div class="grid grid-cols-4 gap-2">
                     <!-- Breakfast -->
-                    <div onclick="openMealTargetModal('breakfast')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-sm"><i class="ph ph-egg"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">เช้า</span>
+                    <div onclick="openMealTargetModal('breakfast')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                        <div class="relative w-[72px] h-[64px] mx-auto">
+                            <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
+                                <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
+                                <circle id="breakfastBar" cx="40" cy="40" r="32" fill="none" stroke="#a3e635" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" stroke-dashoffset="145.21" transform="rotate(140 40 40)" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pt-1 pointer-events-none">
+                                <i class="ph ph-egg text-xs text-slate-400"></i>
+                                <span id="breakfastCal" class="text-[13px] font-semibold text-white leading-tight tabular-nums">0</span>
+                                <span id="breakfastTargetCal" class="text-[9px] text-slate-500 leading-none tabular-nums">/ 500</span>
+                            </div>
                         </div>
-                        <div class="text-xs font-medium text-white mt-0.5">
-                            <span id="breakfastCal">0</span>
-                            <span id="breakfastTargetCal" class="text-[10px] text-slate-500 font-normal">/ 500</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
-                            <div id="breakfastBar" class="bg-brand-500 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
+                        <div class="text-[11px] text-slate-300 font-medium -mt-1">เช้า</div>
                         <div id="breakfastMacroHint" class="hidden">P38 C62 F14</div>
                     </div>
                     <!-- Lunch -->
-                    <div onclick="openMealTargetModal('lunch')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-sm"><i class="ph ph-bowl-food"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">กลางวัน</span>
+                    <div onclick="openMealTargetModal('lunch')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                        <div class="relative w-[72px] h-[64px] mx-auto">
+                            <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
+                                <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
+                                <circle id="lunchBar" cx="40" cy="40" r="32" fill="none" stroke="#fbbf24" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" stroke-dashoffset="145.21" transform="rotate(140 40 40)" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pt-1 pointer-events-none">
+                                <i class="ph ph-bowl-food text-xs text-slate-400"></i>
+                                <span id="lunchCal" class="text-[13px] font-semibold text-white leading-tight tabular-nums">0</span>
+                                <span id="lunchTargetCal" class="text-[9px] text-slate-500 leading-none tabular-nums">/ 700</span>
+                            </div>
                         </div>
-                        <div class="text-xs font-medium text-white mt-0.5">
-                            <span id="lunchCal">0</span>
-                            <span id="lunchTargetCal" class="text-[10px] text-slate-500 font-normal">/ 700</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
-                            <div id="lunchBar" class="bg-amber-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
+                        <div class="text-[11px] text-slate-300 font-medium -mt-1">กลางวัน</div>
                         <div id="lunchMacroHint" class="hidden">P53 C88 F19</div>
                     </div>
                     <!-- Dinner -->
-                    <div onclick="openMealTargetModal('dinner')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-sm"><i class="ph ph-fork-knife"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">เย็น</span>
+                    <div onclick="openMealTargetModal('dinner')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                        <div class="relative w-[72px] h-[64px] mx-auto">
+                            <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
+                                <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
+                                <circle id="dinnerBar" cx="40" cy="40" r="32" fill="none" stroke="#34d399" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" stroke-dashoffset="145.21" transform="rotate(140 40 40)" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pt-1 pointer-events-none">
+                                <i class="ph ph-fork-knife text-xs text-slate-400"></i>
+                                <span id="dinnerCal" class="text-[13px] font-semibold text-white leading-tight tabular-nums">0</span>
+                                <span id="dinnerTargetCal" class="text-[9px] text-slate-500 leading-none tabular-nums">/ 600</span>
+                            </div>
                         </div>
-                        <div class="text-xs font-medium text-white mt-0.5">
-                            <span id="dinnerCal">0</span>
-                            <span id="dinnerTargetCal" class="text-[10px] text-slate-500 font-normal">/ 600</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
-                            <div id="dinnerBar" class="bg-emerald-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
+                        <div class="text-[11px] text-slate-300 font-medium -mt-1">เย็น</div>
                         <div id="dinnerMacroHint" class="hidden">P45 C75 F17</div>
                     </div>
                     <!-- Snack -->
-                    <div onclick="openMealTargetModal('snack')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 p-2 rounded-2xl text-center active:scale-95 transition">
-                        <div class="flex items-center justify-center gap-1">
-                            <span class="text-sm"><i class="ph ph-coffee"></i></span>
-                            <span class="text-[11px] text-slate-400 font-medium">ของว่าง</span>
+                    <div onclick="openMealTargetModal('snack')" class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-brand-500/40 pt-1.5 pb-2 px-1 rounded-2xl text-center active:scale-95 transition">
+                        <div class="relative w-[72px] h-[64px] mx-auto">
+                            <svg viewBox="0 0 80 72" class="w-full h-full overflow-visible">
+                                <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" transform="rotate(140 40 40)" class="text-zinc-800/90" />
+                                <circle id="snackBar" cx="40" cy="40" r="32" fill="none" stroke="#fb7185" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="145.21 201.06" stroke-dashoffset="145.21" transform="rotate(140 40 40)" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pt-1 pointer-events-none">
+                                <i class="ph ph-coffee text-xs text-slate-400"></i>
+                                <span id="snackCal" class="text-[13px] font-semibold text-white leading-tight tabular-nums">0</span>
+                                <span id="snackTargetCal" class="text-[9px] text-slate-500 leading-none tabular-nums">/ 200</span>
+                            </div>
                         </div>
-                        <div class="text-xs font-medium text-white mt-0.5">
-                            <span id="snackCal">0</span>
-                            <span id="snackTargetCal" class="text-[10px] text-slate-500 font-normal">/ 200</span>
-                        </div>
-                        <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden mt-1">
-                            <div id="snackBar" class="bg-rose-400 h-full rounded-full transition duration-500" style="width: 0%"></div>
-                        </div>
+                        <div class="text-[11px] text-slate-300 font-medium -mt-1">ของว่าง</div>
                         <div id="snackMacroHint" class="hidden">P15 C25 F6</div>
                     </div>
                 </div>
@@ -4560,7 +4564,9 @@
             renderWaterTracker();
             document.getElementById('itemCountDisplay').innerText = `${todayMeals.length} รายการ`;
 
-            // อัปเดตข้อมูลและหลอดเป้าหมายของแต่ละมื้อ (4 Quick Meals)
+            // อัปเดตข้อมูลและหน้าปัดวงกลมเปิดล่าง (260° Car Gauge) ของแต่ละมื้อ
+            const MEAL_GAUGE_ARC = 145.21;
+            const MEAL_GAUGE_COLORS = { breakfast: '#a3e635', lunch: '#fbbf24', dinner: '#34d399', snack: '#fb7185' };
             ['breakfast', 'lunch', 'dinner', 'snack'].forEach(t => {
                 const mTarget = getMealTargets(t, config.goal);
                 const consumed = mealBreakdown[t] || 0;
@@ -4574,10 +4580,10 @@
                 const barEl = document.getElementById(`${t}Bar`);
                 if (barEl) {
                     const pct = mTarget.cal > 0 ? Math.min((consumed / mTarget.cal) * 100, 100) : 0;
-                    barEl.style.width = `${pct}%`;
-                    barEl.className = consumed > mTarget.cal
-                        ? 'bg-rose-500 h-full rounded-full transition duration-500'
-                        : (t === 'breakfast' ? 'bg-brand-500' : t === 'lunch' ? 'bg-amber-400' : t === 'dinner' ? 'bg-emerald-400' : 'bg-rose-400') + ' h-full rounded-full transition duration-500';
+                    const offset = MEAL_GAUGE_ARC * (1 - pct / 100);
+                    barEl.style.strokeDashoffset = offset.toFixed(2);
+                    const overCol = config.adherenceNeutral ? '#f59e0b' : '#f43f5e';
+                    barEl.setAttribute('stroke', consumed > mTarget.cal ? overCol : MEAL_GAUGE_COLORS[t]);
                 }
 
                 const hintEl = document.getElementById(`${t}MacroHint`);
