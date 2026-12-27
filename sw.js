@@ -1,5 +1,5 @@
 // CalSnap Service Worker - PWA standalone + ใช้งานออฟไลน์ (cache ก่อน อัปเดตเบื้องหลัง)
-const CACHE_NAME = 'calsnap-v39';
+const CACHE_NAME = 'calsnap-v40';
 const PRECACHE = ['/', '/manifest.json', '/js/adaptive-tdee.js', '/js/muscle-map.js', '/js/exercise-animator.js', '/js/exercises.js', '/js/workout.js', '/js/workout-nutrition.js', '/js/body-progress.js', '/js/onboarding.js', '/js/account-switcher.js', '/js/sync-merge.js', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/assets/nutrients/protein.jpg', '/assets/nutrients/carbs.jpg', '/assets/nutrients/fat.jpg', '/assets/nutrients/sugar.jpg', '/assets/nutrients/sodium.jpg', '/assets/nutrients/fiber.jpg'];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +19,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// ใช้ของในเครื่องก่อนแล้วอัปเดตเบื้องหลัง (เวอร์ชันใหม่จะเห็นในการเปิดครั้งถัดไป)
+// HTML navigation ใช้ Network-First เพื่อให้เห็นอัปเดตล่าสุดทันที ส่วน static assets ใช้ cache ก่อนแล้วอัปเดตเบื้องหลัง
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
@@ -28,6 +28,22 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === location.origin && url.pathname.startsWith('/api/')) return;
   // ไม่แคชเรื่อง login: คำตอบจาก Supabase และ URL ขากลับที่มี ?code=
   if (url.hostname.endsWith('.supabase.co') || url.searchParams.has('code')) return;
+
+  const isHtmlNav = req.mode === 'navigate' || (url.origin === location.origin && (url.pathname === '/' || url.pathname === '/index.html'));
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('/')))
+    );
+    return;
+  }
 
   const cached = caches.match(req);
   const fresh = fetch(req).then((res) => {
@@ -40,6 +56,6 @@ self.addEventListener('fetch', (event) => {
 
   event.waitUntil(fresh.catch(() => {}));
   event.respondWith(
-    cached.then((hit) => hit || fresh.catch(() => (req.mode === 'navigate' ? caches.match('/') : Response.error())))
+    cached.then((hit) => hit || fresh.catch(() => Response.error()))
   );
 });
