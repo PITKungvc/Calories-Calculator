@@ -10007,16 +10007,14 @@ Script.complete();`;
                 renderMealStoryCard(ctx, W, H, formattedDate);
             }
 
-            // 5. Outer Footer Watermark (Bottom Story - Perfectly Centered)
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
+            // 5. Outer Footer Watermark (Bottom Story - Perfectly Centered via drawAlignedText)
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 24px "Noto Sans Thai", sans-serif';
-            ctx.fillText('ปั้นหุ่นให้เป๊ะ สุขภาพดีด้วย PanHoon AI', W / 2, H - 115);
+            drawAlignedText(ctx, 'ปั้นหุ่นให้เป๊ะ สุขภาพดีด้วย PanHoon AI', W / 2, H - 115, 'center', 940);
 
             ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 26px "Noto Sans Thai", sans-serif';
-            ctx.fillText('panhoon.app', W / 2, H - 70);
+            drawAlignedText(ctx, 'panhoon.app', W / 2, H - 70, 'center', 940);
 
             // Mirror crisp 1080×1920 image to true 9:16 preview <img>
             const previewImg = document.getElementById('sharePreviewImg');
@@ -10058,9 +10056,7 @@ Script.complete();`;
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(`Lv.${streakStats.level} ${streakStats.levelTitle}`, startX + cardInnerW, 221, 430);
+            drawAlignedText(ctx, `Lv.${streakStats.level} ${streakStats.levelTitle}`, startX + cardInnerW, 221, 'right', 430);
 
             // B. Hero Circular Calorie Ring Section (Centered at 540)
             const ringX = 540;
@@ -10085,19 +10081,17 @@ Script.complete();`;
                 ctx.stroke();
             }
 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#94a3b8';
             ctx.font = '600 22px "Noto Sans Thai", sans-serif';
-            ctx.fillText('แคลอรี่วันนี้', ringX, ringY - 58);
+            drawAlignedText(ctx, 'แคลอรี่วันนี้', ringX, ringY - 58, 'center');
 
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 72px "Noto Sans Thai", sans-serif';
-            ctx.fillText(Math.round(totalCal).toLocaleString(), ringX, ringY + 4, ringRadius * 1.75);
+            drawAlignedText(ctx, Math.round(totalCal).toLocaleString(), ringX, ringY + 4, 'center', ringRadius * 1.75);
 
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '600 23px "Noto Sans Thai", sans-serif';
-            ctx.fillText(`/ ${goal.toLocaleString()} kcal`, ringX, ringY + 64);
+            drawAlignedText(ctx, `/ ${goal.toLocaleString()} kcal`, ringX, ringY + 64, 'center');
 
             // Status Pill below Ring (Auto-sized so text NEVER overflows)
             const statusY = 635;
@@ -10122,17 +10116,15 @@ Script.complete();`;
                 const center = mx + pillW / 2;
                 const pct = mc.target > 0 ? Math.min(Math.round((mc.value / mc.target) * 100), 100) : 0;
                 drawRoundedRect(ctx, mx, macroY, pillW, pillH, 24, '#1a1c24', mc.border, 2);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
                 ctx.fillStyle = mc.color;
                 ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
-                ctx.fillText(mc.label, center, macroY + 35, pillW - 24);
+                drawAlignedText(ctx, mc.label, center, macroY + 35, 'center', pillW - 24);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 42px "Noto Sans Thai", sans-serif';
-                ctx.fillText(`${mc.value}g`, center, macroY + 82, pillW - 24);
+                drawAlignedText(ctx, `${mc.value}g`, center, macroY + 82, 'center', pillW - 24);
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '500 19px "Noto Sans Thai", sans-serif';
-                ctx.fillText(`เป้า ${mc.target}g (${pct}%)`, center, macroY + 120, pillW - 24);
+                drawAlignedText(ctx, `เป้า ${mc.target}g (${pct}%)`, center, macroY + 120, 'center', pillW - 24);
                 drawClippedProgressBar(ctx, mx + 22, macroY + 142, pillW - 44, 10, pct, '#2d3140', mc.color);
             });
 
@@ -10152,18 +10144,16 @@ Script.complete();`;
                 const itemX = startX + idx * (bItemW + bGap);
                 const itemCenter = itemX + bItemW / 2;
                 drawRoundedRect(ctx, itemX, breakdownY, bItemW, bItemH, 20, '#161820', 'rgba(255, 255, 255, 0.08)', 1.5);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
                 ctx.font = '32px sans-serif';
-                ctx.fillText(item.emoji, itemCenter, breakdownY + 36);
+                drawAlignedText(ctx, item.emoji, itemCenter, breakdownY + 36, 'center');
 
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '500 20px "Noto Sans Thai", sans-serif';
-                ctx.fillText(item.label, itemCenter, breakdownY + 72, bItemW - 20);
+                drawAlignedText(ctx, item.label, itemCenter, breakdownY + 72, 'center', bItemW - 20);
 
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 24px "Noto Sans Thai", sans-serif';
-                ctx.fillText(`${item.cal.toLocaleString()}`, itemCenter, breakdownY + 104, bItemW - 20);
+                drawAlignedText(ctx, `${item.cal.toLocaleString()}`, itemCenter, breakdownY + 104, 'center', bItemW - 20);
             });
 
             // E. Health Limits (Sugar & Sodium - Clean Dot + Short Labels, ZERO Collision)
@@ -10179,26 +10169,21 @@ Script.complete();`;
                 ctx.arc(bx + 32, healthY + 38, 7, 0, Math.PI * 2);
                 ctx.fillStyle = color;
                 ctx.fill();
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
                 ctx.fillStyle = color;
                 ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
-                ctx.fillText(title, bx + 48, healthY + 38, 175);
+                drawAlignedText(ctx, title, bx + 48, healthY + 38, 'left', 175);
 
-                ctx.textAlign = 'right';
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '500 18px "Noto Sans Thai", sans-serif';
-                ctx.fillText(limitText, bx + hBoxW - 24, healthY + 38, 175);
+                drawAlignedText(ctx, limitText, bx + hBoxW - 24, healthY + 38, 'right', 175);
 
-                ctx.textAlign = 'left';
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 34px "Noto Sans Thai", sans-serif';
-                ctx.fillText(valueText, bx + 24, healthY + 82, 250);
+                drawAlignedText(ctx, valueText, bx + 24, healthY + 82, 'left', 250);
 
-                ctx.textAlign = 'right';
                 ctx.fillStyle = over ? '#fb7185' : color;
                 ctx.font = 'bold 19px "Noto Sans Thai", sans-serif';
-                ctx.fillText(`${Math.round(pct)}%`, bx + hBoxW - 24, healthY + 82, 100);
+                drawAlignedText(ctx, `${Math.round(pct)}%`, bx + hBoxW - 24, healthY + 82, 'right', 100);
 
                 drawClippedProgressBar(ctx, bx + 24, healthY + 112, hBarW, 10, pct, '#2d3140', over ? '#f43f5e' : color);
             };
@@ -10214,11 +10199,9 @@ Script.complete();`;
             const verdictH = 190;
             drawRoundedRect(ctx, startX, verdictY, cardInnerW, verdictH, 28, 'rgba(0, 0, 0, 0.45)', 'rgba(163, 230, 53, 0.30)', 2);
 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 21px "Noto Sans Thai", sans-serif';
-            ctx.fillText('AI NUTRITION VERDICT', 540, verdictY + 44);
+            drawAlignedText(ctx, 'AI NUTRITION VERDICT', 540, verdictY + 44, 'center');
 
             let verdictLine1 = 'แคลอรี่อยู่ในเป้าหมายอย่างยอดเยี่ยม มีวินัยมาก';
             let verdictLine2 = 'โภชนาการครบถ้วน บาลานซ์ทั้งวันได้ลงตัวสุดๆ';
@@ -10239,17 +10222,15 @@ Script.complete();`;
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 21px "Noto Sans Thai", sans-serif';
-            ctx.fillText(verdictLine2, 540, verdictY + 150, 780);
+            drawAlignedText(ctx, verdictLine2, 540, verdictY + 150, 'center', 780);
 
             // G. Bottom Card Summary Pill (Auto-sized)
             drawAutoPill(ctx, 540, 1502, 54, `บันทึกแล้ว ${todayMeals.length} มื้อ • วินัยที่ดีสร้างสุขภาพที่ยั่งยืน`, '600 20px "Noto Sans Thai", sans-serif', '#cbd5e1', 'rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.12)', 'center', 32, 820);
 
             // App Tagline inside Card bottom (Zero letterSpacing to prevent rightward drift)
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#64748b';
             ctx.font = 'bold 18px "Noto Sans Thai", sans-serif';
-            ctx.fillText('PANHOON • SMART NUTRITION & BODY SCULPT', 540, 1648, 820);
+            drawAlignedText(ctx, 'PANHOON • SMART NUTRITION & BODY SCULPT', 540, 1648, 'center', 820);
         }
 
         function renderMealStoryCard(ctx, W, H, formattedDate) {
@@ -10292,48 +10273,40 @@ Script.complete();`;
 
             ctx.fillStyle = meal.is_official ? '#34d399' : '#38bdf8';
             ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(meal.is_official ? '✓ ฐานข้อมูลทางการ 7-11' : 'PanHoon AI Verified', startX + cardInnerW, 221, 400);
+            drawAlignedText(ctx, meal.is_official ? '✓ ฐานข้อมูลทางการ 7-11' : 'PanHoon AI Verified', startX + cardInnerW, 221, 'right', 400);
 
             // B. Meal Icon Avatar
             const iconBoxX = 540 - 84;
             const iconBoxY = 285;
             drawRoundedRect(ctx, iconBoxX, iconBoxY, 168, 168, 36, '#1a1c24', 'rgba(163, 230, 53, 0.42)', 2.5);
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.font = '92px sans-serif';
-            ctx.fillText(getMealEmoji(meal.meal_type), 540, iconBoxY + 86);
+            drawAlignedText(ctx, getMealEmoji(meal.meal_type), 540, iconBoxY + 86, 'center');
 
             // C. Meal Name (Auto-wrapped) + Dynamic Portion Subtitle (ZERO overlap)
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 42px "Noto Sans Thai", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             const wrappedLines = drawTextWithWrap(ctx, meal.name, 540, 515, 780, 50, 2);
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 21px "Noto Sans Thai", sans-serif';
-            ctx.fillText(`${meal.portion || '1 หน่วยบริโภค'} • ให้พลังงานมื้อสำคัญ`, 540, wrappedLines >= 2 ? 586 : 568, 780);
+            drawAlignedText(ctx, `${meal.portion || '1 หน่วยบริโภค'} • ให้พลังงานมื้อสำคัญ`, 540, wrappedLines >= 2 ? 586 : 568, 'center', 780);
 
             // D. Big Calorie Hero Box
             const calBoxY = 625;
             const calBoxH = 200;
             drawRoundedRect(ctx, startX, calBoxY, cardInnerW, calBoxH, 32, 'rgba(163, 230, 53, 0.10)', 'rgba(163, 230, 53, 0.40)', 2);
 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 23px "Noto Sans Thai", sans-serif';
-            ctx.fillText('พลังงานทั้งหมดของมื้อนี้', 540, calBoxY + 44);
+            drawAlignedText(ctx, 'พลังงานทั้งหมดของมื้อนี้', 540, calBoxY + 44, 'center');
 
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 84px "Noto Sans Thai", sans-serif';
-            ctx.fillText(cal.toLocaleString(), 540, calBoxY + 114, 760);
+            drawAlignedText(ctx, cal.toLocaleString(), 540, calBoxY + 114, 'center', 760);
 
             ctx.fillStyle = '#a1a1aa';
             ctx.font = 'bold 25px "Noto Sans Thai", sans-serif';
-            ctx.fillText('kcal', 540, calBoxY + 170);
+            drawAlignedText(ctx, 'kcal', 540, calBoxY + 170, 'center');
 
             // E. Macro Trio Cards (P, C, F)
             const macroY = 856;
@@ -10349,17 +10322,15 @@ Script.complete();`;
                 const mx = startX + i * (pillW + pillGap);
                 const center = mx + pillW / 2;
                 drawRoundedRect(ctx, mx, macroY, pillW, pillH, 24, '#1a1c24', mc.border, 2);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
                 ctx.fillStyle = mc.color;
                 ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
-                ctx.fillText(mc.label, center, macroY + 35, pillW - 24);
+                drawAlignedText(ctx, mc.label, center, macroY + 35, 'center', pillW - 24);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 42px "Noto Sans Thai", sans-serif';
-                ctx.fillText(mc.val, center, macroY + 86, pillW - 24);
+                drawAlignedText(ctx, mc.val, center, macroY + 86, 'center', pillW - 24);
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '500 19px "Noto Sans Thai", sans-serif';
-                ctx.fillText(mc.sub, center, macroY + 130, pillW - 24);
+                drawAlignedText(ctx, mc.sub, center, macroY + 130, 'center', pillW - 24);
             });
 
             // F. Segmented Macro Proportion Bar (Clipped cleanly inside rounded track)
@@ -10367,11 +10338,9 @@ Script.complete();`;
             const barBoxH = 108;
             drawRoundedRect(ctx, startX, barBoxY, cardInnerW, barBoxH, 24, '#161820', 'rgba(255, 255, 255, 0.08)', 1.5);
 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#cbd5e1';
             ctx.font = 'bold 20px "Noto Sans Thai", sans-serif';
-            ctx.fillText(`สัดส่วนสารอาหาร: โปรตีน ${pPct}% • คาร์บ ${cPct}% • ไขมัน ${fPct}%`, 540, barBoxY + 35, 800);
+            drawAlignedText(ctx, `สัดส่วนสารอาหาร: โปรตีน ${pPct}% • คาร์บ ${cPct}% • ไขมัน ${fPct}%`, 540, barBoxY + 35, 'center', 800);
 
             drawClippedSegmentedBar(ctx, startX + 26, barBoxY + 59, 808, 24, [
                 { pct: pPct, color: '#a3e635' },
@@ -10392,26 +10361,21 @@ Script.complete();`;
                 ctx.arc(bx + 32, healthY + 38, 7, 0, Math.PI * 2);
                 ctx.fillStyle = color;
                 ctx.fill();
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
                 ctx.fillStyle = color;
                 ctx.font = 'bold 22px "Noto Sans Thai", sans-serif';
-                ctx.fillText(title, bx + 48, healthY + 38, 175);
+                drawAlignedText(ctx, title, bx + 48, healthY + 38, 'left', 175);
 
-                ctx.textAlign = 'right';
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '500 18px "Noto Sans Thai", sans-serif';
-                ctx.fillText(limitText, bx + hBoxW - 24, healthY + 38, 175);
+                drawAlignedText(ctx, limitText, bx + hBoxW - 24, healthY + 38, 'right', 175);
 
-                ctx.textAlign = 'left';
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 34px "Noto Sans Thai", sans-serif';
-                ctx.fillText(valueText, bx + 24, healthY + 82, 250);
+                drawAlignedText(ctx, valueText, bx + 24, healthY + 82, 'left', 250);
 
-                ctx.textAlign = 'right';
                 ctx.fillStyle = over ? '#fb7185' : color;
                 ctx.font = 'bold 19px "Noto Sans Thai", sans-serif';
-                ctx.fillText(`${Math.round(pct)}%`, bx + hBoxW - 24, healthY + 82, 100);
+                drawAlignedText(ctx, `${Math.round(pct)}%`, bx + hBoxW - 24, healthY + 82, 'right', 100);
 
                 drawClippedProgressBar(ctx, bx + 24, healthY + 112, hBarW, 10, pct, '#2d3140', over ? '#f43f5e' : color);
             };
@@ -10424,11 +10388,9 @@ Script.complete();`;
             const verdictH = 180;
             drawRoundedRect(ctx, startX, verdictY, cardInnerW, verdictH, 28, 'rgba(0, 0, 0, 0.45)', 'rgba(163, 230, 53, 0.30)', 2);
 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#a3e635';
             ctx.font = 'bold 21px "Noto Sans Thai", sans-serif';
-            ctx.fillText('AI MEAL INSIGHT', 540, verdictY + 42);
+            drawAlignedText(ctx, 'AI MEAL INSIGHT', 540, verdictY + 42, 'center');
 
             let mealVerdict1 = 'มื้ออาหารสมดุล ให้พลังงานคุณภาพสูงสำหรับร่างกาย';
             let mealVerdict2 = 'สัดส่วนโปรตีนและคาร์บเหมาะสมกับการใช้ชีวิตประจำวัน';
@@ -10449,17 +10411,15 @@ Script.complete();`;
 
             ctx.fillStyle = '#94a3b8';
             ctx.font = '500 21px "Noto Sans Thai", sans-serif';
-            ctx.fillText(mealVerdict2, 540, verdictY + 146, 780);
+            drawAlignedText(ctx, mealVerdict2, 540, verdictY + 146, 'center', 780);
 
             // I. Bottom Meal Quality Stamp (Auto-sized so long source text NEVER overflows)
             drawAutoPill(ctx, 540, 1564, 52, `แหล่งข้อมูล: ${meal.source || 'วิเคราะห์ด้วย AI Vision'}`, '600 19px "Noto Sans Thai", sans-serif', '#cbd5e1', 'rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.12)', 'center', 32, 820);
 
             // App Tagline inside Card bottom (Zero letterSpacing drift)
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#64748b';
             ctx.font = 'bold 18px "Noto Sans Thai", sans-serif';
-            ctx.fillText('PANHOON • SMART NUTRITION & BODY SCULPT', 540, 1668, 820);
+            drawAlignedText(ctx, 'PANHOON • SMART NUTRITION & BODY SCULPT', 540, 1668, 'center', 820);
         }
 
         // Helper: Thai & Mixed Text Word Wrapping for Canvas (Centered + Middle baseline + Ellipsis)
@@ -10506,7 +10466,7 @@ Script.complete();`;
             const totalH = (lines.length - 1) * lineHeight;
             const startY = y - totalH / 2;
             for (let j = 0; j < lines.length; j++) {
-                ctx.fillText(lines[j], x, startY + j * lineHeight, maxWidth);
+                drawAlignedText(ctx, lines[j], x, startY + j * lineHeight, 'center', maxWidth);
             }
             return lines.length;
         }
@@ -10580,6 +10540,30 @@ Script.complete();`;
             ctx.restore();
         }
 
+        // iOS WebKit workaround: textAlign 'center'/'right' breaks for Thai script in Canvas2D,
+        // so always draw with textAlign='left' using measured width for exact alignment on all OSes.
+        function drawAlignedText(ctx, text, x, y, align = 'left', maxWidth = null) {
+            const str = String(text ?? '');
+            if (!str) return 0;
+            ctx.save();
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            const rawW = ctx.measureText(str).width;
+            const finalW = (maxWidth && rawW > maxWidth) ? maxWidth : rawW;
+            let drawX = x;
+            if (align === 'center') drawX = x - finalW / 2;
+            else if (align === 'right') drawX = x - finalW;
+            if (maxWidth && rawW > maxWidth) {
+                ctx.translate(drawX, y);
+                ctx.scale(maxWidth / rawW, 1);
+                ctx.fillText(str, 0, 0);
+            } else {
+                ctx.fillText(str, drawX, y);
+            }
+            ctx.restore();
+            return finalW;
+        }
+
         // Auto-sized Pill: measures text width and anchors left/center/right cleanly with ZERO overflow
         function drawAutoPill(ctx, anchorX, y, height, text, font, textColor, fillStyle, strokeStyle, align = 'center', padX = 28, maxW = 820) {
             ctx.save();
@@ -10591,9 +10575,7 @@ Script.complete();`;
             else if (align === 'right') x = anchorX - pillW;
             drawRoundedRect(ctx, x, y, pillW, height, height / 2, fillStyle, strokeStyle, 1.5);
             ctx.fillStyle = textColor;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(text || ''), x + pillW / 2, y + height / 2 + 1, pillW - padX * 1.4);
+            drawAlignedText(ctx, String(text || ''), x + pillW / 2, y + height / 2 + 1, 'center', pillW - padX * 1.4);
             ctx.restore();
             return pillW;
         }
