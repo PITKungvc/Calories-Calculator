@@ -3745,6 +3745,11 @@
                     openSettingsSection('account');
                 }
             }
+            updateWorkoutHeaderBtn(currentActiveTab === 'workout');
+            if (currentActiveTab === 'workout') {
+                if (owner) window.PanHoonWorkout?.renderWorkoutView();
+                else renderWorkoutLockedView();
+            }
         }
 
         let meals = [];
@@ -3943,16 +3948,44 @@
             }
         }
 
+        function renderWorkoutLockedView() {
+            const root = document.getElementById('workoutRoot');
+            if (!root) return;
+            root.innerHTML = `
+                <section aria-labelledby="workoutLockedHeading" class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-6 text-center space-y-4">
+                    <div class="mx-auto w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center text-3xl">
+                        <i class="ph-bold ph-lock-key" aria-hidden="true"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-semibold">
+                            <i class="ph-bold ph-wrench" aria-hidden="true"></i> กำลังพัฒนา
+                        </span>
+                        <h2 id="workoutLockedHeading" class="text-lg font-semibold text-white">หน้าเวทยังไม่สามารถใช้งานได้</h2>
+                        <p class="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">
+                            ฟีเจอร์บันทึกเวทเทรนนิ่งยังใช้ไม่ได้ในขณะนี้ เพราะกำลังพัฒนาอยู่ จะเปิดให้ใช้งานเร็วๆ นี้ครับ
+                        </p>
+                    </div>
+                    <button type="button" onclick="switchTab('home')" class="w-full max-w-xs mx-auto py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <i class="ph-bold ph-arrow-left" aria-hidden="true"></i> กลับหน้าหลัก
+                    </button>
+                </section>
+            `;
+        }
+
         function updateWorkoutHeaderBtn(isWorkout) {
             const btn = document.getElementById('tabBtn-workout');
             if (!btn) return;
             const showWorkoutBtn = (currentActiveTab === 'home' || currentActiveTab === 'workout');
+            const locked = !isOwnerAccount();
             if (isWorkout) {
                 btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
-                btn.innerHTML = '<i class="ph-bold ph-arrow-left text-sm"></i><span>กลับ</span>';
+                btn.innerHTML = '<i class="ph-bold ph-arrow-left text-sm" aria-hidden="true"></i><span>กลับ</span>';
+            } else if (locked) {
+                btn.className = 'h-9 px-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
+                btn.innerHTML = '<i class="ph-bold ph-lock-simple text-xs text-amber-400" aria-hidden="true"></i><span>เวท</span>';
             } else {
                 btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
-                btn.innerHTML = '<i class="ph-bold ph-barbell text-sm"></i><span>เวท</span>';
+                btn.innerHTML = '<i class="ph-bold ph-barbell text-sm" aria-hidden="true"></i><span>เวท</span>';
             }
             btn.classList.toggle('hidden', !showWorkoutBtn);
         }
@@ -4015,7 +4048,11 @@
                 activateTabBtn('profile', 'ph-user-circle');
             } else if (tabName === 'workout') {
                 document.getElementById('viewWorkout').classList.remove('hidden');
-                window.PanHoonWorkout?.renderWorkoutView();
+                if (!isOwnerAccount()) {
+                    renderWorkoutLockedView();
+                } else {
+                    window.PanHoonWorkout?.renderWorkoutView();
+                }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
