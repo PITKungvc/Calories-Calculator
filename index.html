@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     
     <!-- PWA & Mobile Fullscreen Meta Tags (ปิดแถบ Chrome และ Safari) -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -57,7 +57,7 @@
         }
     </script>
     <style>
-        html { color-scheme: dark; }
+        html { color-scheme: dark; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
         html.theme-light { color-scheme: light; }
         body {
             padding-top: env(safe-area-inset-top);
@@ -66,9 +66,11 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             -webkit-tap-highlight-color: transparent;
+            touch-action: pan-x pan-y;
+            -webkit-text-size-adjust: 100%;
         }
         @media (pointer: coarse) {
-            input:not([type="checkbox"]):not([type="radio"]):not([type="date"]), select, textarea {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="range"]), select, textarea {
                 font-size: max(16px, 1em);
             }
         }
@@ -363,6 +365,117 @@
         body.in-chat-mode {
             padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
         }
+        /* Onboarding Wizard surface separation (Dark & Light) + Selected Choice state */
+        #onboardingWizard {
+            background-color: #07080a;
+        }
+        html.theme-light #onboardingWizard {
+            background-color: #e9edea !important;
+            color: #18181b !important;
+        }
+        html.theme-light #onboardingWizard .ob-choice,
+        html.theme-light #onboardingWizard .ob-card {
+            background-color: #ffffff !important;
+            border-color: #d2d8d3 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+        }
+        #onboardingWizard .ob-choice.ob-selected {
+            border-color: #a3e635 !important;
+            background-color: rgba(163, 230, 53, 0.12) !important;
+            box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.5);
+        }
+        html.theme-light #onboardingWizard .ob-choice.ob-selected {
+            background-color: #f4fce3 !important;
+            border-color: #65a30d !important;
+            box-shadow: 0 0 0 1px #65a30d, 0 4px 12px rgba(101, 163, 13, 0.14) !important;
+        }
+        /* Brand-Consistent Native Range Slider (Onboarding) */
+        .ob-slider {
+            --slider-track-size: 0.5rem;
+            --slider-thumb-size: 1.5rem;
+            --slider-track-radius: 999px;
+            --slider-thumb-radius: 50%;
+            --slider-track-color: #27272a;
+            --slider-fill-color: #a3e635;
+            --slider-thumb-color: #a3e635;
+            --slider-direction: to right;
+            --attr-min: 0;
+            --attr-max: 100;
+            --control-value: 50;
+            --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+            appearance: none;
+            -webkit-appearance: none;
+            inline-size: 100%;
+            block-size: 2.5rem;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+        html.theme-light .ob-slider {
+            --slider-track-color: #cbd5e1;
+            --slider-fill-color: #65a30d;
+            --slider-thumb-color: #65a30d;
+        }
+        @supports not (opacity: progress(1, 0, 100)) {
+            .ob-slider {
+                --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+            }
+        }
+        .ob-slider::-webkit-slider-runnable-track {
+            block-size: var(--slider-track-size);
+            border: 0;
+            border-radius: var(--slider-track-radius);
+            background: linear-gradient(
+                var(--slider-direction),
+                var(--slider-fill-color) var(--slider-progress),
+                var(--slider-track-color) var(--slider-progress)
+            );
+        }
+        .ob-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            inline-size: var(--slider-thumb-size);
+            block-size: var(--slider-thumb-size);
+            margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+            border: 2px solid #090a0f;
+            border-radius: var(--slider-thumb-radius);
+            background: var(--slider-thumb-color);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+        html.theme-light .ob-slider::-webkit-slider-thumb {
+            border-color: #ffffff;
+        }
+        .ob-slider::-moz-range-track {
+            block-size: var(--slider-track-size);
+            border: 0;
+            border-radius: var(--slider-track-radius);
+            background: var(--slider-track-color);
+        }
+        .ob-slider::-moz-range-progress {
+            block-size: var(--slider-track-size);
+            border-radius: var(--slider-track-radius);
+            background: var(--slider-fill-color);
+        }
+        .ob-slider::-moz-range-thumb {
+            inline-size: var(--slider-thumb-size);
+            block-size: var(--slider-thumb-size);
+            border: 2px solid #090a0f;
+            border-radius: var(--slider-thumb-radius);
+            background: var(--slider-thumb-color);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+        html.theme-light .ob-slider::-moz-range-thumb {
+            border-color: #ffffff;
+        }
+        .ob-slider:focus-visible {
+            outline: 2px solid var(--slider-fill-color);
+            outline-offset: 4px;
+            border-radius: 0.5rem;
+        }
     </style>
     <script>
         (function(){
@@ -390,52 +503,52 @@
     </div>
 
     <!-- หน้ากรอกข้อมูลเริ่มต้นทีละขั้นสำหรับผู้ใช้ใหม่ (Onboarding Wizard) -->
-    <div id="onboardingWizard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle" class="hidden fixed inset-0 z-[95] bg-[#0b0c0e] flex flex-col overflow-y-auto overscroll-contain pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)]">
+    <div id="onboardingWizard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle-0" class="hidden fixed inset-0 z-[95] flex flex-col overflow-y-auto overscroll-contain pt-[max(env(safe-area-inset-top),20px)] pb-[max(env(safe-area-inset-bottom),24px)]">
         <div class="w-full max-w-md mx-auto flex-1 flex flex-col px-6">
-            <!-- Top Bar: Back + Progress + Optional Close -->
-            <div class="flex items-center gap-3 pt-1 pb-6">
-                <button type="button" id="obBackBtn" onclick="onboardingBack()" class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition flex-shrink-0" aria-label="ย้อนกลับ">
-                    <i class="ph-bold ph-arrow-left text-lg"></i>
+            <!-- Top Bar: Back + Progress + Skip / Close -->
+            <div class="flex items-center gap-3 pt-1 pb-5">
+                <button type="button" id="obBackBtn" onclick="onboardingBack()" class="ob-card w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition flex-shrink-0" aria-label="ย้อนกลับ">
+                    <i class="ph-bold ph-arrow-left text-lg" aria-hidden="true"></i>
                 </button>
-                <div class="flex-1 space-y-1.5">
+                <div class="flex-1 space-y-1.5 min-w-0">
                     <div class="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
-                        <div id="obProgressBar" class="h-full rounded-full bg-brand-500 transition-[width] duration-300" style="width: 14%;"></div>
+                        <div id="obProgressBar" class="h-full rounded-full bg-brand-500 transition-[width] duration-300" style="width: 13%;"></div>
                     </div>
                     <progress id="obProgressNative" class="sr-only" value="1" max="8"></progress>
-                    <div class="flex items-center justify-between text-[11px] text-slate-400">
-                        <span id="obStepLabel">ขั้นตอนที่ 1 จาก 7</span>
-                        <span class="text-brand-400 font-medium">PanHoon ปั้นหุ่น</span>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 gap-2">
+                        <span id="obStepLabel" class="truncate">ขั้นตอนที่ 1 จาก 7</span>
+                        <span class="text-brand-400 font-medium whitespace-nowrap">PanHoon ปั้นหุ่น</span>
                     </div>
                 </div>
-                <button type="button" id="obCancelBtn" hidden onclick="closeOnboardingWizard()" class="hidden px-3 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-white text-xs font-medium active:scale-95 transition flex-shrink-0">
+                <button type="button" id="obSkipBtn" onclick="skipOnboardingWizard()" class="ob-card px-3 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-white text-xs font-medium active:scale-95 transition flex-shrink-0">
+                    ข้าม
+                </button>
+                <button type="button" id="obCancelBtn" hidden onclick="closeOnboardingWizard()" class="ob-card hidden px-3 h-10 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-white text-xs font-medium active:scale-95 transition flex-shrink-0">
                     ปิด
                 </button>
             </div>
 
             <!-- Animated Step Container -->
-            <div id="obStepHost" class="flex-1 flex flex-col justify-center py-4">
+            <div id="obStepHost" class="flex-1 flex flex-col justify-center py-3">
                 <!-- Step 1: เพศ -->
                 <div data-ob-step="0" class="space-y-6">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400 text-3xl">
-                            <i class="ph-bold ph-user-focus"></i>
+                            <i class="ph-bold ph-user-focus" aria-hidden="true"></i>
                         </div>
-                        <h2 id="obTitle" tabindex="-1" class="text-2xl font-semibold text-white outline-none">เพศของคุณคืออะไร?</h2>
+                        <h2 id="obTitle-0" tabindex="-1" class="text-2xl font-semibold text-white outline-none">เพศของคุณคืออะไร?</h2>
                         <p class="text-xs text-slate-400">ใช้ในการคำนวณอัตราการเผาผลาญพื้นฐาน (BMR) ให้แม่นยำ</p>
                     </div>
                     <div class="grid grid-cols-2 gap-3.5 pt-2">
-                        <button type="button" data-ob-gender="male" onclick="selectOnboardingGender('male')" class="ob-choice p-6 rounded-3xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 flex flex-col items-center gap-3 active:scale-95 transition">
-                            <span class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 text-3xl"><i class="ph-bold ph-gender-male"></i></span>
+                        <button type="button" data-ob-gender="male" aria-pressed="false" onclick="selectOnboardingGender('male')" class="ob-choice relative p-6 rounded-3xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 flex flex-col items-center gap-3 active:scale-95 transition">
+                            <span class="ob-check hidden absolute top-3 right-3 w-6 h-6 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-xs"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            <span class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 text-3xl"><i class="ph-bold ph-gender-male" aria-hidden="true"></i></span>
                             <span class="text-base font-semibold text-white">ชาย</span>
                         </button>
-                        <button type="button" data-ob-gender="female" onclick="selectOnboardingGender('female')" class="ob-choice p-6 rounded-3xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 flex flex-col items-center gap-3 active:scale-95 transition">
-                            <span class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-3xl"><i class="ph-bold ph-gender-female"></i></span>
+                        <button type="button" data-ob-gender="female" aria-pressed="false" onclick="selectOnboardingGender('female')" class="ob-choice relative p-6 rounded-3xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 flex flex-col items-center gap-3 active:scale-95 transition">
+                            <span class="ob-check hidden absolute top-3 right-3 w-6 h-6 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-xs"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            <span class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-3xl"><i class="ph-bold ph-gender-female" aria-hidden="true"></i></span>
                             <span class="text-base font-semibold text-white">หญิง</span>
-                        </button>
-                    </div>
-                    <div class="text-center pt-1">
-                        <button type="button" onclick="skipOnboardingWizard()" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white underline underline-offset-4 transition">
-                            ข้ามไปลองใช้แอปก่อน (ตั้งค่าทีหลังได้)
                         </button>
                     </div>
                 </div>
@@ -444,19 +557,30 @@
                 <div data-ob-step="1" hidden class="hidden space-y-6">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-3xl">
-                            <i class="ph-bold ph-cake"></i>
+                            <i class="ph-bold ph-cake" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">คุณอายุเท่าไหร่?</h2>
+                        <h2 id="obTitle-1" tabindex="-1" class="text-2xl font-semibold text-white outline-none">คุณอายุเท่าไหร่?</h2>
                         <p class="text-xs text-slate-400">อายุมีผลต่ออัตราการเผาผลาญพลังงานต่อวัน</p>
                     </div>
-                    <div class="flex items-center justify-center gap-3 pt-2">
-                        <button type="button" onclick="nudgeOnboardingNumber('obAgeInput', -1, 12, 100)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="ลดอายุ">−</button>
-                        <div class="flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
-                            <label for="obAgeInput" class="sr-only">อายุ (ปี)</label>
-                            <input id="obAgeInput" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" class="w-24 bg-transparent text-center text-4xl font-bold text-white outline-none" placeholder="25">
-                            <span class="text-sm font-medium text-slate-400">ปี</span>
+                    <div class="space-y-4 pt-1">
+                        <div class="flex items-center justify-center gap-3">
+                            <button type="button" data-ob-nudge="obAgeInput" data-delta="-1" data-min="12" data-max="100" data-decimal="false" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="ลดอายุ">−</button>
+                            <div class="ob-card flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
+                                <label for="obAgeInput" class="sr-only">อายุ (ปี)</label>
+                                <input id="obAgeInput" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" class="w-24 bg-transparent text-center text-4xl font-bold text-white outline-none tabular-nums" placeholder="25">
+                                <span class="text-sm font-medium text-slate-400">ปี</span>
+                            </div>
+                            <button type="button" data-ob-nudge="obAgeInput" data-delta="1" data-min="12" data-max="100" data-decimal="false" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="เพิ่มอายุ">+</button>
                         </div>
-                        <button type="button" onclick="nudgeOnboardingNumber('obAgeInput', 1, 12, 100)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="เพิ่มอายุ">+</button>
+                        <div class="px-1 space-y-1">
+                            <label for="obAgeSlider" class="sr-only">เลื่อนเลือกอายุ</label>
+                            <input id="obAgeSlider" type="range" min="15" max="80" step="1" value="25" oninput="onOnboardingSliderInput('obAgeInput', this)" class="ob-slider">
+                            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums px-0.5">
+                                <span>15 ปี</span>
+                                <span>กดค้าง −/+ หรือเลื่อนปรับได้</span>
+                                <span>80 ปี</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -464,19 +588,30 @@
                 <div data-ob-step="2" hidden class="hidden space-y-6">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 text-3xl">
-                            <i class="ph-bold ph-ruler"></i>
+                            <i class="ph-bold ph-ruler" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">ส่วนสูงของคุณเท่าไหร่?</h2>
-                        <p class="text-xs text-slate-400">ระบุเป็นเซนติเมตร (cm) เพื่อคำนวณค่า BMR & BMI</p>
+                        <h2 id="obTitle-2" tabindex="-1" class="text-2xl font-semibold text-white outline-none">ส่วนสูงของคุณเท่าไหร่?</h2>
+                        <p class="text-xs text-slate-400">ระบุเป็นเซนติเมตร (ซม.) เพื่อคำนวณค่า BMR & BMI</p>
                     </div>
-                    <div class="flex items-center justify-center gap-3 pt-2">
-                        <button type="button" onclick="nudgeOnboardingNumber('obHeightInput', -1, 100, 250)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="ลดส่วนสูง">−</button>
-                        <div class="flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
-                            <label for="obHeightInput" class="sr-only">ส่วนสูง (เซนติเมตร)</label>
-                            <input id="obHeightInput" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" class="w-28 bg-transparent text-center text-4xl font-bold text-white outline-none" placeholder="170">
-                            <span class="text-sm font-medium text-slate-400">cm</span>
+                    <div class="space-y-4 pt-1">
+                        <div class="flex items-center justify-center gap-3">
+                            <button type="button" data-ob-nudge="obHeightInput" data-delta="-1" data-min="100" data-max="250" data-decimal="false" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="ลดส่วนสูง">−</button>
+                            <div class="ob-card flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
+                                <label for="obHeightInput" class="sr-only">ส่วนสูง (เซนติเมตร)</label>
+                                <input id="obHeightInput" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" class="w-28 bg-transparent text-center text-4xl font-bold text-white outline-none tabular-nums" placeholder="170">
+                                <span class="text-sm font-medium text-slate-400">ซม.</span>
+                            </div>
+                            <button type="button" data-ob-nudge="obHeightInput" data-delta="1" data-min="100" data-max="250" data-decimal="false" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="เพิ่มส่วนสูง">+</button>
                         </div>
-                        <button type="button" onclick="nudgeOnboardingNumber('obHeightInput', 1, 100, 250)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="เพิ่มส่วนสูง">+</button>
+                        <div class="px-1 space-y-1">
+                            <label for="obHeightSlider" class="sr-only">เลื่อนเลือกส่วนสูง</label>
+                            <input id="obHeightSlider" type="range" min="130" max="210" step="1" value="170" oninput="onOnboardingSliderInput('obHeightInput', this)" class="ob-slider">
+                            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums px-0.5">
+                                <span>130 ซม.</span>
+                                <span>เลื่อนหรือพิมพ์ได้</span>
+                                <span>210 ซม.</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -484,19 +619,30 @@
                 <div data-ob-step="3" hidden class="hidden space-y-6">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-3xl">
-                            <i class="ph-bold ph-scales"></i>
+                            <i class="ph-bold ph-scales" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">น้ำหนักปัจจุบันเท่าไหร่?</h2>
+                        <h2 id="obTitle-3" tabindex="-1" class="text-2xl font-semibold text-white outline-none">น้ำหนักปัจจุบันเท่าไหร่?</h2>
                         <p class="text-xs text-slate-400">ใส่ทศนิยมได้ เช่น 64.5 — จะบันทึกเป็นจุดเริ่มต้นในกราฟให้ด้วย</p>
                     </div>
-                    <div class="flex items-center justify-center gap-3 pt-2">
-                        <button type="button" onclick="nudgeOnboardingNumber('obWeightInput', -0.5, 25, 300, true)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="ลดน้ำหนัก">−</button>
-                        <div class="flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
-                            <label for="obWeightInput" class="sr-only">น้ำหนักปัจจุบัน (กิโลกรัม)</label>
-                            <input id="obWeightInput" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="w-28 bg-transparent text-center text-4xl font-bold text-white outline-none" placeholder="65">
-                            <span class="text-sm font-medium text-slate-400">kg</span>
+                    <div class="space-y-4 pt-1">
+                        <div class="flex items-center justify-center gap-3">
+                            <button type="button" data-ob-nudge="obWeightInput" data-delta="-0.5" data-min="25" data-max="300" data-decimal="true" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="ลดน้ำหนัก">−</button>
+                            <div class="ob-card flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
+                                <label for="obWeightInput" class="sr-only">น้ำหนักปัจจุบัน (กิโลกรัม)</label>
+                                <input id="obWeightInput" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="w-28 bg-transparent text-center text-4xl font-bold text-white outline-none tabular-nums" placeholder="68">
+                                <span class="text-sm font-medium text-slate-400">กก.</span>
+                            </div>
+                            <button type="button" data-ob-nudge="obWeightInput" data-delta="0.5" data-min="25" data-max="300" data-decimal="true" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="เพิ่มน้ำหนัก">+</button>
                         </div>
-                        <button type="button" onclick="nudgeOnboardingNumber('obWeightInput', 0.5, 25, 300, true)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="เพิ่มน้ำหนัก">+</button>
+                        <div class="px-1 space-y-1">
+                            <label for="obWeightSlider" class="sr-only">เลื่อนเลือกน้ำหนักปัจจุบัน</label>
+                            <input id="obWeightSlider" type="range" min="35" max="150" step="0.5" value="68" oninput="onOnboardingSliderInput('obWeightInput', this)" class="ob-slider">
+                            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums px-0.5">
+                                <span>35 กก.</span>
+                                <span>ปรับทีละ 0.5 กก.</span>
+                                <span>150 กก.</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -504,156 +650,236 @@
                 <div data-ob-step="4" hidden class="hidden space-y-6">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400 text-3xl">
-                            <i class="ph-bold ph-target"></i>
+                            <i class="ph-bold ph-target" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">น้ำหนักเป้าหมายของคุณ?</h2>
-                        <p class="text-xs text-slate-400">ใช้คำนวณระยะเวลาคาดการณ์และแนะนำแผนการกินที่เหมาะสม</p>
+                        <h2 id="obTitle-4" tabindex="-1" class="text-2xl font-semibold text-white outline-none">น้ำหนักเป้าหมายของคุณ?</h2>
+                        <p class="text-xs text-slate-400">ใช้คำนวณระยะเวลาคาดการณ์และคัดกรองแผนการกินที่ตรงเป้า</p>
                     </div>
-                    <div class="flex items-center justify-center gap-3 pt-2">
-                        <button type="button" onclick="nudgeOnboardingNumber('obTargetWeightInput', -0.5, 25, 300, true)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="ลดน้ำหนักเป้าหมาย">−</button>
-                        <div class="flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
-                            <label for="obTargetWeightInput" class="sr-only">น้ำหนักเป้าหมาย (กิโลกรัม)</label>
-                            <input id="obTargetWeightInput" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" oninput="updateOnboardingTargetHint()" class="w-28 bg-transparent text-center text-4xl font-bold text-brand-400 outline-none" placeholder="60">
-                            <span class="text-sm font-medium text-slate-400">kg</span>
+                    <div class="space-y-4 pt-1">
+                        <div class="flex items-center justify-center gap-3">
+                            <button type="button" data-ob-nudge="obTargetWeightInput" data-delta="-0.5" data-min="25" data-max="300" data-decimal="true" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="ลดน้ำหนักเป้าหมาย">−</button>
+                            <div class="ob-card flex items-baseline gap-2 px-5 py-3 rounded-3xl bg-zinc-900/90 border border-zinc-800 focus-within:border-brand-500">
+                                <label for="obTargetWeightInput" class="sr-only">น้ำหนักเป้าหมาย (กิโลกรัม)</label>
+                                <input id="obTargetWeightInput" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" class="w-28 bg-transparent text-center text-4xl font-bold text-brand-400 outline-none tabular-nums" placeholder="63">
+                                <span class="text-sm font-medium text-slate-400">กก.</span>
+                            </div>
+                            <button type="button" data-ob-nudge="obTargetWeightInput" data-delta="0.5" data-min="25" data-max="300" data-decimal="true" class="ob-card w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition flex-shrink-0" aria-label="เพิ่มน้ำหนักเป้าหมาย">+</button>
                         </div>
-                        <button type="button" onclick="nudgeOnboardingNumber('obTargetWeightInput', 0.5, 25, 300, true)" class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white text-xl font-bold active:scale-95 transition" aria-label="เพิ่มน้ำหนักเป้าหมาย">+</button>
+                        <div class="px-1 space-y-1">
+                            <label for="obTargetWeightSlider" class="sr-only">เลื่อนเลือกน้ำหนักเป้าหมาย</label>
+                            <input id="obTargetWeightSlider" type="range" min="35" max="150" step="0.5" value="63" oninput="onOnboardingSliderInput('obTargetWeightInput', this)" class="ob-slider">
+                            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums px-0.5">
+                                <span>35 กก.</span>
+                                <span>เลื่อนหรือพิมพ์ได้</span>
+                                <span>150 กก.</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-center">
+                            <span id="obTargetWeightHint" class="hidden px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/30 text-xs text-brand-400 font-medium tabular-nums"></span>
+                        </div>
                     </div>
-                    <div id="obTargetWeightHint" class="text-center text-xs text-brand-400 font-medium min-h-[1.25rem]"></div>
                 </div>
 
                 <!-- Step 6: จำนวนวันที่ออกกำลังกาย -->
                 <div data-ob-step="5" hidden class="hidden space-y-5">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 text-3xl">
-                            <i class="ph-bold ph-barbell"></i>
+                            <i class="ph-bold ph-barbell" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">ออกกำลังกายกี่วัน/สัปดาห์?</h2>
+                        <h2 id="obTitle-5" tabindex="-1" class="text-2xl font-semibold text-white outline-none">ออกกำลังกายกี่วัน/สัปดาห์?</h2>
                         <p class="text-xs text-slate-400">ใช้คำนวณพลังงานที่ใช้จริงต่อวัน (TDEE)</p>
                     </div>
                     <div class="space-y-2.5">
-                        <button type="button" data-ob-activity="1.2" onclick="selectOnboardingActivity(1.2)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                        <button type="button" data-ob-activity="1.2" aria-pressed="false" onclick="selectOnboardingActivity(1.2)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">แทบไม่ออกกำลังกาย</div>
                                 <div class="text-[11px] text-slate-400">นั่งทำงานอยู่กับที่ เดินน้อย (0 วัน/สัปดาห์)</div>
                             </div>
-                            <span class="text-xs font-semibold text-slate-500">1.2x</span>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-xs font-semibold text-slate-500 tabular-nums">1.2x</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-activity="1.375" onclick="selectOnboardingActivity(1.375)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                        <button type="button" data-ob-activity="1.375" aria-pressed="false" onclick="selectOnboardingActivity(1.375)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">ออกกำลังกายเบา ๆ 1–3 วัน/สัปดาห์</div>
                                 <div class="text-[11px] text-slate-400">เดินเร็ว วิ่งเบา ๆ หรือเวท 1–3 วัน</div>
                             </div>
-                            <span class="text-xs font-semibold text-brand-400">แนะนำ</span>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-xs font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-activity="1.55" onclick="selectOnboardingActivity(1.55)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                        <button type="button" data-ob-activity="1.55" aria-pressed="false" onclick="selectOnboardingActivity(1.55)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">ออกกำลังกายปานกลาง 3–5 วัน/สัปดาห์</div>
                                 <div class="text-[11px] text-slate-400">เวทเทรนนิ่ง / คาร์ดิโอสม่ำเสมอ</div>
                             </div>
-                            <span class="text-xs font-semibold text-slate-500">1.55x</span>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-xs font-semibold text-slate-500 tabular-nums">1.55x</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-activity="1.725" onclick="selectOnboardingActivity(1.725)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                        <button type="button" data-ob-activity="1.725" aria-pressed="false" onclick="selectOnboardingActivity(1.725)" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">ออกกำลังกายหนัก 6–7 วัน/สัปดาห์</div>
                                 <div class="text-[11px] text-slate-400">ซ้อมหนักเกือบทุกวัน หรือใช้แรงงานทั้งวัน</div>
                             </div>
-                            <span class="text-xs font-semibold text-slate-500">1.725x</span>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-xs font-semibold text-slate-500 tabular-nums">1.725x</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Step 7: เป้าหมายการกิน -->
+                <!-- Step 7: เลือกจังหวะเป้าหมาย (กรองเฉพาะตัวเลือกที่ตรงกับทิศทางของน้ำหนักเป้าหมาย) -->
                 <div data-ob-step="6" hidden class="hidden space-y-5">
                     <div class="space-y-2 text-center">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400 text-3xl">
-                            <i class="ph-bold ph-flame"></i>
+                            <i class="ph-bold ph-flame" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">เลือกจังหวะเป้าหมายของคุณ</h2>
-                        <p class="text-xs text-slate-400">ปรับความเร็วในการลดหรือเพิ่มน้ำหนักตามความสบายใจ</p>
+                        <h2 id="obTitle-6" tabindex="-1" class="text-2xl font-semibold text-white outline-none">เลือกจังหวะเป้าหมายของคุณ</h2>
+                        <p id="obGoalSubtitle" class="text-xs text-slate-400">ปรับความเร็วในการลดหรือเพิ่มน้ำหนักตามความสบายใจ</p>
                     </div>
-                    <div class="space-y-2">
-                        <button type="button" data-ob-goal="lose_chill" onclick="selectOnboardingGoal('lose_chill')" class="ob-choice w-full p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
+                    <div class="space-y-2.5">
+                        <button type="button" data-ob-goal="lose_chill" aria-pressed="false" onclick="selectOnboardingGoal('lose_chill')" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">ลดแบบสบาย ๆ</div>
-                                <div class="text-[11px] text-slate-400">ลด ~0.25 kg/สัปดาห์ (-250 kcal/วัน)</div>
+                                <div class="text-[11px] text-slate-400">ลด ~0.25 กก./สัปดาห์ (-250 kcal/วัน)</div>
                             </div>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="ob-rec-badge hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[10px] font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-goal="lose_standard" onclick="selectOnboardingGoal('lose_standard')" class="ob-choice w-full p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
+                        <button type="button" data-ob-goal="lose_standard" aria-pressed="false" onclick="selectOnboardingGoal('lose_standard')" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">ลดน้ำหนักมาตรฐาน</div>
-                                <div class="text-[11px] text-slate-400">ลด ~0.5 kg/สัปดาห์ (-500 kcal/วัน)</div>
+                                <div class="text-[11px] text-slate-400">ลด ~0.5 กก./สัปดาห์ (-500 kcal/วัน)</div>
                             </div>
-                            <span class="text-[11px] font-semibold text-brand-400">นิยม</span>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="ob-rec-badge hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[10px] font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-goal="lose_fast" onclick="selectOnboardingGoal('lose_fast')" class="ob-choice w-full p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
+                        <button type="button" data-ob-goal="lose_fast" aria-pressed="false" onclick="selectOnboardingGoal('lose_fast')" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">ลดน้ำหนักเร่งด่วน</div>
-                                <div class="text-[11px] text-slate-400">ลด ~0.75 kg/สัปดาห์ (-750 kcal/วัน)</div>
+                                <div class="text-[11px] text-slate-400">ลด ~0.75 กก./สัปดาห์ (-750 kcal/วัน)</div>
                             </div>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="ob-rec-badge hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[10px] font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-goal="maintain" onclick="selectOnboardingGoal('maintain')" class="ob-choice w-full p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
+                        <button type="button" data-ob-goal="maintain" aria-pressed="false" onclick="selectOnboardingGoal('maintain')" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">รักษาน้ำหนักคงที่</div>
                                 <div class="text-[11px] text-slate-400">ทานเท่าค่า TDEE เพื่อคงหุ่นและสุขภาพ</div>
                             </div>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="ob-rec-badge hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[10px] font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-goal="gain_lean" onclick="selectOnboardingGoal('gain_lean')" class="ob-choice w-full p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
+                        <button type="button" data-ob-goal="gain_lean" aria-pressed="false" onclick="selectOnboardingGoal('gain_lean')" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">เพิ่มน้ำหนัก / สร้างกล้ามเนื้อ</div>
-                                <div class="text-[11px] text-slate-400">เพิ่ม ~0.3 kg/สัปดาห์ (+300 kcal/วัน)</div>
+                                <div class="text-[11px] text-slate-400">เพิ่ม ~0.3 กก./สัปดาห์ (+300 kcal/วัน)</div>
                             </div>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="ob-rec-badge hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[10px] font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
                         </button>
-                        <button type="button" data-ob-goal="gain_fast" onclick="selectOnboardingGoal('gain_fast')" class="ob-choice w-full p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
+                        <button type="button" data-ob-goal="gain_fast" aria-pressed="false" onclick="selectOnboardingGoal('gain_fast')" class="ob-choice w-full p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition">
                             <div>
                                 <div class="text-sm font-semibold text-white">เพิ่มน้ำหนักแบบ Bulk</div>
-                                <div class="text-[11px] text-slate-400">เพิ่ม ~0.5 kg/สัปดาห์ (+500 kcal/วัน)</div>
+                                <div class="text-[11px] text-slate-400">เพิ่ม ~0.5 กก./สัปดาห์ (+500 kcal/วัน)</div>
                             </div>
+                            <span class="flex items-center gap-2 flex-shrink-0">
+                                <span class="ob-rec-badge hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[10px] font-semibold text-brand-400">แนะนำ</span>
+                                <span class="ob-check hidden w-5 h-5 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center text-[10px]"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <button type="button" onclick="goToOnboardingStep(4, -1)" class="text-xs text-slate-400 hover:text-white underline underline-offset-4 py-1 transition">
+                            เปลี่ยนน้ำหนักเป้าหมาย
                         </button>
                     </div>
                 </div>
 
-                <!-- Step 8: หน้าสรุปแผนส่วนตัว -->
-                <div data-ob-step="7" hidden class="hidden space-y-5">
-                    <div class="space-y-2 text-center">
-                        <div class="w-14 h-14 mx-auto rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-3xl">
-                            <i class="ph-bold ph-check-circle"></i>
+                <!-- Step 8: หน้าสรุปแผนส่วนตัวครบวงจร -->
+                <div data-ob-step="7" hidden class="hidden space-y-4">
+                    <div class="space-y-1.5 text-center">
+                        <div class="w-12 h-12 mx-auto rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+                            <i class="ph-bold ph-check-circle" aria-hidden="true"></i>
                         </div>
-                        <h2 tabindex="-1" class="text-2xl font-semibold text-white outline-none">แผนส่วนตัวของคุณพร้อมแล้ว</h2>
-                        <p class="text-xs text-slate-400">คำนวณด้วยสูตร Mifflin-St Jeor — แก้ไขภายหลังได้ตลอดในหน้าตั้งค่า</p>
+                        <h2 id="obTitle-7" tabindex="-1" class="text-2xl font-semibold text-white outline-none">แผนส่วนตัวของคุณพร้อมแล้ว</h2>
+                        <p class="text-xs text-slate-400">คำนวณด้วยสูตร Mifflin-St Jeor — ปรับได้ตลอดในหน้าตั้งค่า</p>
                     </div>
 
-                    <div class="p-5 rounded-3xl bg-zinc-900/90 border border-brand-500/40 text-center space-y-1.5">
-                        <div class="text-xs font-medium text-brand-400">เป้าหมายแคลอรี่ต่อวัน</div>
-                        <div id="obSumCalories" class="text-4xl font-bold text-white">1,800 kcal</div>
-                        <div id="obSumProjection" class="text-xs text-slate-300 pt-1"></div>
+                    <!-- Hero Calorie + Macros Card -->
+                    <div class="ob-card p-5 rounded-3xl bg-zinc-900/90 border border-brand-500/40 text-center space-y-3">
+                        <div class="space-y-1">
+                            <div class="text-xs font-medium text-brand-400">เป้าหมายแคลอรี่ต่อวัน</div>
+                            <div id="obSumCalories" class="text-4xl font-bold text-white tabular-nums">1,800 kcal</div>
+                            <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                                <span id="obSumEtaBadge" class="hidden px-2.5 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-[11px] font-semibold text-brand-400"></span>
+                            </div>
+                            <div id="obSumProjection" class="text-xs text-slate-300"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-800/80 text-center">
+                            <div>
+                                <div class="text-[11px] text-slate-400">โปรตีน</div>
+                                <div id="obSumProtein" class="text-base font-semibold text-brand-400 tabular-nums">135g</div>
+                            </div>
+                            <div class="border-x border-zinc-800/80">
+                                <div class="text-[11px] text-slate-400">คาร์บ</div>
+                                <div id="obSumCarbs" class="text-base font-semibold text-amber-400 tabular-nums">203g</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-slate-400">ไขมัน</div>
+                                <div id="obSumFat" class="text-base font-semibold text-rose-400 tabular-nums">50g</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2.5 text-center">
-                        <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                            <div class="text-[11px] text-slate-400">BMR</div>
-                            <div id="obSumBmr" class="text-sm font-semibold text-white mt-0.5">1,650</div>
-                            <div class="text-[10px] text-slate-500">kcal/วัน</div>
+                    <!-- 4-Card Health Metrics Grid -->
+                    <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="ob-card p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                            <div class="text-[11px] text-slate-400">BMI</div>
+                            <div id="obSumBmi" class="text-base font-semibold text-white mt-0.5 tabular-nums">22.9</div>
+                            <div id="obSumBmiStatus" class="text-[10px] text-emerald-400 font-medium">สมส่วน</div>
                         </div>
-                        <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                            <div class="text-[11px] text-slate-400">TDEE</div>
-                            <div id="obSumTdee" class="text-sm font-semibold text-white mt-0.5">2,260</div>
-                            <div class="text-[10px] text-slate-500">kcal/วัน</div>
-                        </div>
-                        <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                            <div class="text-[11px] text-slate-400">โปรตีนแนะนำ</div>
-                            <div id="obSumProtein" class="text-sm font-semibold text-brand-400 mt-0.5">135g</div>
+                        <div class="ob-card p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                            <div class="text-[11px] text-slate-400">เป้าน้ำดื่ม</div>
+                            <div id="obSumWater" class="text-base font-semibold text-sky-400 mt-0.5 tabular-nums">2,300 ml</div>
                             <div class="text-[10px] text-slate-500">ต่อวัน</div>
+                        </div>
+                        <div class="ob-card p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                            <div class="text-[11px] text-slate-400">BMR (พื้นฐาน)</div>
+                            <div id="obSumBmr" class="text-base font-semibold text-white mt-0.5 tabular-nums">1,650</div>
+                            <div class="text-[10px] text-slate-500">kcal/วัน</div>
+                        </div>
+                        <div class="ob-card p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                            <div class="text-[11px] text-slate-400">TDEE (เผาผลาญจริง)</div>
+                            <div id="obSumTdee" class="text-base font-semibold text-white mt-0.5 tabular-nums">2,260</div>
+                            <div class="text-[10px] text-slate-500">kcal/วัน</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Inline Error + Bottom CTA -->
-            <div class="pt-4 space-y-3">
+            <!-- Inline Error + Choice Hint + Bottom CTA -->
+            <div class="pt-3 space-y-2.5">
                 <div id="obErrorMsg" role="status" aria-live="polite" class="hidden text-center text-xs text-rose-400 font-medium"></div>
-                <button type="button" id="obNextBtn" onclick="onboardingNext()" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition shadow-lg">
+                <p id="obChoiceHint" class="text-center text-xs text-slate-400 py-2">แตะตัวเลือกด้านบนเพื่อไปต่อ</p>
+                <button type="button" id="obNextBtn" hidden onclick="onboardingNext()" class="hidden w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition shadow-lg">
                     <span id="obNextBtnText">ถัดไป</span>
-                    <i id="obNextBtnIcon" class="ph-bold ph-arrow-right text-base"></i>
+                    <i id="obNextBtnIcon" class="ph-bold ph-arrow-right text-base" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -3766,6 +3992,7 @@
             if (savedConfig) config = JSON.parse(savedConfig);
             initAdminPanel();
             initEscapeModalHandler();
+            initNoZoomGuard();
             authReady = initAuth();
             authReady.then(pullSync);
 
@@ -3815,6 +4042,20 @@
 
         function prefersReducedMotion() {
             return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        function initNoZoomGuard() {
+            if (window.__noZoomBound) return;
+            window.__noZoomBound = true;
+            ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+                document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+            });
+            document.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length > 1) e.preventDefault();
+            }, { passive: false });
+            document.addEventListener('wheel', (e) => {
+                if (e.ctrlKey) e.preventDefault();
+            }, { passive: false });
         }
 
         function initEscapeModalHandler() {
@@ -6595,18 +6836,33 @@ ${lines.join('\n')}
         // ==========================================
         const OB_TOTAL_QUESTIONS = 7;
         const OB_SUMMARY_STEP = 7;
+        const OB_SLIDER_CONFIG = {
+            obAgeInput: { sliderId: 'obAgeSlider', unit: 'ปี', min: 12, max: 100, decimal: false },
+            obHeightInput: { sliderId: 'obHeightSlider', unit: 'ซม.', min: 100, max: 250, decimal: false },
+            obWeightInput: { sliderId: 'obWeightSlider', unit: 'กก.', min: 25, max: 300, decimal: true },
+            obTargetWeightInput: { sliderId: 'obTargetWeightSlider', unit: 'กก.', min: 25, max: 300, decimal: true }
+        };
+        const OB_GOAL_SUBTITLES = {
+            lose: (diff) => `เป้าหมายลด ${diff.toFixed(1)} กก. — เลือกความเร็วที่เหมาะกับคุณ`,
+            gain: (diff) => `เป้าหมายเพิ่ม ${diff.toFixed(1)} กก. — เลือกความเร็วที่เหมาะกับคุณ`,
+            maintain: () => 'น้ำหนักปัจจุบันใกล้เคียงเป้าหมาย — เลือกแนวทางที่ต้องการ'
+        };
         let obStep = 0;
         let obOpen = false;
         let obAnimating = false;
+        let obAllowCancel = false;
         let obAutoAdvanceTimer = null;
+        let obTargetWeightTouched = false;
+        let obLastAutoBaseWeight = null;
+        let obNumericEdited = { age: false, height: false, weight: false };
         let obDraft = {
             gender: '',
             age: '',
             height: '',
             weight: '',
             targetWeight: '',
-            activity: 1.375,
-            goalMode: 'lose_standard'
+            activity: null,
+            goalMode: null
         };
 
         function readStoredProfile() {
@@ -6628,38 +6884,117 @@ ${lines.join('\n')}
             }
         }
 
+        function syncOnboardingSliderVisual(slider, unit) {
+            if (!slider) return;
+            const min = Number(slider.min) || 0;
+            const max = Number(slider.max) || 100;
+            const val = Number(slider.value);
+            const clamped = Number.isFinite(val) ? Math.min(max, Math.max(min, val)) : min;
+            slider.style.setProperty('--attr-min', String(min));
+            slider.style.setProperty('--attr-max', String(max));
+            slider.style.setProperty('--control-value', String(clamped));
+            if (unit) slider.setAttribute('aria-valuetext', `${clamped} ${unit}`);
+        }
+
+        function syncOnboardingSliderFromInput(inputId) {
+            const cfg = OB_SLIDER_CONFIG[inputId];
+            if (!cfg) return;
+            const input = document.getElementById(inputId);
+            const slider = document.getElementById(cfg.sliderId);
+            if (!input || !slider) return;
+            const raw = String(input.value || '').trim().replace(',', '.');
+            const num = Number(raw);
+            if (Number.isFinite(num) && raw !== '') {
+                const sMin = Number(slider.min) || cfg.min;
+                const sMax = Number(slider.max) || cfg.max;
+                slider.value = String(Math.min(sMax, Math.max(sMin, num)));
+            }
+            syncOnboardingSliderVisual(slider, cfg.unit);
+        }
+
+        function onOnboardingSliderInput(inputId, sliderEl) {
+            const cfg = OB_SLIDER_CONFIG[inputId];
+            const input = document.getElementById(inputId);
+            if (!cfg || !input || !sliderEl) return;
+            const num = Number(sliderEl.value);
+            input.value = cfg.decimal ? String(Math.round(num * 10) / 10) : String(Math.round(num));
+            syncOnboardingSliderVisual(sliderEl, cfg.unit);
+            setOnboardingError('');
+            if (inputId === 'obAgeInput') obNumericEdited.age = true;
+            if (inputId === 'obHeightInput') obNumericEdited.height = true;
+            if (inputId === 'obWeightInput') obNumericEdited.weight = true;
+            if (inputId === 'obTargetWeightInput') {
+                obTargetWeightTouched = true;
+                updateOnboardingTargetHint();
+            }
+        }
+
         function syncOnboardingChoiceStyles() {
-            const activeClasses = ['border-brand-500', 'bg-brand-500/10', 'ring-1', 'ring-brand-500/50'];
             document.querySelectorAll('#onboardingWizard [data-ob-gender]').forEach(btn => {
                 const on = btn.dataset.obGender === obDraft.gender;
-                activeClasses.forEach(c => btn.classList.toggle(c, on));
+                btn.classList.toggle('ob-selected', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                const chk = btn.querySelector('.ob-check');
+                if (chk) chk.classList.toggle('hidden', !on);
             });
             document.querySelectorAll('#onboardingWizard [data-ob-activity]').forEach(btn => {
-                const on = Number(btn.dataset.obActivity) === Number(obDraft.activity);
-                activeClasses.forEach(c => btn.classList.toggle(c, on));
+                const on = obDraft.activity !== null && Number(btn.dataset.obActivity) === Number(obDraft.activity);
+                btn.classList.toggle('ob-selected', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                const chk = btn.querySelector('.ob-check');
+                if (chk) chk.classList.toggle('hidden', !on);
             });
             document.querySelectorAll('#onboardingWizard [data-ob-goal]').forEach(btn => {
-                const on = btn.dataset.obGoal === obDraft.goalMode;
-                activeClasses.forEach(c => btn.classList.toggle(c, on));
+                const on = !!obDraft.goalMode && btn.dataset.obGoal === obDraft.goalMode;
+                btn.classList.toggle('ob-selected', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                const chk = btn.querySelector('.ob-check');
+                if (chk) chk.classList.toggle('hidden', !on);
             });
+        }
+
+        function prepareOnboardingGoalStep() {
+            const api = window.PanHoonOnboarding;
+            if (!api) return;
+            const opts = api.getGoalOptionsForDirection(obDraft.weight, obDraft.targetWeight);
+            const subtitleEl = document.getElementById('obGoalSubtitle');
+            if (subtitleEl) {
+                const diff = Math.abs((Number(obDraft.weight) || 0) - (Number(obDraft.targetWeight) || 0));
+                subtitleEl.textContent = (OB_GOAL_SUBTITLES[opts.direction] || OB_GOAL_SUBTITLES.lose)(diff);
+            }
+            if (obDraft.goalMode && !opts.allowedModes.includes(obDraft.goalMode)) {
+                obDraft.goalMode = null;
+            }
+            document.querySelectorAll('#onboardingWizard [data-ob-goal]').forEach(btn => {
+                const mode = btn.dataset.obGoal;
+                const allowed = opts.allowedModes.includes(mode);
+                btn.classList.toggle('hidden', !allowed);
+                btn.hidden = !allowed;
+                const badge = btn.querySelector('.ob-rec-badge');
+                if (badge) badge.classList.toggle('hidden', mode !== opts.recommendedMode);
+            });
+            syncOnboardingChoiceStyles();
         }
 
         function updateOnboardingTargetHint() {
             const hintEl = document.getElementById('obTargetWeightHint');
             if (!hintEl) return;
             const w = Number(obDraft.weight);
-            const tw = Number(document.getElementById('obTargetWeightInput')?.value);
-            if (!Number.isFinite(w) || !Number.isFinite(tw) || tw < 25 || tw > 300) {
+            const rawTw = String(document.getElementById('obTargetWeightInput')?.value || '').trim().replace(',', '.');
+            const tw = Number(rawTw);
+            if (!Number.isFinite(w) || !Number.isFinite(tw) || rawTw === '' || tw < 25 || tw > 300) {
                 hintEl.textContent = '';
+                hintEl.classList.add('hidden');
                 return;
             }
+            hintEl.classList.remove('hidden');
             const diff = tw - w;
             if (Math.abs(diff) < 0.5) {
                 hintEl.textContent = 'เป้าหมาย: รักษาน้ำหนักให้คงที่';
             } else if (diff < 0) {
-                hintEl.textContent = `เป้าหมาย: ลดลง ${Math.abs(diff).toFixed(1)} kg จาก ${w} kg`;
+                hintEl.textContent = `เป้าหมาย: ลดลง ${Math.abs(diff).toFixed(1)} กก. จาก ${w.toFixed(1)} กก.`;
             } else {
-                hintEl.textContent = `เป้าหมาย: เพิ่มขึ้น ${diff.toFixed(1)} kg จาก ${w} kg`;
+                hintEl.textContent = `เป้าหมาย: เพิ่มขึ้น ${diff.toFixed(1)} กก. จาก ${w.toFixed(1)} กก.`;
             }
         }
 
@@ -6667,24 +7002,81 @@ ${lines.join('\n')}
             const input = document.getElementById(inputId);
             if (!input) return;
             const fallback = inputId === 'obAgeInput' ? 25 : (inputId === 'obHeightInput' ? 170 : 65);
-            const cur = parseFloat(input.value);
+            const raw = String(input.value || '').trim().replace(',', '.');
+            const cur = parseFloat(raw);
             const base = Number.isFinite(cur) ? cur : fallback;
             const next = Math.min(max, Math.max(min, base + delta));
             input.value = allowDecimal ? String(Math.round(next * 10) / 10) : String(Math.round(next));
             setOnboardingError('');
-            if (inputId === 'obTargetWeightInput') updateOnboardingTargetHint();
+            if (inputId === 'obAgeInput') obNumericEdited.age = true;
+            if (inputId === 'obHeightInput') obNumericEdited.height = true;
+            if (inputId === 'obWeightInput') obNumericEdited.weight = true;
+            syncOnboardingSliderFromInput(inputId);
+            if (inputId === 'obTargetWeightInput') {
+                obTargetWeightTouched = true;
+                updateOnboardingTargetHint();
+            }
+        }
+
+        function bindOnboardingNudgeButtons() {
+            if (window.__obNudgeBound) return;
+            window.__obNudgeBound = true;
+            document.querySelectorAll('#onboardingWizard [data-ob-nudge]').forEach(btn => {
+                const inputId = btn.dataset.obNudge;
+                const delta = Number(btn.dataset.delta);
+                const min = Number(btn.dataset.min);
+                const max = Number(btn.dataset.max);
+                const allowDecimal = btn.dataset.decimal === 'true';
+                let holdTimeout = null;
+                let holdInterval = null;
+                const fire = () => nudgeOnboardingNumber(inputId, delta, min, max, allowDecimal);
+                const stopHold = () => {
+                    clearTimeout(holdTimeout);
+                    clearInterval(holdInterval);
+                    holdTimeout = null;
+                    holdInterval = null;
+                };
+                btn.addEventListener('pointerdown', (e) => {
+                    if (e.button && e.button !== 0) return;
+                    e.preventDefault();
+                    stopHold();
+                    fire();
+                    holdTimeout = setTimeout(() => {
+                        holdInterval = setInterval(fire, 75);
+                    }, 380);
+                });
+                ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, stopHold));
+                btn.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        fire();
+                    }
+                });
+            });
+        }
+
+        function stepHasSelection(step) {
+            if (step === 0) return !!obDraft.gender;
+            if (step === 5) return obDraft.activity !== null && obDraft.activity !== '';
+            if (step === 6) return !!obDraft.goalMode;
+            return true;
         }
 
         function renderOnboardingChrome() {
+            const root = document.getElementById('onboardingWizard');
             const stepNum = Math.min(obStep + 1, OB_TOTAL_QUESTIONS);
             const pct = Math.round(((obStep + 1) / (OB_SUMMARY_STEP + 1)) * 100);
             const bar = document.getElementById('obProgressBar');
             const nativeProg = document.getElementById('obProgressNative');
             const label = document.getElementById('obStepLabel');
             const backBtn = document.getElementById('obBackBtn');
+            const skipBtn = document.getElementById('obSkipBtn');
+            const nextBtn = document.getElementById('obNextBtn');
+            const choiceHint = document.getElementById('obChoiceHint');
             const nextText = document.getElementById('obNextBtnText');
             const nextIcon = document.getElementById('obNextBtnIcon');
 
+            if (root) root.setAttribute('aria-labelledby', `obTitle-${obStep}`);
             if (bar) bar.style.width = `${pct}%`;
             if (nativeProg) nativeProg.value = obStep + 1;
             if (label) label.textContent = obStep === OB_SUMMARY_STEP ? 'สรุปแผนของคุณ' : `ขั้นตอนที่ ${stepNum} จาก ${OB_TOTAL_QUESTIONS}`;
@@ -6692,6 +7084,22 @@ ${lines.join('\n')}
                 backBtn.disabled = obStep === 0;
                 backBtn.classList.toggle('opacity-30', obStep === 0);
                 backBtn.classList.toggle('pointer-events-none', obStep === 0);
+            }
+            if (skipBtn) {
+                const hideSkip = obAllowCancel || obStep === OB_SUMMARY_STEP;
+                skipBtn.classList.toggle('hidden', hideSkip);
+                skipBtn.hidden = hideSkip;
+            }
+            const isChoiceStep = obStep === 0 || obStep === 5 || obStep === 6;
+            const showNext = !isChoiceStep || stepHasSelection(obStep);
+            if (nextBtn) {
+                nextBtn.classList.toggle('hidden', !showNext);
+                nextBtn.hidden = !showNext;
+            }
+            if (choiceHint) {
+                const showHint = isChoiceStep && !showNext;
+                choiceHint.classList.toggle('hidden', !showHint);
+                choiceHint.hidden = !showHint;
             }
             if (nextText && nextIcon) {
                 if (obStep === OB_SUMMARY_STEP) {
@@ -6708,23 +7116,63 @@ ${lines.join('\n')}
         function renderOnboardingSummary() {
             const api = window.PanHoonOnboarding;
             if (!api) return;
-            const plan = api.computeOnboardingPlan(obDraft);
+            const plan = api.computeOnboardingPlan({
+                ...obDraft,
+                goalMode: obDraft.goalMode || api.suggestGoalMode(obDraft.weight, obDraft.targetWeight)
+            });
             const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
             set('obSumCalories', `${plan.targetDailyCalories.toLocaleString()} kcal`);
             set('obSumProjection', plan.projectionText);
             set('obSumBmr', plan.bmr.toLocaleString());
             set('obSumTdee', plan.tdee.toLocaleString());
             set('obSumProtein', `${plan.proteinGoal}g`);
+            set('obSumCarbs', `${plan.carbsGoal}g`);
+            set('obSumFat', `${plan.fatGoal}g`);
+            set('obSumBmi', plan.bmi.toFixed(1));
+            set('obSumBmiStatus', plan.bmiStatus);
+            set('obSumWater', `${plan.waterGoalMl.toLocaleString()} ml`);
+            const etaEl = document.getElementById('obSumEtaBadge');
+            if (etaEl) {
+                if (plan.projectedDateLabel) {
+                    etaEl.textContent = plan.projectedDateLabel;
+                    etaEl.classList.remove('hidden');
+                } else {
+                    etaEl.textContent = '';
+                    etaEl.classList.add('hidden');
+                }
+            }
         }
 
         function focusOnboardingStep(stepEl) {
             if (!stepEl) return;
-            const input = stepEl.querySelector('input');
-            if (input) {
-                setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 180);
-            } else {
-                const heading = stepEl.querySelector('h2');
-                if (heading) setTimeout(() => { try { heading.focus({ preventScroll: true }); } catch (e) {} }, 180);
+            const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            const input = isFinePointer ? stepEl.querySelector('input[type="text"]') : null;
+            const target = input || stepEl.querySelector('h2');
+            if (target) {
+                try { target.focus({ preventScroll: true }); } catch (e) {}
+            }
+        }
+
+        function applyGenderSmartDefaults(gender) {
+            const hDefault = gender === 'female' ? 160 : 170;
+            const wDefault = gender === 'female' ? 54 : 68;
+            if (!obNumericEdited.age && !obDraft.age) {
+                obDraft.age = 25;
+                const el = document.getElementById('obAgeInput');
+                if (el) el.value = '25';
+                syncOnboardingSliderFromInput('obAgeInput');
+            }
+            if (!obNumericEdited.height) {
+                obDraft.height = hDefault;
+                const el = document.getElementById('obHeightInput');
+                if (el) el.value = String(hDefault);
+                syncOnboardingSliderFromInput('obHeightInput');
+            }
+            if (!obNumericEdited.weight) {
+                obDraft.weight = wDefault;
+                const el = document.getElementById('obWeightInput');
+                if (el) el.value = String(wDefault);
+                syncOnboardingSliderFromInput('obWeightInput');
             }
         }
 
@@ -6739,16 +7187,22 @@ ${lines.join('\n')}
 
             if (nextStep === 4) {
                 const twInput = document.getElementById('obTargetWeightInput');
-                if (twInput && !twInput.value && obDraft.weight) {
-                    twInput.value = String(obDraft.weight);
+                if (twInput && (!obTargetWeightTouched || obLastAutoBaseWeight !== obDraft.weight)) {
+                    const baseW = Number(obDraft.weight) || 65;
+                    const autoTarget = baseW > 55 ? Math.round((baseW - 5) * 10) / 10 : baseW;
+                    twInput.value = String(autoTarget);
+                    obLastAutoBaseWeight = obDraft.weight;
+                    syncOnboardingSliderFromInput('obTargetWeightInput');
                 }
                 updateOnboardingTargetHint();
+            }
+            if (nextStep === 6) {
+                prepareOnboardingGoalStep();
             }
             if (nextStep === OB_SUMMARY_STEP) {
                 renderOnboardingSummary();
             }
 
-            const prevStep = obStep;
             obStep = nextStep;
             renderOnboardingChrome();
 
@@ -6765,12 +7219,13 @@ ${lines.join('\n')}
             }
 
             obAnimating = true;
-            const outX = direction >= 0 ? -36 : 36;
-            const inX = direction >= 0 ? 36 : -36;
+            const outX = direction >= 0 ? -24 : 24;
+            const inX = direction >= 0 ? 24 : -24;
             const outAnim = curEl.animate(
                 [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${outX}px)` }],
-                { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)' }
+                { duration: 95, easing: 'cubic-bezier(0.4, 0, 1, 1)' }
             );
+            outAnim.oncancel = () => { obAnimating = false; };
             outAnim.onfinish = () => {
                 curEl.classList.add('hidden');
                 curEl.hidden = true;
@@ -6782,8 +7237,9 @@ ${lines.join('\n')}
 
                 const inAnim = nextEl.animate(
                     [{ opacity: 0, transform: `translateX(${inX}px)` }, { opacity: 1, transform: 'translateX(0)' }],
-                    { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    { duration: 175, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
                 );
+                inAnim.oncancel = () => { obAnimating = false; };
                 inAnim.onfinish = () => {
                     obAnimating = false;
                     focusOnboardingStep(nextEl);
@@ -6793,10 +7249,11 @@ ${lines.join('\n')}
 
         function selectOnboardingGender(val) {
             obDraft.gender = val;
+            applyGenderSmartDefaults(val);
             setOnboardingError('');
             syncOnboardingChoiceStyles();
             clearTimeout(obAutoAdvanceTimer);
-            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(1, 1), 170);
+            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(1, 1), 120);
         }
 
         function selectOnboardingActivity(val) {
@@ -6804,7 +7261,7 @@ ${lines.join('\n')}
             setOnboardingError('');
             syncOnboardingChoiceStyles();
             clearTimeout(obAutoAdvanceTimer);
-            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(6, 1), 170);
+            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(6, 1), 120);
         }
 
         function selectOnboardingGoal(val) {
@@ -6812,7 +7269,7 @@ ${lines.join('\n')}
             setOnboardingError('');
             syncOnboardingChoiceStyles();
             clearTimeout(obAutoAdvanceTimer);
-            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(OB_SUMMARY_STEP, 1), 170);
+            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(OB_SUMMARY_STEP, 1), 120);
         }
 
         function onboardingBack() {
@@ -6846,10 +7303,13 @@ ${lines.join('\n')}
                 const v = api.validateStepValue('targetWeight', document.getElementById('obTargetWeightInput')?.value?.trim());
                 if (!v.ok) { setOnboardingError(v.error); return; }
                 obDraft.targetWeight = Math.round(v.value * 10) / 10;
-                obDraft.goalMode = api.suggestGoalMode(obDraft.weight, obDraft.targetWeight);
+                const opts = api.getGoalOptionsForDirection(obDraft.weight, obDraft.targetWeight);
+                if (!obDraft.goalMode || !opts.allowedModes.includes(obDraft.goalMode)) {
+                    obDraft.goalMode = null;
+                }
                 goToOnboardingStep(5, 1);
             } else if (obStep === 5) {
-                if (!obDraft.activity) { setOnboardingError('กรุณาเลือกระดับการออกกำลังกาย'); return; }
+                if (obDraft.activity === null || obDraft.activity === '') { setOnboardingError('กรุณาเลือกระดับการออกกำลังกาย'); return; }
                 goToOnboardingStep(6, 1);
             } else if (obStep === 6) {
                 if (!obDraft.goalMode) { setOnboardingError('กรุณาเลือกเป้าหมายการกิน'); return; }
@@ -6871,7 +7331,17 @@ ${lines.join('\n')}
                         onboardingNext();
                     }
                 });
-                el.addEventListener('input', () => setOnboardingError(''));
+                el.addEventListener('input', () => {
+                    setOnboardingError('');
+                    if (id === 'obAgeInput') obNumericEdited.age = true;
+                    if (id === 'obHeightInput') obNumericEdited.height = true;
+                    if (id === 'obWeightInput') obNumericEdited.weight = true;
+                    if (id === 'obTargetWeightInput') {
+                        obTargetWeightTouched = true;
+                        updateOnboardingTargetHint();
+                    }
+                    syncOnboardingSliderFromInput(id);
+                });
             });
         }
 
@@ -6879,18 +7349,27 @@ ${lines.join('\n')}
             const root = document.getElementById('onboardingWizard');
             if (!root) return;
             bindOnboardingEnterKeys();
+            bindOnboardingNudgeButtons();
             clearTimeout(obAutoAdvanceTimer);
 
             const saved = readStoredProfile();
             const prefill = allowCancel && saved ? saved : null;
+            obAllowCancel = !!allowCancel;
+            obTargetWeightTouched = !!prefill?.targetWeight;
+            obLastAutoBaseWeight = prefill?.weight || null;
+            obNumericEdited = {
+                age: !!prefill?.age,
+                height: !!prefill?.height,
+                weight: !!prefill?.weight
+            };
             obDraft = {
                 gender: prefill?.gender || '',
                 age: prefill?.age || '',
                 height: prefill?.height || '',
                 weight: prefill?.weight || '',
                 targetWeight: prefill?.targetWeight || '',
-                activity: prefill?.activity || 1.375,
-                goalMode: prefill?.goalMode || 'lose_standard'
+                activity: prefill?.activity ? Number(prefill.activity) : null,
+                goalMode: prefill?.goalMode || null
             };
 
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ? String(val) : ''; };
@@ -6898,6 +7377,17 @@ ${lines.join('\n')}
             setVal('obHeightInput', obDraft.height);
             setVal('obWeightInput', obDraft.weight);
             setVal('obTargetWeightInput', obDraft.targetWeight);
+            Object.keys(OB_SLIDER_CONFIG).forEach(id => {
+                const cfg = OB_SLIDER_CONFIG[id];
+                const slider = document.getElementById(cfg.sliderId);
+                if (slider) {
+                    if (!document.getElementById(id)?.value) {
+                        const fallback = id === 'obAgeInput' ? 25 : (id === 'obHeightInput' ? 170 : 65);
+                        slider.value = String(fallback);
+                    }
+                    syncOnboardingSliderFromInput(id);
+                }
+            });
 
             const cancelBtn = document.getElementById('obCancelBtn');
             if (cancelBtn) {
@@ -6922,7 +7412,7 @@ ${lines.join('\n')}
             root.hidden = false;
             root.classList.remove('hidden');
             if (!(typeof prefersReducedMotion === 'function' && prefersReducedMotion()) && typeof root.animate === 'function') {
-                root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+                root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
             }
         }
 
@@ -6939,8 +7429,9 @@ ${lines.join('\n')}
                 finish();
                 return;
             }
-            const anim = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' });
+            const anim = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in' });
             anim.onfinish = finish;
+            anim.oncancel = finish;
         }
 
         function skipOnboardingWizard() {
@@ -6961,7 +7452,10 @@ ${lines.join('\n')}
         async function completeOnboardingWizard() {
             const api = window.PanHoonOnboarding;
             if (!api) return;
-            const plan = api.computeOnboardingPlan(obDraft);
+            const plan = api.computeOnboardingPlan({
+                ...obDraft,
+                goalMode: obDraft.goalMode || api.suggestGoalMode(obDraft.weight, obDraft.targetWeight)
+            });
 
             // อัปเดตช่องกรอกในหน้าตั้งค่าสุขภาพให้ตรงกัน
             const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };

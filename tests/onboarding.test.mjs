@@ -139,3 +139,81 @@ test('shouldShowOnboarding hides for existing owners with data, shows for new or
     profile: { onboardingCompleted: false }
   }), true);
 });
+
+test('getGoalOptionsForDirection filters pace choices to match weight direction', () => {
+  const { getGoalOptionsForDirection } = require('../js/onboarding.js');
+  assert.deepEqual(getGoalOptionsForDirection(80, 70), {
+    direction: 'lose',
+    allowedModes: ['lose_chill', 'lose_standard', 'lose_fast'],
+    recommendedMode: 'lose_standard'
+  });
+  assert.deepEqual(getGoalOptionsForDirection(60, 68), {
+    direction: 'gain',
+    allowedModes: ['gain_lean', 'gain_fast'],
+    recommendedMode: 'gain_lean'
+  });
+  assert.deepEqual(getGoalOptionsForDirection(65, 65.2), {
+    direction: 'maintain',
+    allowedModes: ['maintain', 'lose_chill', 'gain_lean'],
+    recommendedMode: 'maintain'
+  });
+});
+
+test('validateStepValue normalizes comma decimal input', () => {
+  const res = validateStepValue('weight', '68,5');
+  assert.equal(res.ok, true);
+  assert.equal(res.value, 68.5);
+});
+
+test('computeOnboardingPlan includes BMI, macros, water target, ETA label, and mismatch guard', () => {
+  const now = new Date(2026, 4, 28); // 28 May 2026
+  const losePlan = computeOnboardingPlan({
+    gender: 'male',
+    age: 25,
+    height: 175,
+    weight: 70,
+    targetWeight: 65,
+    activity: 1.375,
+    goalMode: 'lose_standard'
+  }, now);
+  // BMI = 70 / (1.75^2) = 22.857 -> 22.9 (สมส่วน)
+  assert.equal(losePlan.bmi, 22.9);
+  assert.equal(losePlan.bmiStatus, 'สมส่วน');
+  // Lose ratios: P 30% / C 45% / F 25% of 1801 kcal
+  assert.equal(losePlan.proteinGoal, 135);
+  assert.equal(losePlan.carbsGoal, 203);
+  assert.equal(losePlan.fatGoal, 50);
+  // Water = round((70 * 33) / 100) * 100 = 2300
+  assert.equal(losePlan.waterGoalMl, 2300);
+  // 10 weeks from 28 May 2026 -> 6 Aug 2026
+  assert.equal(losePlan.projectedDateLabel, 'ภายใน 6 ส.ค. 2026');
+
+  const gainPlan = computeOnboardingPlan({
+    gender: 'male',
+    age: 22,
+    height: 178,
+    weight: 60,
+    targetWeight: 66,
+    activity: 1.55,
+    goalMode: 'gain_lean'
+  }, now);
+  // Gain ratios: P 25% / C 50% / F 25%
+  assert.equal(gainPlan.proteinGoal, Math.max(50, Math.round((gainPlan.targetDailyCalories * 0.25) / 4)));
+  assert.equal(gainPlan.carbsGoal, Math.max(80, Math.round((gainPlan.targetDailyCalories * 0.50) / 4)));
+  assert.equal(gainPlan.fatGoal, Math.max(25, Math.round((gainPlan.targetDailyCalories * 0.25) / 9)));
+
+  // Mismatch: wants to lose (80 -> 70) but passed gain_fast
+  const mismatchPlan = computeOnboardingPlan({
+    gender: 'male',
+    age: 25,
+    height: 175,
+    weight: 80,
+    targetWeight: 70,
+    activity: 1.375,
+    goalMode: 'gain_fast'
+  }, now);
+  assert.equal(mismatchPlan.weeksNeeded, 0);
+  assert.equal(mismatchPlan.projectedDateLabel, '');
+  assert.equal(mismatchPlan.projectionText.includes('ต้องการลด'), false);
+});
+
