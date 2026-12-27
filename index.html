@@ -379,7 +379,7 @@
         /* Peeking Right-Edge PanHoon Bear Mascot */
         .ai-peek-fab {
             position: fixed;
-            right: 0;
+            right: -6px;
             bottom: calc(env(safe-area-inset-bottom) + 6.25rem);
             z-index: 40;
             display: inline-flex;
@@ -389,19 +389,86 @@
             background: transparent;
             border: 0;
             transform-origin: right center;
-            transform: translateX(4px);
-            filter: drop-shadow(-3px 4px 10px rgba(0, 0, 0, 0.45));
-            transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+            transform: translateX(6px);
+            filter: drop-shadow(-3px 4px 12px rgba(0, 0, 0, 0.48));
+            transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
         }
         .ai-peek-fab:hover,
-        .ai-peek-fab:focus-visible {
-            transform: translateX(0);
+        .ai-peek-fab:focus-visible,
+        .ai-peek-fab.is-waving {
+            transform: translateX(-4px);
         }
         .ai-peek-fab:not(:disabled):active {
-            transform: translateX(-2px) scale(0.96);
+            transform: translateX(-6px) scale(0.96);
         }
         html.theme-light .ai-peek-fab {
-            filter: drop-shadow(-2px 3px 8px rgba(15, 23, 42, 0.22));
+            filter: drop-shadow(-2px 3px 10px rgba(15, 23, 42, 0.24));
+        }
+        .ai-wave-paw {
+            transform-box: fill-box;
+            transform-origin: 85% 85%;
+            transform: rotate(-16deg) translate(3px, 5px);
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ai-peek-fab.is-waving .ai-wave-paw,
+        .ai-peek-fab:hover .ai-wave-paw {
+            animation: aiBearWavePaw 0.72s ease-in-out 4;
+            transform: rotate(6deg) translate(0, 0);
+        }
+        @keyframes aiBearWavePaw {
+            0% { transform: rotate(6deg); }
+            25% { transform: rotate(-22deg); }
+            50% { transform: rotate(16deg); }
+            75% { transform: rotate(-18deg); }
+            100% { transform: rotate(6deg); }
+        }
+        .ai-wave-lines {
+            opacity: 0;
+            transition: opacity 200ms ease;
+        }
+        .ai-wave-lines path {
+            stroke: #bef264;
+        }
+        html.theme-light .ai-wave-lines path {
+            stroke: #65a30d;
+        }
+        .ai-peek-fab.is-waving .ai-wave-lines,
+        .ai-peek-fab:hover .ai-wave-lines {
+            opacity: 1;
+            animation: aiWaveSparkle 0.72s ease-in-out 4;
+        }
+        @keyframes aiWaveSparkle {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+        .ai-peek-bubble {
+            position: absolute;
+            right: calc(100% + 4px);
+            top: 8px;
+            pointer-events: none;
+            white-space: nowrap;
+            padding: 6px 11px;
+            border-radius: 14px 14px 4px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.2;
+            background: rgba(20, 21, 26, 0.96);
+            color: #f8fafc;
+            border: 1px solid rgba(163, 230, 53, 0.55);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateX(10px) scale(0.9);
+            transition: opacity 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html.theme-light .ai-peek-bubble {
+            background: #ffffff !important;
+            color: #18181b !important;
+            border-color: #84cc16 !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+        }
+        .ai-peek-fab.is-waving .ai-peek-bubble {
+            opacity: 1;
+            transform: translateX(0) scale(1);
         }
         .login-google-btn {
             background-color: #ffffff;
@@ -416,7 +483,15 @@
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
         }
         @media (prefers-reduced-motion: reduce) {
-            .ai-peek-fab { transition: none !important; transform: none !important; }
+            .ai-peek-fab,
+            .ai-wave-paw,
+            .ai-wave-lines,
+            .ai-peek-bubble {
+                transition: none !important;
+                animation: none !important;
+                transform: none !important;
+            }
+            .ai-peek-fab.is-waving .ai-peek-bubble { opacity: 1; }
         }
         /* Onboarding Wizard surface separation (Dark & Light) + Selected Choice state */
         #onboardingWizard {
@@ -2490,36 +2565,47 @@
         </div>
     </nav>
 
-    <!-- Peeking Right-Edge AI Coach Mascot (ชะโงกหน้าแอบจากขอบขวา ไม่บังปุ่มในการ์ด) -->
+    <!-- Peeking Right-Edge AI Coach Mascot (ชะโงกหน้าแอบจากขอบขวา โบกมือทักทายเมื่อรีเฟรชหน้า) -->
     <button type="button" id="aiMascotFab" onclick="openAiCoachHome()" aria-label="ถาม AI โค้ชโภชนาการ" title="ถาม AI โค้ชโภชนาการ"
             class="ai-peek-fab group">
-        <svg viewBox="0 0 54 72" class="w-[40px] h-[54px] block" aria-hidden="true">
+        <span id="aiMascotBubble" class="ai-peek-bubble" aria-hidden="true">ถาม AI ได้นะ!</span>
+        <svg viewBox="0 0 74 84" class="w-[58px] h-[66px] block" aria-hidden="true">
+            <!-- Motion wave arcs beside waving paw -->
+            <g class="ai-wave-lines" fill="none" stroke-width="2" stroke-linecap="round">
+                <path d="M9 36 Q6 42 9 48"/>
+                <path d="M4.5 39 Q2.5 42.5 4.5 46"/>
+            </g>
             <!-- Left ear peeking out -->
-            <circle cx="34" cy="14" r="7.5" fill="#84cc16" stroke="#18181b" stroke-width="1.5"/>
-            <circle cx="34" cy="14.5" r="3.8" fill="#18181b"/>
-            <!-- Head half-peeking from the right wall -->
-            <circle cx="46" cy="34" r="21" fill="#a3e635" stroke="#18181b" stroke-width="1.5"/>
+            <circle cx="44" cy="17" r="8.5" fill="#84cc16" stroke="#18181b" stroke-width="1.8"/>
+            <circle cx="44" cy="17.5" r="4.2" fill="#18181b"/>
+            <!-- Head peeking from the right wall -->
+            <circle cx="58" cy="39" r="24" fill="#a3e635" stroke="#18181b" stroke-width="1.8"/>
             <!-- Sweatband -->
-            <path d="M26 24.5 Q40 19.5 54 22 L54 27.5 Q40 25 25.5 30 Z" fill="#18181b"/>
-            <rect x="35" y="23.5" width="9" height="2.8" rx="1.4" fill="#bef264" transform="rotate(-6 39 25)"/>
+            <path d="M35 28 Q52 22.5 74 26 L74 32.5 Q52 29 34.5 34.5 Z" fill="#18181b"/>
+            <rect x="46" y="27" width="11" height="3.2" rx="1.6" fill="#bef264" transform="rotate(-6 51 28.5)"/>
             <!-- Expressive eyes looking left -->
-            <circle cx="33" cy="33" r="3" fill="#09090b"/>
-            <circle cx="45" cy="33" r="3" fill="#09090b"/>
-            <circle cx="32" cy="32" r="1.1" fill="#ffffff"/>
-            <circle cx="44" cy="32" r="1.1" fill="#ffffff"/>
+            <circle cx="44" cy="38" r="3.4" fill="#09090b"/>
+            <circle cx="57.5" cy="38" r="3.4" fill="#09090b"/>
+            <circle cx="42.8" cy="36.8" r="1.2" fill="#ffffff"/>
+            <circle cx="56.3" cy="36.8" r="1.2" fill="#ffffff"/>
             <!-- Cute blush cheek -->
-            <circle cx="29" cy="39" r="2.6" fill="#f43f5e" opacity="0.5"/>
-            <!-- Snout & friendly smile -->
-            <ellipse cx="41" cy="40" rx="6.5" ry="4.5" fill="#ecfccb"/>
-            <circle cx="39" cy="38.5" r="1.7" fill="#09090b"/>
-            <path d="M36 41.5 Q39.5 44 43.5 41.5" fill="none" stroke="#09090b" stroke-width="1.5" stroke-linecap="round"/>
-            <!-- Little paw clinging to edge -->
-            <ellipse cx="25" cy="48" rx="6" ry="5" fill="#a3e635" stroke="#18181b" stroke-width="1.5"/>
-            <circle cx="22.8" cy="46.2" r="1.2" fill="#ecfccb"/>
-            <circle cx="25.6" cy="45.6" r="1.2" fill="#ecfccb"/>
-            <circle cx="27.2" cy="48.2" r="1.2" fill="#ecfccb"/>
+            <circle cx="39.5" cy="45" r="3" fill="#f43f5e" opacity="0.5"/>
+            <!-- Snout & cheerful smile -->
+            <ellipse cx="52" cy="46.5" rx="7.6" ry="5.2" fill="#ecfccb"/>
+            <circle cx="50" cy="44.8" r="2" fill="#09090b"/>
+            <path d="M46.5 48.2 Q50.5 51.2 55 48.2" fill="none" stroke="#09090b" stroke-width="1.7" stroke-linecap="round"/>
+            <!-- Animated waving arm & paw -->
+            <g class="ai-wave-paw">
+                <path d="M36 56 Q27 52 20 44" fill="none" stroke="#18181b" stroke-width="11" stroke-linecap="round"/>
+                <path d="M36 56 Q27 52 20 44" fill="none" stroke="#a3e635" stroke-width="7.4" stroke-linecap="round"/>
+                <circle cx="19.5" cy="42.5" r="7" fill="#a3e635" stroke="#18181b" stroke-width="1.8"/>
+                <ellipse cx="19.8" cy="44" rx="2.7" ry="2.2" fill="#ecfccb"/>
+                <circle cx="16.4" cy="40.6" r="1.25" fill="#ecfccb"/>
+                <circle cx="19.4" cy="39.2" r="1.25" fill="#ecfccb"/>
+                <circle cx="22.4" cy="40.4" r="1.25" fill="#ecfccb"/>
+            </g>
         </svg>
-        <span class="-mt-1.5 pl-2 pr-1.5 py-0.5 rounded-l-full bg-brand-500 text-zinc-950 text-[10px] font-bold leading-none shadow-md tracking-tight">AI</span>
+        <span class="-mt-2 pl-3 pr-4 py-1 rounded-l-full bg-brand-500 text-zinc-950 text-[11px] font-bold leading-none shadow-md tracking-tight whitespace-nowrap">ถาม AI</span>
     </button>
     <!-- Hidden File Inputs: Camera vs Device Gallery -->
     <input id="cameraInput" type="file" accept="image/*" capture="environment" aria-label="ถ่ายรูปอาหารด้วยกล้อง" class="hidden" onchange="handleFoodScan(event)">
@@ -4034,7 +4120,10 @@
                 const name = user.user_metadata?.full_name || user.user_metadata?.name || '';
                 window.PanHoonAccountSwitcher.rememberDeviceAccount(localStorage, { email: user.email, name });
             }
-            if (user || config.accessToken) document.getElementById('loginScreen')?.classList.add('hidden');
+            if (user || config.accessToken) {
+                document.getElementById('loginScreen')?.classList.add('hidden');
+                maybePlayAiMascotWave();
+            }
             const accountEmailEl = document.getElementById('accountEmail');
             if (accountEmailEl) accountEmailEl.textContent = accountLabel;
             const previewEl = document.getElementById('accountEmailPreview');
@@ -4342,6 +4431,8 @@
             document.body.classList.toggle('in-chat-mode', tabName === 'chat');
             const mascotFab = document.getElementById('aiMascotFab');
             if (mascotFab) mascotFab.classList.toggle('hidden', tabName === 'chat');
+            if (tabName === 'chat') stopAiMascotWave();
+            else maybePlayAiMascotWave();
 
             // Hide all tab views
             document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
@@ -4632,7 +4723,50 @@
             return html;
         }
 
+        let aiMascotWavedThisLoad = false;
+        let aiMascotWaveDelayTimer = null;
+        let aiMascotWaveTimer = null;
+
+        function stopAiMascotWave() {
+            clearTimeout(aiMascotWaveDelayTimer);
+            clearTimeout(aiMascotWaveTimer);
+            aiMascotWaveDelayTimer = null;
+            aiMascotWaveTimer = null;
+            const fab = document.getElementById('aiMascotFab');
+            if (fab) fab.classList.remove('is-waving');
+        }
+
+        function maybePlayAiMascotWave({ force = false, delayMs = 650, durationMs = 3800 } = {}) {
+            const fab = document.getElementById('aiMascotFab');
+            const loginEl = document.getElementById('loginScreen');
+            if (!fab || fab.classList.contains('hidden')) return;
+            if (loginEl && !loginEl.classList.contains('hidden')) return;
+            if (typeof obOpen !== 'undefined' && obOpen) return;
+            if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'chat') return;
+            if (!force && aiMascotWavedThisLoad) return;
+
+            aiMascotWavedThisLoad = true;
+            clearTimeout(aiMascotWaveDelayTimer);
+            clearTimeout(aiMascotWaveTimer);
+            aiMascotWaveDelayTimer = setTimeout(() => {
+                const curFab = document.getElementById('aiMascotFab');
+                const curLogin = document.getElementById('loginScreen');
+                if (!curFab || curFab.classList.contains('hidden')) return;
+                if (curLogin && !curLogin.classList.contains('hidden')) return;
+                if (typeof obOpen !== 'undefined' && obOpen) return;
+                if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'chat') return;
+                curFab.classList.remove('is-waving');
+                void curFab.offsetWidth;
+                curFab.classList.add('is-waving');
+                aiMascotWaveTimer = setTimeout(() => {
+                    curFab.classList.remove('is-waving');
+                    aiMascotWaveTimer = null;
+                }, durationMs);
+            }, delayMs);
+        }
+
         function openAiCoachHome() {
+            stopAiMascotWave();
             loadChatMessages();
             // ถ้าแชทปัจจุบันมีข้อความเก่าแล้ว ให้เปิดหน้าแรกแชทใหม่เหมือน Gemini (แชทเก่ายังอยู่ในประวัติ ☰)
             if (chatMessages.some(m => m.role === 'user')) {
@@ -7534,6 +7668,7 @@ ${lines.join('\n')}
             const finish = () => {
                 root.classList.add('hidden');
                 root.hidden = true;
+                maybePlayAiMascotWave();
             };
             if ((typeof prefersReducedMotion === 'function' && prefersReducedMotion()) || typeof root.animate !== 'function') {
                 finish();
