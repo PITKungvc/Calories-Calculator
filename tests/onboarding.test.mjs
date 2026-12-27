@@ -217,3 +217,21 @@ test('computeOnboardingPlan includes BMI, macros, water target, ETA label, and m
   assert.equal(mismatchPlan.projectionText.includes('ต้องการลด'), false);
 });
 
+test('isValidAvatarDataUrl accepts compact raster base64 data URLs and rejects unsafe or oversized inputs', () => {
+  const { isValidAvatarDataUrl, MAX_AVATAR_DATA_URL_LEN } = require('../js/onboarding.js');
+  assert.equal(isValidAvatarDataUrl('data:image/jpeg;base64,/9j/4AAQSkZJRg=='), true);
+  assert.equal(isValidAvatarDataUrl('data:image/png;base64,iVBORw0KGgo='), true);
+  assert.equal(isValidAvatarDataUrl('data:image/webp;base64,UklGRh4AAABXRUJQ'), true);
+
+  assert.equal(isValidAvatarDataUrl(''), false);
+  assert.equal(isValidAvatarDataUrl(null), false);
+  assert.equal(isValidAvatarDataUrl(undefined), false);
+  assert.equal(isValidAvatarDataUrl('https://example.com/a.jpg'), false);
+  assert.equal(isValidAvatarDataUrl('javascript:alert(1)'), false);
+  assert.equal(isValidAvatarDataUrl('data:image/svg+xml;base64,PHN2Zz4='), false);
+  assert.equal(isValidAvatarDataUrl('data:image/jpeg;base64,not valid!'), false);
+
+  const oversized = 'data:image/jpeg;base64,' + 'A'.repeat(MAX_AVATAR_DATA_URL_LEN);
+  assert.equal(isValidAvatarDataUrl(oversized), false);
+});
+

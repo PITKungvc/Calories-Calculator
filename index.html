@@ -826,9 +826,9 @@
                     <div class="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
                         <div id="obProgressBar" class="h-full rounded-full bg-brand-500 transition-[width] duration-300" style="width: 13%;"></div>
                     </div>
-                    <progress id="obProgressNative" class="sr-only" value="1" max="8"></progress>
+                    <progress id="obProgressNative" class="sr-only" value="1" max="9"></progress>
                     <div class="flex items-center justify-between text-[11px] text-slate-400 gap-2">
-                        <span id="obStepLabel" class="truncate">ขั้นตอนที่ 1 จาก 7</span>
+                        <span id="obStepLabel" class="truncate">ขั้นตอนที่ 1 จาก 8</span>
                         <span class="text-brand-400 font-medium whitespace-nowrap">PanHoon ปั้นหุ่น</span>
                     </div>
                 </div>
@@ -1123,13 +1123,47 @@
                     </div>
                 </div>
 
-                <!-- Step 8: หน้าสรุปแผนส่วนตัวครบวงจร -->
-                <div data-ob-step="7" hidden class="hidden space-y-4">
+                <!-- Step 8: ใส่รูปโปรไฟล์ (ไม่บังคับ ข้ามได้) -->
+                <div data-ob-step="7" hidden class="hidden space-y-6">
+                    <div class="space-y-2 text-center">
+                        <div class="w-14 h-14 mx-auto rounded-3xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400 text-3xl">
+                            <i class="ph-bold ph-user-circle-plus" aria-hidden="true"></i>
+                        </div>
+                        <h2 id="obTitle-7" tabindex="-1" class="text-2xl font-semibold text-white outline-none">ใส่รูปโปรไฟล์ของคุณ</h2>
+                        <p class="text-xs text-slate-400">ไม่บังคับ — เลือกรูปที่ชอบเพื่อแสดงในหน้าบัญชี หรือข้ามไปก่อนได้</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-4 pt-2">
+                        <button type="button" onclick="triggerOnboardingAvatarUpload()" aria-label="เลือกรูปโปรไฟล์" class="relative mx-auto w-28 h-28 rounded-full ring-2 ring-brand-500/40 bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/60 flex items-center justify-center active:scale-95 transition">
+                            <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                                <img id="obAvatarPreviewImg" alt="ตัวอย่างรูปโปรไฟล์" class="hidden w-full h-full object-cover">
+                                <span id="obAvatarFallback" class="text-4xl text-brand-400 flex items-center justify-center"><i class="ph-bold ph-camera-plus" aria-hidden="true"></i></span>
+                            </span>
+                            <span aria-hidden="true" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-500 text-zinc-950 border-2 border-zinc-900 flex items-center justify-center text-sm shadow-md"><i class="ph-bold ph-plus"></i></span>
+                        </button>
+                        <input id="obAvatarInput" type="file" accept="image/*" aria-label="อัปโหลดรูปโปรไฟล์ตอนเริ่มต้น" class="hidden" onchange="handleOnboardingAvatarSelected(event)">
+                        <div class="flex items-center justify-center gap-2">
+                            <button type="button" onclick="triggerOnboardingAvatarUpload()" class="ob-card px-4 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-brand-500/50 text-xs font-semibold text-white inline-flex items-center gap-1.5 active:scale-95 transition">
+                                <i class="ph-bold ph-image text-brand-400 text-sm" aria-hidden="true"></i>
+                                <span>เลือกรูปโปรไฟล์</span>
+                            </button>
+                            <button type="button" id="obAvatarRemoveBtn" hidden onclick="clearOnboardingAvatar()" class="hidden px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-rose-500/50 text-xs font-medium text-rose-400 inline-flex items-center gap-1 active:scale-95 transition">
+                                <i class="ph-bold ph-trash text-sm" aria-hidden="true"></i>
+                                <span>ลบรูป</span>
+                            </button>
+                        </div>
+                        <button type="button" id="obAvatarSkipBtn" onclick="skipOnboardingAvatarStep()" class="text-xs font-medium text-slate-400 hover:text-white underline underline-offset-4 py-2 transition">
+                            ข้ามขั้นตอนนี้ไปก่อน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 9: หน้าสรุปแผนส่วนตัวครบวงจร -->
+                <div data-ob-step="8" hidden class="hidden space-y-4">
                     <div class="space-y-1.5 text-center">
                         <div class="w-12 h-12 mx-auto rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
                             <i class="ph-bold ph-check-circle" aria-hidden="true"></i>
                         </div>
-                        <h2 id="obTitle-7" tabindex="-1" class="text-2xl font-semibold text-white outline-none">แผนส่วนตัวของคุณพร้อมแล้ว</h2>
+                        <h2 id="obTitle-8" tabindex="-1" class="text-2xl font-semibold text-white outline-none">แผนส่วนตัวของคุณพร้อมแล้ว</h2>
                         <p class="text-xs text-slate-400">คำนวณด้วยสูตร Mifflin-St Jeor — ปรับได้ตลอดในหน้าตั้งค่า</p>
                     </div>
 
@@ -2278,16 +2312,21 @@
 
                     <!-- Identity Row -->
                     <div class="relative flex items-center gap-3.5 pr-12">
-                        <div class="w-16 h-16 rounded-full ring-2 ring-brand-500/40 bg-brand-500/15 overflow-hidden flex items-center justify-center flex-shrink-0">
-                            <img id="profileHeroAvatarImg" alt="รูปโปรไฟล์" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('profileHeroAvatarFallback')?.classList.remove('hidden');">
-                            <span id="profileHeroAvatarFallback" class="text-xl font-bold text-brand-400 select-none"><i class="ph-bold ph-user" aria-hidden="true"></i></span>
-                        </div>
+                        <button type="button" id="profileAvatarEditBtn" onclick="triggerProfileAvatarUpload()" aria-label="เปลี่ยนรูปโปรไฟล์" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์" class="relative w-16 h-16 rounded-full ring-2 ring-brand-500/40 bg-brand-500/15 flex items-center justify-center flex-shrink-0 active:scale-95 transition">
+                            <span class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                                <img id="profileHeroAvatarImg" alt="รูปโปรไฟล์" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('profileHeroAvatarFallback')?.classList.remove('hidden');">
+                                <span id="profileHeroAvatarFallback" class="text-xl font-bold text-brand-400 select-none"><i class="ph-bold ph-user" aria-hidden="true"></i></span>
+                            </span>
+                            <span aria-hidden="true" class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-brand-500 text-zinc-950 border-2 border-zinc-900 flex items-center justify-center text-[11px] shadow"><i class="ph-bold ph-camera"></i></span>
+                        </button>
+                        <input id="profileAvatarInput" type="file" accept="image/*" aria-label="เลือกรูปโปรไฟล์ใหม่" class="hidden" onchange="handleProfileAvatarSelected(event)">
                         <div class="min-w-0 flex-1 space-y-1">
                             <h2 id="profileHeroName" class="text-base font-bold text-white leading-tight truncate">บัญชีผู้ใช้</h2>
                             <div id="accountEmail" class="text-xs text-slate-400 truncate">ยังไม่ได้เข้าสู่ระบบ</div>
                             <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                                 <span id="profileHeroRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-semibold">สมาชิก PanHoon</span>
                                 <span id="profileHeroSyncBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>ซิงค์คลาวด์</span>
+                                <button type="button" id="profileAvatarRemoveBtn" onclick="removeCustomProfileAvatar()" aria-label="ลบรูปโปรไฟล์ที่ตั้งเอง" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 text-[10px] font-medium active:scale-95 transition"><i class="ph-bold ph-trash" aria-hidden="true"></i><span>ลบรูป</span></button>
                             </div>
                         </div>
                     </div>
@@ -4372,7 +4411,10 @@
                 || user?.user_metadata?.name
                 || (user?.email ? user.email.split('@')[0] : (config.accessToken ? 'เจ้าของแอป' : 'ยังไม่ได้เข้าสู่ระบบ'));
             const emailSub = user?.email || (config.accessToken ? 'เชื่อมต่อด้วย Access Token' : 'เข้าสู่ระบบเพื่อซิงค์ข้อมูลข้ามเครื่อง');
-            const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '';
+            const storedProfile = readStoredProfile();
+            const customAvatar = (window.PanHoonOnboarding?.isValidAvatarDataUrl?.(storedProfile?.customAvatar) ? storedProfile.customAvatar : '') || '';
+            const avatarUrl = customAvatar || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '';
+            document.getElementById('profileAvatarRemoveBtn')?.classList.toggle('hidden', !customAvatar);
 
             if (signedIn) {
                 document.getElementById('loginScreen')?.classList.add('hidden');
@@ -7433,11 +7475,12 @@ ${lines.join('\n')}
             }
             renderGoalSourceUI(targetDailyCalories);
 
-            // Save Profile (คงค่า onboardingCompleted เดิมไว้ และไม่ตั้ง dirty ตอน init โหลดหน้า)
-            let prevOnboarding;
-            try { prevOnboarding = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}').onboardingCompleted; } catch (e) {}
+            // Save Profile (คงค่า onboardingCompleted และ customAvatar เดิมไว้ และไม่ตั้ง dirty ตอน init โหลดหน้า)
+            let prevProfile = {};
+            try { prevProfile = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}') || {}; } catch (e) {}
             const profile = { gender, age, height, weight, targetWeight, activity, goalMode, bmr: bmrRounded, tdee, targetDailyCalories };
-            if (prevOnboarding !== undefined) profile.onboardingCompleted = prevOnboarding;
+            if (prevProfile.onboardingCompleted !== undefined) profile.onboardingCompleted = prevProfile.onboardingCompleted;
+            if (prevProfile.customAvatar) profile.customAvatar = prevProfile.customAvatar;
             if (applyGoalToConfig) {
                 localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
                 renderHomeDashboard();
@@ -7463,8 +7506,9 @@ ${lines.join('\n')}
         // ==========================================
         // MULTI-STEP PERSONAL INFO ONBOARDING WIZARD
         // ==========================================
-        const OB_TOTAL_QUESTIONS = 7;
-        const OB_SUMMARY_STEP = 7;
+        const OB_TOTAL_QUESTIONS = 8;
+        const OB_AVATAR_STEP = 7;
+        const OB_SUMMARY_STEP = 8;
         const OB_SLIDER_CONFIG = {
             obAgeInput: { sliderId: 'obAgeSlider', unit: 'ปี', min: 12, max: 100, decimal: false },
             obHeightInput: { sliderId: 'obHeightSlider', unit: 'ซม.', min: 100, max: 250, decimal: false },
@@ -7491,8 +7535,96 @@ ${lines.join('\n')}
             weight: '',
             targetWeight: '',
             activity: null,
-            goalMode: null
+            goalMode: null,
+            customAvatar: ''
         };
+
+        function triggerProfileAvatarUpload() {
+            document.getElementById('profileAvatarInput')?.click();
+        }
+
+        async function handleProfileAvatarSelected(event) {
+            const input = event?.target;
+            const file = input?.files?.[0];
+            if (input) input.value = '';
+            if (!file) return;
+            try {
+                const dataUrl = await compressAvatarFile(file, 256, 0.82);
+                const prof = readStoredProfile() || {};
+                prof.customAvatar = dataUrl;
+                localStorage.setItem(STORAGE_PROFILE, JSON.stringify(prof));
+                renderAccount();
+                showToast('บันทึกรูปโปรไฟล์แล้ว');
+                if (syncReady) { try { await pushSync(); } catch (e) {} }
+            } catch (err) {
+                showToast(err?.message || 'ไม่สามารถบันทึกรูปโปรไฟล์ได้');
+            }
+        }
+
+        async function removeCustomProfileAvatar() {
+            const prof = readStoredProfile() || {};
+            delete prof.customAvatar;
+            localStorage.setItem(STORAGE_PROFILE, JSON.stringify(prof));
+            renderAccount();
+            showToast('ลบรูปโปรไฟล์ที่ตั้งเองแล้ว');
+            if (syncReady) { try { await pushSync(); } catch (e) {} }
+        }
+
+        function triggerOnboardingAvatarUpload() {
+            document.getElementById('obAvatarInput')?.click();
+        }
+
+        function renderOnboardingAvatarPreview() {
+            const img = document.getElementById('obAvatarPreviewImg');
+            const fallback = document.getElementById('obAvatarFallback');
+            const removeBtn = document.getElementById('obAvatarRemoveBtn');
+            const valid = !!(obDraft.customAvatar && window.PanHoonOnboarding?.isValidAvatarDataUrl?.(obDraft.customAvatar));
+            if (img && fallback) {
+                if (valid) {
+                    img.src = obDraft.customAvatar;
+                    img.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                } else {
+                    img.removeAttribute('src');
+                    img.classList.add('hidden');
+                    fallback.classList.remove('hidden');
+                }
+            }
+            if (removeBtn) {
+                removeBtn.classList.toggle('hidden', !valid);
+                removeBtn.hidden = !valid;
+            }
+            if (obStep === OB_AVATAR_STEP) {
+                const nextText = document.getElementById('obNextBtnText');
+                if (nextText) nextText.textContent = valid ? 'ใช้รูปนี้และดูแผนของฉัน' : 'ถัดไป';
+            }
+        }
+
+        async function handleOnboardingAvatarSelected(event) {
+            const input = event?.target;
+            const file = input?.files?.[0];
+            if (input) input.value = '';
+            if (!file) return;
+            try {
+                const dataUrl = await compressAvatarFile(file, 256, 0.82);
+                obDraft.customAvatar = dataUrl;
+                renderOnboardingAvatarPreview();
+                setOnboardingError('');
+                showToast('เลือกรูปโปรไฟล์แล้ว');
+            } catch (err) {
+                setOnboardingError(err?.message || 'ไม่สามารถเลือกรูปนี้ได้');
+            }
+        }
+
+        function clearOnboardingAvatar() {
+            obDraft.customAvatar = '';
+            renderOnboardingAvatarPreview();
+        }
+
+        function skipOnboardingAvatarStep() {
+            setOnboardingError('');
+            goToOnboardingStep(OB_SUMMARY_STEP, 1);
+        }
 
         function readStoredProfile() {
             try {
@@ -7734,6 +7866,9 @@ ${lines.join('\n')}
                 if (obStep === OB_SUMMARY_STEP) {
                     nextText.textContent = 'เริ่มใช้งาน PanHoon';
                     nextIcon.className = 'ph-bold ph-check text-base';
+                } else if (obStep === OB_AVATAR_STEP) {
+                    nextText.textContent = obDraft.customAvatar ? 'ใช้รูปนี้และดูแผนของฉัน' : 'ถัดไป';
+                    nextIcon.className = 'ph-bold ph-arrow-right text-base';
                 } else {
                     nextText.textContent = 'ถัดไป';
                     nextIcon.className = 'ph-bold ph-arrow-right text-base';
@@ -7833,6 +7968,9 @@ ${lines.join('\n')}
             if (nextStep === 6) {
                 prepareOnboardingGoalStep();
             }
+            if (nextStep === OB_AVATAR_STEP) {
+                renderOnboardingAvatarPreview();
+            }
             if (nextStep === OB_SUMMARY_STEP) {
                 renderOnboardingSummary();
             }
@@ -7903,7 +8041,7 @@ ${lines.join('\n')}
             setOnboardingError('');
             syncOnboardingChoiceStyles();
             clearTimeout(obAutoAdvanceTimer);
-            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(OB_SUMMARY_STEP, 1), 120);
+            obAutoAdvanceTimer = setTimeout(() => goToOnboardingStep(OB_AVATAR_STEP, 1), 120);
         }
 
         function onboardingBack() {
@@ -7947,6 +8085,8 @@ ${lines.join('\n')}
                 goToOnboardingStep(6, 1);
             } else if (obStep === 6) {
                 if (!obDraft.goalMode) { setOnboardingError('กรุณาเลือกเป้าหมายการกิน'); return; }
+                goToOnboardingStep(OB_AVATAR_STEP, 1);
+            } else if (obStep === OB_AVATAR_STEP) {
                 goToOnboardingStep(OB_SUMMARY_STEP, 1);
             } else if (obStep === OB_SUMMARY_STEP) {
                 completeOnboardingWizard();
@@ -8003,8 +8143,10 @@ ${lines.join('\n')}
                 weight: prefill?.weight || '',
                 targetWeight: prefill?.targetWeight || '',
                 activity: prefill?.activity ? Number(prefill.activity) : null,
-                goalMode: prefill?.goalMode || null
+                goalMode: prefill?.goalMode || null,
+                customAvatar: (window.PanHoonOnboarding?.isValidAvatarDataUrl?.(prefill?.customAvatar) ? prefill.customAvatar : '') || ''
             };
+            renderOnboardingAvatarPreview();
 
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ? String(val) : ''; };
             setVal('obAgeInput', obDraft.age);
@@ -8117,6 +8259,9 @@ ${lines.join('\n')}
                 targetDailyCalories: plan.targetDailyCalories,
                 onboardingCompleted: true
             };
+            if (obDraft.customAvatar && window.PanHoonOnboarding?.isValidAvatarDataUrl?.(obDraft.customAvatar)) {
+                fullProfile.customAvatar = obDraft.customAvatar;
+            }
             localStorage.setItem(STORAGE_PROFILE, JSON.stringify(fullProfile));
 
             // ตั้งเป้าหมายแคลอรี่ประจำวัน (โหมดสูตรตั้งต้น)
@@ -8142,6 +8287,7 @@ ${lines.join('\n')}
             } catch (e) {}
 
             calculateBmrTdee(false);
+            renderAccount();
             renderHomeDashboard();
             closeOnboardingWizard();
             syncReady = true;
@@ -9021,6 +9167,50 @@ ${lines.join('\n')}
             if (!document.getElementById('viewHistory').classList.contains('hidden')) {
                 renderHistoryView();
             }
+        }
+
+        function compressAvatarFile(file, size = 256, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type || !file.type.startsWith('image/')) {
+                    reject(new Error('กรุณาเลือกไฟล์รูปภาพเท่านั้น'));
+                    return;
+                }
+                if (file.size > 15 * 1024 * 1024) {
+                    reject(new Error('ไฟล์รูปมีขนาดใหญ่เกิน 15 MB'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปได้'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('ไฟล์รูปไม่ถูกต้องหรือเสียหาย'));
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        const side = Math.min(img.width, img.height);
+                        const sx = Math.round((img.width - side) / 2);
+                        const sy = Math.round((img.height - side) / 2);
+                        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+                        let dataUrl = canvas.toDataURL('image/webp', quality);
+                        if (!dataUrl.startsWith('data:image/webp')) {
+                            dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        }
+                        if (window.PanHoonOnboarding?.isValidAvatarDataUrl && !window.PanHoonOnboarding.isValidAvatarDataUrl(dataUrl)) {
+                            dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                        }
+                        if (window.PanHoonOnboarding?.isValidAvatarDataUrl && !window.PanHoonOnboarding.isValidAvatarDataUrl(dataUrl)) {
+                            reject(new Error('รูปมีขนาดใหญ่เกินไปหลังบีบอัด'));
+                            return;
+                        }
+                        resolve(dataUrl);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
         }
 
         function compressImage(file, maxDimension = 1280, quality = 0.80) {

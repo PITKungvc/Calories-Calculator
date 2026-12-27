@@ -157,6 +157,13 @@
     };
   }
 
+  const MAX_AVATAR_DATA_URL_LEN = 200000;
+  const AVATAR_DATA_URL_RE = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+  function isValidAvatarDataUrl(val) {
+    return typeof val === 'string' && val.length > 0 && val.length <= MAX_AVATAR_DATA_URL_LEN && AVATAR_DATA_URL_RE.test(val);
+  }
+
   function shouldShowOnboarding({ isOwner, cloudExists, hasLocalRecords, profile }) {
     if (profile && profile.onboardingCompleted === true) return false;
     if (profile && profile.onboardingCompleted === false) return true;
@@ -168,6 +175,8 @@
   const api = {
     GOAL_ADJUSTMENTS,
     BOUNDS,
+    MAX_AVATAR_DATA_URL_LEN,
+    isValidAvatarDataUrl,
     getGoalOptionsForDirection,
     suggestGoalMode,
     validateStepValue,
