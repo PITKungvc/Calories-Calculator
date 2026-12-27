@@ -139,12 +139,77 @@
     });
   }
 
+  const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const WEEKLY_RATE_BY_MODE = {
+    lose_chill: 0.25,
+    lose_standard: 0.5,
+    lose_fast: 0.75,
+    maintain: 0.5,
+    gain_lean: 0.3,
+    gain_fast: 0.5
+  };
+
+  function computeWeightGoalSummary(weights, profile, now) {
+    const sorted = (Array.isArray(weights) ? weights : [])
+      .filter(w => w && DATE_RE.test(String(w.date || '')) && Number(w.kg) >= 20 && Number(w.kg) <= 300)
+      .map(w => ({ date: String(w.date), kg: Math.round(Number(w.kg) * 10) / 10 }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const profWeight = Number(profile?.weight);
+    const currentKg = sorted.length
+      ? sorted[sorted.length - 1].kg
+      : (Number.isFinite(profWeight) && profWeight >= 20 && profWeight <= 300 ? Math.round(profWeight * 10) / 10 : null);
+
+    const deltaKg = sorted.length >= 2
+      ? Math.round((sorted[sorted.length - 1].kg - sorted[0].kg) * 10) / 10
+      : null;
+
+    const rawTarget = Number(profile?.targetWeight);
+    const targetKg = Number.isFinite(rawTarget) && rawTarget >= 20 && rawTarget <= 300
+      ? Math.round(rawTarget * 10) / 10
+      : null;
+
+    if (currentKg === null || targetKg === null) {
+      return { currentKg, deltaKg, targetKg, weeksNeeded: null, projectedDateLabel: '' };
+    }
+
+    const diff = Math.abs(currentKg - targetKg);
+    if (diff < 0.1) {
+      return { currentKg, deltaKg, targetKg, weeksNeeded: 0, projectedDateLabel: 'ถึงเป้าหมายแล้ว' };
+    }
+
+    const weeklyRate = WEEKLY_RATE_BY_MODE[profile?.goalMode] || 0.5;
+    const weeksNeeded = Math.ceil(diff / weeklyRate);
+    const baseDate = now instanceof Date && !Number.isNaN(now.getTime()) ? new Date(now.getTime()) : new Date();
+    baseDate.setDate(baseDate.getDate() + weeksNeeded * 7);
+    const projectedDateLabel = `ภายใน ${baseDate.getDate()} ${THAI_SHORT_MONTHS[baseDate.getMonth()]} ${baseDate.getFullYear()}`;
+
+    return { currentKg, deltaKg, targetKg, weeksNeeded, projectedDateLabel };
+  }
+
+  function getLatestPhotosByPose(photos) {
+    const sorted = sortProgressPhotos(photos);
+    const out = {
+      front: { latest: null, count: 0 },
+      side: { latest: null, count: 0 },
+      back: { latest: null, count: 0 }
+    };
+    sorted.forEach(p => {
+      const pose = p?.pose === 'side' || p?.pose === 'back' ? p.pose : 'front';
+      out[pose].count += 1;
+      out[pose].latest = p;
+    });
+    return out;
+  }
+
   const api = {
     upsertWaistEntry,
     removeWaistEntry,
     summarizeWaist,
     sortProgressPhotos,
     filterPhotosForOwner,
+    computeWeightGoalSummary,
+    getLatestPhotosByPose,
     listPhotos,
     savePhoto,
     deletePhoto,

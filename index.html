@@ -200,8 +200,16 @@
         html.theme-light .border-zinc-800\/60,
         html.theme-light .border-zinc-800\/50,
         html.theme-light .border-zinc-700,
+        html.theme-light .border-zinc-700\/80,
         html.theme-light .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]) {
             border-color: #d2d8d3 !important;
+        }
+        html.theme-light .pose-slot-card {
+            background-color: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.theme-light .pose-slot-card:hover {
+            border-color: #84cc16 !important;
         }
         html.theme-light .border-\[\#0e0e10\] {
             border-color: #ffffff !important;
@@ -1001,6 +1009,168 @@
                 </div>
             </div>
 
+            <!-- ZONE 2C: น้ำหนัก กราฟ รอบเอว & รูปพัฒนาการ 3 มุม (บล็อกก่อนมื้ออาหาร) -->
+            <section id="bodyProgressCard" aria-labelledby="homeWeightHeading" class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
+                <!-- Header Row: "น้ำหนัก" + "+" Quick-Log Button -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="homeWeightHeading" class="text-base font-semibold text-white leading-tight">น้ำหนัก</h2>
+                            <span id="homeWeightDeltaPill" class="hidden px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-semibold tabular-nums"></span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5 pt-1">
+                            <span id="homeWeightCurrentVal" class="text-4xl font-bold tracking-tight text-white leading-none tabular-nums">--</span>
+                            <span class="text-base font-semibold text-slate-300">กก.</span>
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-0.5 text-sm">
+                            <span id="homeWeightGoalText" class="font-semibold text-slate-200 tabular-nums">เป้าหมาย: -- กก.</span>
+                            <span id="homeWeightEtaText" class="text-xs text-slate-400"></span>
+                        </div>
+                    </div>
+                    <button type="button" id="toggleBodyQuickLogBtn" onclick="toggleBodyQuickLog('weight')" aria-expanded="false" aria-controls="bodyQuickLogPanel" aria-label="บันทึกน้ำหนักและรอบเอว" class="w-11 h-11 rounded-2xl bg-zinc-950/80 border border-zinc-800 hover:border-brand-500/50 text-white text-xl flex items-center justify-center flex-shrink-0 active:scale-95 transition">
+                        <i class="ph-bold ph-plus" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <!-- 3 Pose Photo Slots (รูปด้านหน้า / รูปด้านข้าง / รูปด้านหลัง) -->
+                <div class="space-y-2">
+                    <input id="progressPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProgressPhotoSelected(event)">
+                    <input id="progressPhotoPose" type="hidden" value="front">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button type="button" id="poseSlot-front" onclick="triggerProgressPhotoCapture('front')" aria-label="ถ่ายหรือเพิ่มรูปด้านหน้า" class="pose-slot-card relative aspect-square rounded-2xl border-2 border-dashed border-zinc-700/80 bg-zinc-950/60 hover:border-brand-500/50 overflow-hidden flex flex-col items-center justify-center gap-2 p-2 text-center active:scale-95 transition">
+                            <svg class="w-8 h-9 text-slate-400" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true">
+                                <circle cx="16" cy="6.5" r="4"/>
+                                <path d="M10.5 13.5C10.5 12.1 11.6 11 13 11h6c1.4 0 2.5 1.1 2.5 2.5V23a1.5 1.5 0 0 1-3 0v-7h-.7v20a1.6 1.6 0 0 1-3.2 0V25.5h-1.2V36a1.6 1.6 0 0 1-3.2 0V16h-.7v7a1.5 1.5 0 0 1-3 0v-9.5Z"/>
+                            </svg>
+                            <span class="text-xs font-medium text-slate-300 leading-tight">รูปด้านหน้า</span>
+                        </button>
+                        <button type="button" id="poseSlot-side" onclick="triggerProgressPhotoCapture('side')" aria-label="ถ่ายหรือเพิ่มรูปด้านข้าง" class="pose-slot-card relative aspect-square rounded-2xl border-2 border-dashed border-zinc-700/80 bg-zinc-950/60 hover:border-brand-500/50 overflow-hidden flex flex-col items-center justify-center gap-2 p-2 text-center active:scale-95 transition">
+                            <svg class="w-8 h-9 text-slate-400" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true">
+                                <circle cx="16.5" cy="6.5" r="3.8"/>
+                                <path d="M14.5 11.2c2.2 0 4 1.6 4.2 3.8l.4 5.2c.1 1.4-.3 2.8-1 4l.6 11.7a1.6 1.6 0 0 1-3.2.2l-.7-10.6-1.2 10.6a1.6 1.6 0 0 1-3.2-.3l1.3-13.2c-.6-1.3-.9-2.8-.7-4.3l.5-3.8c.2-1.9 1.3-3.3 3-3.3Z"/>
+                            </svg>
+                            <span class="text-xs font-medium text-slate-300 leading-tight">รูปด้านข้าง</span>
+                        </button>
+                        <button type="button" id="poseSlot-back" onclick="triggerProgressPhotoCapture('back')" aria-label="ถ่ายหรือเพิ่มรูปด้านหลัง" class="pose-slot-card relative aspect-square rounded-2xl border-2 border-dashed border-zinc-700/80 bg-zinc-950/60 hover:border-brand-500/50 overflow-hidden flex flex-col items-center justify-center gap-2 p-2 text-center active:scale-95 transition">
+                            <svg class="w-8 h-9 text-slate-400" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true">
+                                <circle cx="16" cy="6.5" r="4"/>
+                                <path d="M10.5 13.5C10.5 12.1 11.6 11 13 11h6c1.4 0 2.5 1.1 2.5 2.5V23a1.5 1.5 0 0 1-3 0v-7h-.7v20a1.6 1.6 0 0 1-3.2 0V25.5h-1.2V36a1.6 1.6 0 0 1-3.2 0V16h-.7v7a1.5 1.5 0 0 1-3 0v-9.5Z"/>
+                                <path d="M13 12.5h6" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+                            </svg>
+                            <span class="text-xs font-medium text-slate-300 leading-tight">รูปด้านหลัง</span>
+                        </button>
+                    </div>
+
+                    <!-- Privacy badge + photo controls -->
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <span class="text-[11px] text-slate-500 inline-flex items-center gap-1">
+                            <i class="ph-bold ph-lock text-emerald-400" aria-hidden="true"></i> รูปเก็บส่วนตัวในเครื่องเท่านั้น
+                        </span>
+                        <div id="progressPhotoActionsBar" class="hidden flex items-center gap-1.5">
+                            <button type="button" id="togglePhotoBlurBtn" onclick="toggleProgressPhotoBlur()" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 inline-flex items-center gap-1">
+                                <i class="ph-bold ph-eye" aria-hidden="true"></i><span>แสดงรูป</span>
+                            </button>
+                            <button type="button" id="togglePhotoGalleryBtn" onclick="toggleProgressPhotoGallery()" aria-expanded="false" aria-controls="progressPhotoDrawer" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-brand-400 inline-flex items-center gap-1">
+                                <i class="ph-bold ph-images" aria-hidden="true"></i><span id="progressPhotoCountLabel">ดูรูป</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Expandable Before/After Slider & Photo Gallery -->
+                    <div id="progressPhotoDrawer" class="hidden space-y-3 pt-2 border-t border-zinc-800/70">
+                        <div id="progressCompareBox" class="hidden space-y-2">
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div>
+                                    <label for="compareBeforeSelect" class="text-[10px] text-slate-400 block mb-0.5">ก่อน (Before)</label>
+                                    <select id="compareBeforeSelect" onchange="updateProgressCompareView()" class="w-full p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-[11px] outline-none"></select>
+                                </div>
+                                <div>
+                                    <label for="compareAfterSelect" class="text-[10px] text-slate-400 block mb-0.5">หลัง (After)</label>
+                                    <select id="compareAfterSelect" onchange="updateProgressCompareView()" class="w-full p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-[11px] outline-none"></select>
+                                </div>
+                            </div>
+                            <div id="progressCompareStage" class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 select-none" style="--split: 50%;">
+                                <img id="compareAfterImg" alt="รูปหลัง" width="320" height="427" class="w-full h-full object-cover absolute inset-0">
+                                <img id="compareBeforeImg" alt="รูปก่อน" width="320" height="427" class="w-full h-full object-cover absolute inset-0" style="clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);">
+                                <div id="compareDivider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-md pointer-events-none" style="left: var(--split, 50%);"></div>
+                                <span id="compareBeforeCaption" class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-medium text-white pointer-events-none">ก่อน</span>
+                                <span id="compareAfterCaption" class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-medium text-brand-400 pointer-events-none">หลัง</span>
+                                <input id="progressCompareRange" type="range" min="0" max="100" value="50" oninput="onProgressCompareSlide(this.value)" aria-label="เลื่อนเปรียบเทียบก่อนและหลัง" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">
+                            </div>
+                        </div>
+                        <div id="progressPhotoGrid" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- Quick-Log Forms (Weight & Waist) toggled by "+" or "+ วัดเอว" -->
+                <div id="bodyQuickLogPanel" class="hidden pt-3 border-t border-zinc-800/70 space-y-3">
+                    <form onsubmit="saveWeightEntry(event)" class="grid grid-cols-[1fr_5.5rem_auto] gap-2 items-end">
+                        <div>
+                            <label for="weightDate" class="text-[10px] text-slate-400 block mb-0.5">วันที่ชั่งน้ำหนัก</label>
+                            <input id="weightDate" type="date" required class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label for="weightKg" class="text-[10px] text-slate-400 block mb-0.5">น้ำหนัก (กก.)</label>
+                            <input id="weightKg" type="number" inputmode="decimal" autocomplete="off" step="0.1" min="20" max="300" required placeholder="kg" class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-sm outline-none focus:border-brand-500 tabular-nums">
+                        </div>
+                        <button type="submit" class="h-10 px-3.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold">บันทึก</button>
+                    </form>
+                    <form onsubmit="saveWaistEntry(event)" class="grid grid-cols-[1fr_5.5rem_auto] gap-2 items-end">
+                        <div>
+                            <label for="waistDate" class="text-[10px] text-slate-400 block mb-0.5">วันที่วัดรอบเอว</label>
+                            <input id="waistDate" type="date" required class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label for="waistCm" class="text-[10px] text-slate-400 block mb-0.5">รอบเอว (ซม.)</label>
+                            <input id="waistCm" type="number" inputmode="decimal" autocomplete="off" step="0.1" min="40" max="200" required placeholder="cm" class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-sm outline-none focus:border-brand-500 tabular-nums">
+                        </div>
+                        <button type="submit" class="h-10 px-3.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-xs font-semibold">บันทึก</button>
+                    </form>
+                </div>
+
+                <!-- Weight Trend Chart + Waist Summary Strip -->
+                <div class="pt-3 border-t border-zinc-800/70 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-chart-line-up text-sky-400" aria-hidden="true"></i> กราฟน้ำหนัก
+                        </span>
+                        <span id="weightSummary" class="text-[11px] text-slate-400 tabular-nums"></span>
+                    </div>
+                    <div id="weightChartBox" class="w-full"></div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/60">
+                        <button type="button" onclick="toggleBodyQuickLog('waist')" class="flex items-center gap-2 text-left min-w-0 py-1 group">
+                            <span class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-sm flex-shrink-0">
+                                <i class="ph-bold ph-ruler" aria-hidden="true"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-medium text-slate-300 group-hover:text-white transition">รอบเอว</div>
+                                <div id="waistSummary" class="text-[11px] text-slate-400 tabular-nums truncate">ยังไม่มีข้อมูล · แตะเพื่อบันทึก</div>
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="toggleBodyQuickLog('waist')" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-sky-500/40 text-sky-400 text-[11px] font-medium">
+                                + วัดเอว
+                            </button>
+                            <button type="button" id="toggleBodyHistoryBtn" onclick="toggleBodyHistoryDrawer()" aria-expanded="false" aria-controls="bodyHistoryDrawer" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-slate-400 hover:text-white text-[11px] font-medium">
+                                ประวัติ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="bodyHistoryDrawer" class="hidden pt-2 border-t border-zinc-800/60 space-y-3">
+                        <div class="space-y-1">
+                            <div class="text-[11px] font-medium text-slate-400">น้ำหนักล่าสุด</div>
+                            <div id="weightList" class="divide-y divide-zinc-800/80"></div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[11px] font-medium text-slate-400">รอบเอวล่าสุด</div>
+                            <div id="waistList" class="divide-y divide-zinc-800/80"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- ZONE 3: มื้ออาหารวันนี้ + เป้ารายมื้อ (รวมเป็นชุดเดียว) -->
             <div class="space-y-2.5">
                 <div class="flex justify-between items-center gap-2 px-1">
@@ -1366,21 +1536,6 @@
                 <button type="button" id="weeklySummaryBtn" onclick="generateWeeklySummary()" class="w-full py-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium disabled:opacity-60">สรุปให้หน่อย</button>
             </div>
 
-            <!-- บันทึกน้ำหนัก -->
-            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
-                <div class="flex justify-between items-center gap-2">
-                    <span class="text-xs font-medium text-slate-400">น้ำหนักตัว</span>
-                    <span id="weightSummary" class="text-[11px] text-slate-400"></span>
-                </div>
-                <form onsubmit="saveWeightEntry(event)" class="flex gap-2">
-                    <input id="weightDate" type="date" required class="flex-1 min-w-0 h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none focus:border-brand-500" aria-label="วันที่ชั่ง">
-                    <input id="weightKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" required placeholder="kg" class="w-20 h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-base outline-none focus:border-brand-500" aria-label="น้ำหนัก กิโลกรัม">
-                    <button type="submit" class="h-10 px-4 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium">บันทึก</button>
-                </form>
-                <div id="weightChartBox" class="w-full"></div>
-                <div id="weightList" class="divide-y divide-zinc-800/80"></div>
-            </div>
-
             <!-- Adaptive TDEE & Weekly Check-in Card (สไตล์ MacroFactor) -->
             <div id="adaptiveTdeeCard" class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -1450,90 +1605,6 @@
                 </div>
                 <div id="recompVolumeChart" class="w-full"></div>
                 <p id="recompVerdictText" class="text-[11px] text-slate-400 leading-relaxed"></p>
-            </div>
-
-            <!-- Private Body Progress Photos & Waist Tracker -->
-            <div id="bodyProgressCard" class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-base flex-shrink-0">
-                            <i class="ph-bold ph-ruler"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-medium text-white">สัดส่วน & รูปพัฒนาการ</div>
-                            <div class="text-[10px] text-slate-400">เปรียบเทียบก่อน-หลังคู่กับรอบเอว</div>
-                        </div>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-medium inline-flex items-center gap-1 flex-shrink-0">
-                        <i class="ph-bold ph-lock"></i> ส่วนตัวในเครื่อง
-                    </span>
-                </div>
-
-                <!-- Waist Form -->
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-300 font-medium">รอบเอว (ซม.)</span>
-                        <span id="waistSummary" class="text-[11px] text-slate-400 tabular-nums">ยังไม่มีข้อมูล</span>
-                    </div>
-                    <form onsubmit="saveWaistEntry(event)" class="grid grid-cols-[1fr_5.5rem_auto] gap-2 items-end">
-                        <div>
-                            <label for="waistDate" class="text-[10px] text-slate-400 block mb-0.5">วันที่วัด</label>
-                            <input id="waistDate" type="date" required class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none focus:border-brand-500">
-                        </div>
-                        <div>
-                            <label for="waistCm" class="text-[10px] text-slate-400 block mb-0.5">รอบเอว (cm)</label>
-                            <input id="waistCm" type="number" inputmode="decimal" autocomplete="off" step="0.1" min="40" max="200" required placeholder="cm" class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-sm outline-none focus:border-brand-500 tabular-nums">
-                        </div>
-                        <button type="submit" class="h-10 px-3.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold">บันทึก</button>
-                    </form>
-                    <div id="waistList" class="divide-y divide-zinc-800/80"></div>
-                </div>
-
-                <!-- Private Progress Photos -->
-                <div class="space-y-3 pt-3 border-t border-zinc-800/80">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-medium text-slate-300">รูปพัฒนาการ (ไม่ซิงก์ขึ้น Cloud)</span>
-                        <button type="button" id="togglePhotoBlurBtn" onclick="toggleProgressPhotoBlur()" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-slate-300 inline-flex items-center gap-1">
-                            <i class="ph-bold ph-eye"></i><span>แสดงรูป</span>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label for="progressPhotoPose" class="sr-only">มุมถ่าย</label>
-                        <select id="progressPhotoPose" class="h-10 px-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white outline-none focus:border-brand-500">
-                            <option value="front">หน้าตรง</option>
-                            <option value="side">ด้านข้าง</option>
-                            <option value="back">ด้านหลัง</option>
-                        </select>
-                        <input id="progressPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProgressPhotoSelected(event)">
-                        <button type="button" onclick="document.getElementById('progressPhotoInput').click()" class="flex-1 h-10 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
-                            <i class="ph-bold ph-camera"></i><span>เพิ่มรูปพัฒนาการ</span>
-                        </button>
-                    </div>
-
-                    <!-- Before / After Slider -->
-                    <div id="progressCompareBox" class="hidden space-y-2">
-                        <div class="grid grid-cols-2 gap-2 text-[11px]">
-                            <div>
-                                <label for="compareBeforeSelect" class="text-[10px] text-slate-400 block mb-0.5">ก่อน (Before)</label>
-                                <select id="compareBeforeSelect" onchange="updateProgressCompareView()" class="w-full p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-[11px] outline-none"></select>
-                            </div>
-                            <div>
-                                <label for="compareAfterSelect" class="text-[10px] text-slate-400 block mb-0.5">หลัง (After)</label>
-                                <select id="compareAfterSelect" onchange="updateProgressCompareView()" class="w-full p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-[11px] outline-none"></select>
-                            </div>
-                        </div>
-                        <div id="progressCompareStage" class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 select-none" style="--split: 50%;">
-                            <img id="compareAfterImg" alt="รูปหลัง" width="320" height="427" class="w-full h-full object-cover absolute inset-0">
-                            <img id="compareBeforeImg" alt="รูปก่อน" width="320" height="427" class="w-full h-full object-cover absolute inset-0" style="clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);">
-                            <div id="compareDivider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-md pointer-events-none" style="left: var(--split, 50%);"></div>
-                            <span id="compareBeforeCaption" class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-medium text-white pointer-events-none">ก่อน</span>
-                            <span id="compareAfterCaption" class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-medium text-brand-400 pointer-events-none">หลัง</span>
-                            <input id="progressCompareRange" type="range" min="0" max="100" value="50" oninput="onProgressCompareSlide(this.value)" aria-label="เลื่อนเปรียบเทียบก่อนและหลัง" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">
-                        </div>
-                    </div>
-
-                    <div id="progressPhotoGrid" class="grid grid-cols-3 gap-2"></div>
-                </div>
             </div>
 
             <!-- Macro Distribution & Nutrition Ratio -->
@@ -4959,6 +5030,10 @@
 
             // เชื่อมข้อมูลการเล่นเวทวันนี้เข้ากับหน้าหลัก
             try { renderWorkoutNutritionCard({ calories: totalCal, protein: totalP, carbs: totalC, fat: totalF }); } catch (e) { console.warn('workout nutrition', e); }
+
+            // อัปเดตบล็อกน้ำหนัก กราฟ รอบเอว และรูปพัฒนาการ 3 มุมบนหน้าหลัก
+            try { renderWeightCard(); } catch (e) { console.warn('home weight card', e); }
+            try { renderBodyProgressCard(); } catch (e) { console.warn('home body progress', e); }
         }
 
         function renderWorkoutNutritionCard(todayTotals) {
@@ -5538,7 +5613,87 @@
         const STORAGE_WAIST = 'calsnap_v1_waist';
         let progressPhotosCache = [];
         let progressPhotosBlurred = true;
-        const POSE_LABELS = { front: 'หน้าตรง', side: 'ด้านข้าง', back: 'ด้านหลัง' };
+        const POSE_LABELS = { front: 'รูปด้านหน้า', side: 'รูปด้านข้าง', back: 'รูปด้านหลัง' };
+        const POSE_SLOT_ICONS = {
+            front: '<svg class="w-8 h-9 text-slate-400" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true"><circle cx="16" cy="6.5" r="4"/><path d="M10.5 13.5C10.5 12.1 11.6 11 13 11h6c1.4 0 2.5 1.1 2.5 2.5V23a1.5 1.5 0 0 1-3 0v-7h-.7v20a1.6 1.6 0 0 1-3.2 0V25.5h-1.2V36a1.6 1.6 0 0 1-3.2 0V16h-.7v7a1.5 1.5 0 0 1-3 0v-9.5Z"/></svg>',
+            side: '<svg class="w-8 h-9 text-slate-400" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true"><circle cx="16.5" cy="6.5" r="3.8"/><path d="M14.5 11.2c2.2 0 4 1.6 4.2 3.8l.4 5.2c.1 1.4-.3 2.8-1 4l.6 11.7a1.6 1.6 0 0 1-3.2.2l-.7-10.6-1.2 10.6a1.6 1.6 0 0 1-3.2-.3l1.3-13.2c-.6-1.3-.9-2.8-.7-4.3l.5-3.8c.2-1.9 1.3-3.3 3-3.3Z"/></svg>',
+            back: '<svg class="w-8 h-9 text-slate-400" viewBox="0 0 32 40" fill="currentColor" aria-hidden="true"><circle cx="16" cy="6.5" r="4"/><path d="M10.5 13.5C10.5 12.1 11.6 11 13 11h6c1.4 0 2.5 1.1 2.5 2.5V23a1.5 1.5 0 0 1-3 0v-7h-.7v20a1.6 1.6 0 0 1-3.2 0V25.5h-1.2V36a1.6 1.6 0 0 1-3.2 0V16h-.7v7a1.5 1.5 0 0 1-3 0v-9.5Z"/><path d="M13 12.5h6" stroke="currentColor" stroke-width="1.2" opacity="0.35"/></svg>'
+        };
+
+        function toggleBodyQuickLog(focusTarget = 'weight') {
+            const panel = document.getElementById('bodyQuickLogPanel');
+            const btn = document.getElementById('toggleBodyQuickLogBtn');
+            if (!panel) return;
+            const isHidden = panel.classList.contains('hidden');
+            const open = isHidden || (focusTarget === 'waist' && document.activeElement?.id !== 'waistCm');
+            panel.classList.toggle('hidden', !open);
+            if (btn) {
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.innerHTML = open
+                    ? '<i class="ph-bold ph-x" aria-hidden="true"></i>'
+                    : '<i class="ph-bold ph-plus" aria-hidden="true"></i>';
+            }
+            if (open) {
+                const today = getLocalDateString();
+                const wd = document.getElementById('weightDate');
+                const wad = document.getElementById('waistDate');
+                if (wd && !wd.value) wd.value = today;
+                if (wad && !wad.value) wad.value = today;
+                const focusEl = document.getElementById(focusTarget === 'waist' ? 'waistCm' : 'weightKg');
+                if (focusEl) setTimeout(() => focusEl.focus(), 60);
+            }
+        }
+
+        function toggleBodyHistoryDrawer() {
+            const drawer = document.getElementById('bodyHistoryDrawer');
+            const btn = document.getElementById('toggleBodyHistoryBtn');
+            if (!drawer) return;
+            const open = drawer.classList.toggle('hidden') === false;
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function toggleProgressPhotoGallery() {
+            const drawer = document.getElementById('progressPhotoDrawer');
+            const btn = document.getElementById('togglePhotoGalleryBtn');
+            if (!drawer) return;
+            const open = drawer.classList.toggle('hidden') === false;
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function triggerProgressPhotoCapture(pose) {
+            const poseEl = document.getElementById('progressPhotoPose');
+            if (poseEl) poseEl.value = pose === 'side' || pose === 'back' ? pose : 'front';
+            const input = document.getElementById('progressPhotoInput');
+            if (input) input.click();
+        }
+
+        function renderPoseSlots(photos) {
+            const grouped = window.PanHoonBodyProgress?.getLatestPhotosByPose
+                ? window.PanHoonBodyProgress.getLatestPhotosByPose(photos)
+                : { front: { latest: null, count: 0 }, side: { latest: null, count: 0 }, back: { latest: null, count: 0 } };
+            const blurStyle = progressPhotosBlurred ? 'filter: blur(16px);' : '';
+
+            ['front', 'side', 'back'].forEach(pose => {
+                const slot = document.getElementById(`poseSlot-${pose}`);
+                if (!slot) return;
+                const info = grouped[pose] || { latest: null, count: 0 };
+                const label = POSE_LABELS[pose];
+                if (info.latest) {
+                    slot.innerHTML = `
+                        <img src="${info.latest.dataUrl}" alt="${label} ล่าสุด ${info.latest.date}" width="120" height="120" style="${blurStyle}" class="progress-photo-img absolute inset-0 w-full h-full object-cover transition">
+                        <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/70 text-[10px] font-semibold text-white tabular-nums">${info.count}</span>
+                        <span class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-1.5 py-1.5 text-[11px] font-medium text-white leading-tight flex items-center justify-center gap-1">
+                            <i class="ph-bold ph-camera text-[10px]" aria-hidden="true"></i><span>${label}</span>
+                        </span>
+                    `;
+                } else {
+                    slot.innerHTML = `
+                        ${POSE_SLOT_ICONS[pose]}
+                        <span class="text-xs font-medium text-slate-300 leading-tight">${label}</span>
+                    `;
+                }
+            });
+        }
 
         function loadWaistEntries() {
             try {
@@ -5579,22 +5734,26 @@
             const sumEl = document.getElementById('waistSummary');
             if (sumEl) {
                 if (!sum.latest) {
-                    sumEl.innerText = 'ยังไม่มีข้อมูล';
+                    sumEl.innerText = 'ยังไม่มีข้อมูล · แตะเพื่อบันทึก';
                 } else {
-                    const delta = sum.deltaCm !== null ? ` (${sum.deltaCm > 0 ? '+' : ''}${sum.deltaCm} cm)` : '';
-                    sumEl.innerText = `ล่าสุด ${sum.latest.cm} cm${delta}`;
+                    const delta = sum.deltaCm !== null ? ` (${sum.deltaCm > 0 ? '+' : ''}${sum.deltaCm} ซม.)` : '';
+                    sumEl.innerText = `ล่าสุด ${sum.latest.cm} ซม.${delta}`;
                 }
             }
             const listEl = document.getElementById('waistList');
             if (!listEl) return;
             const recent = [...list].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+            if (!recent.length) {
+                listEl.innerHTML = '<div class="text-[11px] text-slate-500 py-1.5">ยังไม่มีประวัติรอบเอว</div>';
+                return;
+            }
             listEl.innerHTML = recent.map(item => `
                 <div class="flex items-center justify-between py-2 text-xs">
                     <span class="text-slate-400 tabular-nums">${item.date}</span>
                     <div class="flex items-center gap-2">
-                        <span class="font-semibold text-white tabular-nums">${item.cm} cm</span>
+                        <span class="font-semibold text-white tabular-nums">${item.cm} ซม.</span>
                         <button type="button" onclick="deleteWaistEntry('${item.date}')" aria-label="ลบรอบเอว ${item.date}" class="hit-expand text-slate-500 hover:text-rose-400 p-1">
-                            <i class="ph-bold ph-trash text-sm"></i>
+                            <i class="ph-bold ph-trash text-sm" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -5610,8 +5769,8 @@
             const btn = document.getElementById('togglePhotoBlurBtn');
             if (btn) {
                 btn.innerHTML = progressPhotosBlurred
-                    ? '<i class="ph-bold ph-eye"></i><span>แสดงรูป</span>'
-                    : '<i class="ph-bold ph-eye-slash"></i><span>ซ่อนรูป</span>';
+                    ? '<i class="ph-bold ph-eye" aria-hidden="true"></i><span>แสดงรูป</span>'
+                    : '<i class="ph-bold ph-eye-slash" aria-hidden="true"></i><span>ซ่อนรูป</span>';
             }
             const blurVal = progressPhotosBlurred ? 'blur(16px)' : 'none';
             document.querySelectorAll('.progress-photo-img').forEach(img => { img.style.filter = blurVal; });
@@ -5644,7 +5803,7 @@
                     waistCm: latestWaist,
                     createdAt: Date.now()
                 });
-                showToast('บันทึกรูปพัฒนาการไว้ในเครื่องเรียบร้อยแล้ว', [], 3000);
+                showToast(`บันทึก${POSE_LABELS[pose] || 'รูปพัฒนาการ'}ไว้ในเครื่องเรียบร้อยแล้ว`, [], 3000);
                 await renderProgressPhotosSection();
             } catch (err) {
                 showToast('บันทึกรูปไม่สำเร็จ: ' + err.message, [], 4000);
@@ -5696,18 +5855,33 @@
         async function renderProgressPhotosSection() {
             const grid = document.getElementById('progressPhotoGrid');
             const compareBox = document.getElementById('progressCompareBox');
-            if (!grid || !window.PanHoonBodyProgress) return;
+            const actionsBar = document.getElementById('progressPhotoActionsBar');
+            const countLabel = document.getElementById('progressPhotoCountLabel');
+            const drawer = document.getElementById('progressPhotoDrawer');
+            if (!window.PanHoonBodyProgress) return;
             try {
                 progressPhotosCache = await window.PanHoonBodyProgress.listPhotos(currentPhotoOwnerKey());
             } catch (e) {
-                grid.innerHTML = `<div class="col-span-3 text-center text-[11px] text-slate-500 py-3">ไม่สามารถเข้าถึงพื้นที่เก็บรูปในเครื่องได้</div>`;
+                renderPoseSlots([]);
+                if (grid) grid.innerHTML = `<div class="col-span-3 text-center text-[11px] text-slate-500 py-3">ไม่สามารถเข้าถึงพื้นที่เก็บรูปในเครื่องได้</div>`;
                 return;
             }
 
+            renderPoseSlots(progressPhotosCache);
+
             if (progressPhotosCache.length === 0) {
+                if (actionsBar) actionsBar.classList.add('hidden');
+                if (drawer) drawer.classList.add('hidden');
                 if (compareBox) compareBox.classList.add('hidden');
-                grid.innerHTML = `<div class="col-span-3 p-4 rounded-xl bg-zinc-950 border border-dashed border-zinc-800 text-center text-[11px] text-slate-500">ยังไม่มีรูปพัฒนาการ — เพิ่มอย่างน้อย 2 รูปเพื่อเทียบก่อน-หลัง</div>`;
+                if (grid) grid.innerHTML = '';
                 return;
+            }
+
+            if (actionsBar) actionsBar.classList.remove('hidden');
+            if (countLabel) {
+                countLabel.textContent = progressPhotosCache.length >= 2
+                    ? `เทียบก่อน-หลัง (${progressPhotosCache.length})`
+                    : `ดูรูป (${progressPhotosCache.length})`;
             }
 
             if (compareBox && progressPhotosCache.length >= 2) {
@@ -5730,18 +5904,20 @@
                 compareBox.classList.add('hidden');
             }
 
+            if (!grid) return;
             const blurStyle = progressPhotosBlurred ? 'filter: blur(16px);' : '';
             grid.innerHTML = [...progressPhotosCache].reverse().map(p => `
                 <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800">
                     <img src="${p.dataUrl}" alt="รูปพัฒนาการ ${p.date}" width="120" height="160" style="${blurStyle}" class="progress-photo-img w-full h-full object-cover transition">
                     <button type="button" onclick="deleteProgressPhoto('${p.id}')" aria-label="ลบรูปพัฒนาการ ${p.date}" class="hit-expand absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white hover:text-rose-400 flex items-center justify-center text-xs">
-                        <i class="ph-bold ph-x"></i>
+                        <i class="ph-bold ph-x" aria-hidden="true"></i>
                     </button>
                     <div class="absolute bottom-0 inset-x-0 bg-black/70 px-1.5 py-1 text-[10px] text-white leading-tight truncate">
                         ${p.date} · ${POSE_LABELS[p.pose] || ''}
                     </div>
                 </div>
             `).join('');
+            applyProgressPhotoBlur();
         }
 
         function renderBodyProgressCard() {
@@ -5959,36 +6135,82 @@ ${lines.join('\n')}
 
         function renderWeightCard() {
             const box = document.getElementById('weightChartBox');
-            if (!box) return;
             const dateInput = document.getElementById('weightDate');
-            dateInput.max = getLocalDateString();
-            if (!dateInput.value) dateInput.value = getLocalDateString();
+            if (dateInput) {
+                dateInput.max = getLocalDateString();
+                if (!dateInput.value) dateInput.value = getLocalDateString();
+            }
 
             const list = loadWeights();
+            let prof = {};
+            try { prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}') || {}; } catch (e) {}
+            const targetInputVal = Number(document.getElementById('userTargetWeight')?.value) || 0;
+            const effectiveProfile = {
+                ...prof,
+                targetWeight: Number(prof.targetWeight) || targetInputVal || null
+            };
+
+            const goalInfo = window.PanHoonBodyProgress?.computeWeightGoalSummary
+                ? window.PanHoonBodyProgress.computeWeightGoalSummary(list, effectiveProfile)
+                : {
+                    currentKg: list.length ? list[list.length - 1].kg : (Number(effectiveProfile.weight) || null),
+                    deltaKg: list.length >= 2 ? Math.round((list[list.length - 1].kg - list[0].kg) * 10) / 10 : null,
+                    targetKg: effectiveProfile.targetWeight || null,
+                    projectedDateLabel: ''
+                };
+
+            const curEl = document.getElementById('homeWeightCurrentVal');
+            if (curEl) curEl.textContent = goalInfo.currentKg !== null ? goalInfo.currentKg.toFixed(1) : '--';
+
+            const goalEl = document.getElementById('homeWeightGoalText');
+            if (goalEl) {
+                goalEl.textContent = goalInfo.targetKg !== null
+                    ? `เป้าหมาย: ${goalInfo.targetKg.toFixed(1)} กก.`
+                    : 'เป้าหมาย: ยังไม่ได้ตั้งค่า';
+            }
+
+            const etaEl = document.getElementById('homeWeightEtaText');
+            if (etaEl) etaEl.textContent = goalInfo.projectedDateLabel || '';
+
+            const deltaPill = document.getElementById('homeWeightDeltaPill');
+            if (deltaPill) {
+                if (goalInfo.deltaKg !== null && goalInfo.deltaKg !== 0) {
+                    deltaPill.textContent = `${goalInfo.deltaKg > 0 ? '+' : ''}${goalInfo.deltaKg.toFixed(1)} กก.`;
+                    deltaPill.classList.remove('hidden');
+                } else {
+                    deltaPill.classList.add('hidden');
+                }
+            }
+
+            const kgInput = document.getElementById('weightKg');
+            if (kgInput && goalInfo.currentKg !== null) kgInput.placeholder = String(goalInfo.currentKg);
+
+            if (!box) return;
             const summary = document.getElementById('weightSummary');
             const rows = document.getElementById('weightList');
-            rows.innerHTML = '';
+            if (rows) rows.innerHTML = '';
+
             if (!list.length) {
-                let profW = 0;
-                try { profW = Number(JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}')?.weight) || 0; } catch (e) {}
-                const kgInput = document.getElementById('weightKg');
-                if (kgInput) kgInput.placeholder = profW >= 20 && profW <= 300 ? String(profW) : 'kg';
-                summary.textContent = profW >= 20 && profW <= 300 ? `จากโปรไฟล์ ${profW} kg` : '';
-                box.innerHTML = profW >= 20 && profW <= 300
-                    ? `<div class="text-xs text-slate-400 py-3 text-center">ใช้น้ำหนักจากโปรไฟล์ <b class="text-white">${profW} kg</b> — บันทึกเพิ่มเติมเพื่อดูกราฟแนวโน้ม</div>`
-                    : '<div class="text-xs text-slate-500 py-4 text-center">ยังไม่มีข้อมูล ชั่งแล้วบันทึกได้เลย</div>';
+                if (summary) summary.textContent = goalInfo.currentKg !== null ? `จากโปรไฟล์ ${goalInfo.currentKg.toFixed(1)} กก.` : 'ยังไม่มีบันทึก';
+                box.innerHTML = `<div class="rounded-xl bg-zinc-950/60 border border-dashed border-zinc-800 px-3 py-4 text-center space-y-2">
+                    <div class="text-xs text-slate-400">${goalInfo.currentKg !== null ? `ใช้น้ำหนักจากโปรไฟล์ <b class="text-white">${goalInfo.currentKg.toFixed(1)} กก.</b> — บันทึกเพิ่มเติมเพื่อดูกราฟแนวโน้ม` : 'ยังไม่มีกราฟน้ำหนัก ชั่งแล้วบันทึกได้เลย'}</div>
+                    <button type="button" onclick="toggleBodyQuickLog('weight')" class="px-3 py-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] font-semibold">+ บันทึกน้ำหนักวันนี้</button>
+                </div>`;
+                if (rows) rows.innerHTML = '<div class="text-[11px] text-slate-500 py-1.5">ยังไม่มีประวัติน้ำหนัก</div>';
                 return;
             }
 
             const first = list[0], latest = list[list.length - 1];
             const diff = Math.round((latest.kg - first.kg) * 10) / 10;
-            const target = Number(document.getElementById('userTargetWeight')?.value) || 0;
-            summary.textContent = `ล่าสุด ${latest.kg} kg` +
-                (list.length > 1 ? ` (${diff > 0 ? '+' : ''}${diff} จาก ${first.date.slice(8)}/${first.date.slice(5, 7)})` : '');
+            const target = goalInfo.targetKg || 0;
+            if (summary) {
+                summary.textContent = `ล่าสุด ${latest.kg.toFixed(1)} กก.` +
+                    (list.length > 1 ? ` (${diff > 0 ? '+' : ''}${diff.toFixed(1)} จาก ${first.date.slice(8)}/${first.date.slice(5, 7)})` : '');
+            }
 
-            // กราฟเส้น 90 จุดล่าสุด แกน x ตามวันจริง
+            // กราฟเส้น 90 จุดล่าสุด แกน x ตามวันจริง (รองรับทั้งโหมดมืดและโหมดสว่าง)
             const pts = list.slice(-90);
-            const W = 340, H = 140, padL = 30, padR = 8, padT = 12, padB = 20;
+            const W = 340, H = 140, padL = 32, padR = 10, padT = 14, padB = 20;
             const values = pts.map(w => w.kg);
             if (target) values.push(target);
             const lo = Math.floor(Math.min(...values) - 1), hi = Math.ceil(Math.max(...values) + 1);
@@ -5997,40 +6219,47 @@ ${lines.join('\n')}
             const x = w => span ? padL + (day(w.date) - t0) / span * (W - padL - padR) : (padL + W - padR) / 2;
             const y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB);
 
-            let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="กราฟน้ำหนัก">`;
+            let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto text-slate-400" role="img" aria-label="กราฟแนวโน้มน้ำหนักตัว">`;
+            svg += `<defs><linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>`;
             [lo, (lo + hi) / 2, hi].forEach(v => {
-                svg += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="#27272a"/>`;
-                svg += `<text x="${padL - 4}" y="${y(v) + 3}" text-anchor="end" font-size="8" fill="#71717a">${Math.round(v * 10) / 10}</text>`;
+                svg += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="currentColor" stroke-opacity="0.18"/>`;
+                svg += `<text x="${padL - 5}" y="${y(v) + 3}" text-anchor="end" font-size="8.5" fill="currentColor" fill-opacity="0.75">${Math.round(v * 10) / 10}</text>`;
             });
             if (target) {
                 svg += `<line x1="${padL}" y1="${y(target)}" x2="${W - padR}" y2="${y(target)}" stroke="#10b981" stroke-dasharray="4 3"/>`;
-                svg += `<text x="${W - padR}" y="${y(target) - 3}" text-anchor="end" font-size="8" fill="#10b981">เป้า ${target}</text>`;
+                svg += `<text x="${W - padR}" y="${y(target) - 3}" text-anchor="end" font-size="8.5" fill="#10b981">เป้า ${target.toFixed(1)}</text>`;
             }
-            if (pts.length > 1) svg += `<polyline points="${pts.map(w => `${x(w)},${y(w.kg)}`).join(' ')}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>`;
-            pts.forEach(w => { svg += `<circle cx="${x(w)}" cy="${y(w.kg)}" r="2.5" fill="#38bdf8"/>`; });
+            if (pts.length > 1) {
+                const polyPts = pts.map(w => `${x(w)},${y(w.kg)}`).join(' ');
+                const areaPts = `${x(pts[0])},${H - padB} ${polyPts} ${x(pts[pts.length - 1])},${H - padB}`;
+                svg += `<polygon points="${areaPts}" fill="url(#weightAreaGrad)"/>`;
+                svg += `<polyline points="${polyPts}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+            }
+            pts.forEach(w => { svg += `<circle cx="${x(w)}" cy="${y(w.kg)}" r="2.8" fill="#38bdf8"/>`; });
             const ends = pts.length > 1 ? [pts[0], pts[pts.length - 1]] : [pts[0]];
             ends.forEach((w, i) => {
                 const anchor = ends.length === 1 ? 'middle' : i === 0 ? 'start' : 'end';
-                svg += `<text x="${x(w)}" y="${H - 5}" text-anchor="${anchor}" font-size="8" fill="#71717a">${w.date.slice(8)}/${w.date.slice(5, 7)}</text>`;
+                svg += `<text x="${x(w)}" y="${H - 5}" text-anchor="${anchor}" font-size="8.5" fill="currentColor" fill-opacity="0.75">${w.date.slice(8)}/${w.date.slice(5, 7)}</text>`;
             });
             box.innerHTML = svg + '</svg>';
 
+            if (!rows) return;
             list.slice(-5).reverse().forEach(w => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between text-xs';
+                row.className = 'flex items-center justify-between text-xs py-1';
                 const label = document.createElement('span');
                 label.className = 'text-slate-400';
                 label.textContent = new Date(w.date + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
                 const kg = document.createElement('span');
-                kg.className = 'ml-auto text-slate-100';
-                kg.textContent = `${w.kg} kg`;
+                kg.className = 'ml-auto font-medium text-white tabular-nums';
+                kg.textContent = `${w.kg.toFixed(1)} กก.`;
                 const del = document.createElement('button');
                 del.type = 'button';
-                del.className = 'p-2.5 ml-1 text-slate-500';
+                del.className = 'p-2 ml-1 text-slate-500 hover:text-rose-400';
                 del.setAttribute('aria-label', 'ลบน้ำหนักวันที่ ' + w.date);
-                del.innerHTML = '<i class="ph ph-trash"></i>';
+                del.innerHTML = '<i class="ph ph-trash" aria-hidden="true"></i>';
                 del.onclick = () => {
-                    if (confirm(`ลบน้ำหนัก ${w.kg} kg ของ ${label.textContent}?`)) storeWeights(loadWeights().filter(o => o.date !== w.date));
+                    if (confirm(`ลบน้ำหนัก ${w.kg} กก. ของ ${label.textContent}?`)) storeWeights(loadWeights().filter(o => o.date !== w.date));
                 };
                 row.append(label, kg, del);
                 rows.appendChild(row);
