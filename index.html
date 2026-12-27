@@ -3476,19 +3476,20 @@
                 const name = user.user_metadata?.full_name || user.user_metadata?.name || '';
                 window.PanHoonAccountSwitcher.rememberDeviceAccount(localStorage, { email: user.email, name });
             }
-            if (user || config.accessToken) document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('accountEmail').textContent = accountLabel;
+            if (user || config.accessToken) document.getElementById('loginScreen')?.classList.add('hidden');
+            const accountEmailEl = document.getElementById('accountEmail');
+            if (accountEmailEl) accountEmailEl.textContent = accountLabel;
             const previewEl = document.getElementById('accountEmailPreview');
             if (previewEl) previewEl.textContent = accountLabel;
-            document.getElementById('accountSignIn').classList.toggle('hidden', !!user);
-            document.getElementById('accountSignOut').classList.toggle('hidden', !user);
+            document.getElementById('accountSignIn')?.classList.toggle('hidden', !!user);
+            document.getElementById('accountSignOut')?.classList.toggle('hidden', !user);
             renderDeviceAccounts();
             const widgetMenuBtn = document.getElementById('widgetMenuBtn');
             if (widgetMenuBtn) {
                 widgetMenuBtn.classList.toggle('hidden', guest);
                 widgetMenuBtn.hidden = guest;
             }
-            document.getElementById('accessTokenField').classList.toggle('hidden', guest);
+            document.getElementById('accessTokenField')?.classList.toggle('hidden', guest);
             const adminMenuBtn = document.getElementById('adminMenuBtn');
             if (adminMenuBtn) {
                 adminMenuBtn.classList.toggle('hidden', !owner);
