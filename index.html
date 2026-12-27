@@ -2894,12 +2894,12 @@
             </div>
 
             <!-- Top Floating Bar -->
-            <div class="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/80 via-black/35 to-transparent px-4 pt-[max(env(safe-area-inset-top),14px)] pb-6">
+            <div class="absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-black/80 via-black/35 to-transparent px-4 pt-[max(env(safe-area-inset-top),14px)] pb-6">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="closeFoodCamera()" aria-label="ปิดกล้องสแกนอาหาร" class="cam-glass-btn hit-expand w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition">
                         <i class="ph-bold ph-x text-lg" aria-hidden="true"></i>
                     </button>
-                    <select id="foodCameraMealSelect" aria-label="เลือกมื้ออาหารในกล้อง" onchange="setBuilderMealType(this.value)" class="cam-select h-9 px-3 rounded-full border text-xs font-semibold outline-none backdrop-blur-md">
+                    <select id="foodCameraMealSelect" aria-label="เลือกมื้ออาหารในกล้อง" onchange="setBuilderMealType(this.value)" class="cam-select h-9 px-3.5 rounded-full border text-xs font-semibold outline-none backdrop-blur-md">
                         <option value="breakfast">มื้อเช้า</option>
                         <option value="lunch" selected>มื้อเที่ยง</option>
                         <option value="dinner">มื้อเย็น</option>
@@ -9445,14 +9445,14 @@ ${lines.join('\n')}
             if (titleEl && title) titleEl.textContent = title;
             if (msgEl && msg) msgEl.textContent = msg;
             if (fallback) fallback.classList.remove('hidden');
-            if (zoomCtrls) zoomCtrls.classList.add('opacity-50');
+            if (zoomCtrls) zoomCtrls.classList.add('opacity-0', 'pointer-events-none');
             setFoodCameraShutterEnabled(false);
         }
 
         function hideFoodCameraOverlays() {
             document.getElementById('foodCameraLoading')?.classList.add('hidden');
             document.getElementById('foodCameraFallback')?.classList.add('hidden');
-            document.getElementById('foodCameraZoomControls')?.classList.remove('opacity-50');
+            document.getElementById('foodCameraZoomControls')?.classList.remove('opacity-0', 'pointer-events-none');
         }
 
         function updateFoodCameraFlashUI() {
@@ -9644,7 +9644,7 @@ ${lines.join('\n')}
                     if (denied) {
                         showFoodCameraFallback('ยังไม่ได้อนุญาตการใช้กล้อง', 'เปิดสิทธิ์กล้องในเบราว์เซอร์ หรือกดเลือกรูปจากคลังด้านล่างซ้าย');
                     } else if (missing) {
-                        showFoodCameraFallback('ไม่พบกล้องบนอุปกรณ์นี้', 'กด "เลือกรูปจากคลัง" ด้านล่างซ้ายเพื่อวิเคราะห์อาหารได้เลย');
+                        showFoodCameraFallback('ไม่พบกล้องบนอุปกรณ์นี้', 'กด "เลือกรูปจากคลัง" ด้านล่างซ้ายแทนได้ทันที');
                     } else {
                         showFoodCameraFallback('ไม่สามารถเปิดกล้องได้', 'ลองเปิดกล้องอีกครั้ง หรือใช้กล้องเครื่อง/คลังภาพแทน');
                     }
