@@ -30,6 +30,7 @@
     <script src="/js/exercises.js"></script>
     <script src="/js/workout.js"></script>
     <script src="/js/onboarding.js"></script>
+    <script src="/js/mascot-coach.js"></script>
     <script src="/js/account-switcher.js"></script>
     <script src="/js/sync-merge.js"></script>
     <script src="/js/workout-nutrition.js"></script>
@@ -176,6 +177,16 @@
         html.theme-light .bg-zinc-800\/80,
         html.theme-light .bg-zinc-800\/70 {
             background-color: #e4e7e4 !important;
+        }
+        html.theme-light .bg-zinc-700\/70 {
+            background-color: #cbd5e1 !important;
+        }
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
         html.theme-light #waterTrackerCard svg path[fill="#09090b"] {
             fill: #f1f5f9 !important;
@@ -377,7 +388,7 @@
             flex-direction: column;
             min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1.5rem);
         }
-        /* Peeking Right-Edge PanHoon Bear Mascot */
+        /* Peeking Right-Edge PanHoon Hand Mascot ("น้องปั้น") */
         .ai-peek-fab {
             position: fixed;
             right: -6px;
@@ -392,29 +403,26 @@
             transform-origin: right center;
             transform: translateX(6px);
             filter: drop-shadow(-3px 4px 12px rgba(0, 0, 0, 0.48));
-            transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, filter 200ms ease;
+        }
+        .ai-peek-fab.is-tucked {
+            transform: translateX(34px);
+            opacity: 0.42;
         }
         .ai-peek-fab:hover,
-        .ai-peek-fab:focus-visible,
-        .ai-peek-fab.is-waving {
+        .ai-peek-fab:focus-within,
+        .ai-peek-fab.is-waving,
+        .ai-peek-fab.is-celebrating,
+        .ai-peek-fab.is-tucked:hover,
+        .ai-peek-fab.is-tucked:focus-within {
             transform: translateX(-4px);
+            opacity: 1;
         }
         .ai-peek-fab:not(:disabled):active {
             transform: translateX(-6px) scale(0.96);
         }
         html.theme-light .ai-peek-fab {
             filter: drop-shadow(-2px 3px 10px rgba(15, 23, 42, 0.24));
-        }
-        .ai-wave-paw {
-            transform-box: fill-box;
-            transform-origin: 85% 85%;
-            transform: rotate(-16deg) translate(3px, 5px);
-            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ai-peek-fab.is-waving .ai-wave-paw,
-        .ai-peek-fab:hover .ai-wave-paw {
-            animation: aiBearWavePaw 0.72s ease-in-out 4;
-            transform: rotate(6deg) translate(0, 0);
         }
         .ai-mascot-avatar {
             transform-origin: 55% 85%;
@@ -424,6 +432,9 @@
         .ai-peek-fab:hover .ai-mascot-avatar {
             animation: aiMascotWiggle 0.72s ease-in-out 4;
         }
+        .ai-peek-fab.is-celebrating .ai-mascot-avatar {
+            animation: aiMascotCelebrate 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2;
+        }
         @keyframes aiMascotWiggle {
             0% { transform: rotate(0deg); }
             25% { transform: rotate(-10deg); }
@@ -431,31 +442,17 @@
             80% { transform: rotate(-6deg); }
             100% { transform: rotate(0deg); }
         }
-        @keyframes aiBearWavePaw {
-            0% { transform: rotate(6deg); }
-            25% { transform: rotate(-22deg); }
-            50% { transform: rotate(16deg); }
-            75% { transform: rotate(-18deg); }
-            100% { transform: rotate(6deg); }
+        @keyframes aiMascotCelebrate {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            30% { transform: translateY(-9px) rotate(-10deg) scale(1.08); }
+            65% { transform: translateY(-3px) rotate(8deg) scale(1.04); }
         }
-        .ai-wave-lines {
-            opacity: 0;
-            transition: opacity 200ms ease;
-        }
-        .ai-wave-lines path {
-            stroke: #bef264;
-        }
-        html.theme-light .ai-wave-lines path {
-            stroke: #65a30d;
-        }
-        .ai-peek-fab.is-waving .ai-wave-lines,
-        .ai-peek-fab:hover .ai-wave-lines {
-            opacity: 1;
-            animation: aiWaveSparkle 0.72s ease-in-out 4;
-        }
-        @keyframes aiWaveSparkle {
-            0%, 100% { opacity: 0.35; }
-            50% { opacity: 1; }
+        @media (prefers-reduced-motion: reduce) {
+            .ai-peek-fab.is-waving .ai-mascot-avatar,
+            .ai-peek-fab:hover .ai-mascot-avatar,
+            .ai-peek-fab.is-celebrating .ai-mascot-avatar {
+                animation: none;
+            }
         }
         .ai-peek-bubble {
             position: absolute;
@@ -482,9 +479,12 @@
             border-color: #84cc16 !important;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14) !important;
         }
-        .ai-peek-fab.is-waving .ai-peek-bubble {
+        .ai-peek-fab.is-waving .ai-peek-bubble,
+        .ai-peek-fab.is-celebrating .ai-peek-bubble {
             opacity: 1;
             transform: translateX(0) scale(1);
+            pointer-events: auto;
+            cursor: pointer;
         }
         .login-google-btn {
             background-color: #ffffff;
@@ -497,9 +497,6 @@
             color: #18181b !important;
             border-color: #cbd5e1 !important;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
-        }
-        html.theme-light .profile-hero-glow {
-            opacity: 0.35;
         }
         /* Quick-Add Bottom Sheet (styled after reference photo in PanHoon lime theme) */
         .quick-add-ai-banner {
@@ -630,8 +627,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .ai-peek-fab,
-            .ai-wave-paw,
-            .ai-wave-lines,
+            .ai-mascot-avatar,
             .ai-peek-bubble,
             .profile-switch-btn i {
                 transition: none !important;
@@ -1156,10 +1152,8 @@
                 <!-- Step 9: หน้าสรุปแผนส่วนตัวครบวงจร -->
                 <div data-ob-step="8" hidden class="hidden space-y-4">
                     <div class="space-y-1.5 text-center">
-                        <div class="w-12 h-12 mx-auto rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
-                            <i class="ph-bold ph-check-circle" aria-hidden="true"></i>
-                        </div>
-                        <h2 id="obTitle-8" tabindex="-1" class="text-2xl font-semibold text-white outline-none">แผนส่วนตัวของคุณพร้อมแล้ว</h2>
+                        <img src="/assets/mascot/panhoon-logo-nobg.png" alt="" aria-hidden="true" class="w-20 h-20 mx-auto object-contain drop-shadow-[0_6px_16px_rgba(163,230,53,0.22)]">
+                        <h2 id="obTitle-8" tabindex="-1" class="text-2xl font-semibold text-white outline-none">น้องปั้นจัดแผนให้พร้อมแล้ว</h2>
                         <p class="text-xs text-slate-400">คำนวณด้วยสูตร Mifflin-St Jeor — ปรับได้ตลอดในหน้าตั้งค่า</p>
                     </div>
 
@@ -1233,10 +1227,12 @@
         <!-- Top App Header -->
         <header id="appHeader" class="relative z-40 flex justify-between items-center gap-2 py-2">
             <div class="min-w-0">
-                <h1 onclick="switchTab('home')" class="cursor-pointer text-xl font-semibold text-white flex items-center gap-1.5 whitespace-nowrap">
-                    <img src="/assets/mascot/panhoon-logo-nobg.png" alt="" aria-hidden="true" class="w-11 h-11 object-contain flex-shrink-0 -my-1.5 drop-shadow-[0_2px_6px_rgba(163,230,53,0.18)]">
-                    <span>PanHoon</span>
-                    <span class="text-[11px] font-medium text-brand-400/90">ปั้นหุ่น</span>
+                <h1 class="text-xl font-semibold text-white whitespace-nowrap">
+                    <button type="button" onclick="switchTab('home')" aria-label="กลับหน้าหลัก PanHoon" class="flex items-center gap-1.5 text-left active:scale-95 transition">
+                        <img src="/assets/mascot/panhoon-logo-nobg.png" alt="" aria-hidden="true" class="w-11 h-11 object-contain flex-shrink-0 -my-1.5 drop-shadow-[0_2px_6px_rgba(163,230,53,0.18)]">
+                        <span>PanHoon</span>
+                        <span class="text-[11px] font-medium text-brand-400/90">ปั้นหุ่น</span>
+                    </button>
                 </h1>
             </div>
 
@@ -1856,7 +1852,7 @@
                 <!-- เมนูที่กินบ่อย: แตะครั้งเดียวบันทึกซ้ำ -->
                 <div id="frequentMealsCard" class="hidden space-y-1.5">
                     <span class="text-[11px] text-slate-400 px-1">กินบ่อย แตะเพื่อบันทึกซ้ำ</span>
-                    <div id="frequentMealsList" class="flex gap-2 overflow-x-auto pb-1" data-no-swipe></div>
+                    <div id="frequentMealsList" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" data-no-swipe></div>
                 </div>
                 <div id="mealList" class="space-y-2.5"></div>
             </div>
@@ -1895,7 +1891,7 @@
             </div>
 
             <!-- Selected Day Summary Card -->
-            <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 space-y-3 glow-card">
+            <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 space-y-3">
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-medium text-slate-400">สรุปสารอาหารของวัน</span>
                     <span id="historyTotalCal" class="text-2xl font-semibold text-brand-400 tabular-nums">0 kcal</span>
@@ -2035,7 +2031,7 @@
             </div>
 
             <!-- Calorie Average Card -->
-            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3 glow-card">
+            <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
                 <div class="flex justify-between items-center">
                     <div>
                         <span id="insightAverageLabel" class="text-xs font-semibold text-slate-400">ค่าเฉลี่ยแคลอรี่ (7 วันล่าสุด)</span>
@@ -2282,7 +2278,6 @@
             <div id="settingsHubView" class="space-y-3">
                 <!-- Profile Hero Card -->
                 <section id="profileHeroCard" aria-labelledby="profileHeroName" class="relative overflow-hidden rounded-3xl bg-zinc-900/90 border border-zinc-800/80 p-5 space-y-4">
-                    <div aria-hidden="true" class="profile-hero-glow pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-brand-500/15 blur-2xl"></div>
                     <!-- Top-right Circular Two-Arrow Account Switch Button -->
                     <button type="button" id="profileSwitchAccountBtn" onclick="switchGoogleAccount()" aria-label="สลับบัญชี Google" title="สลับบัญชี Google"
                             class="profile-switch-btn group absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-zinc-950/90 border border-zinc-800 hover:border-brand-500/50 text-brand-400 flex items-center justify-center active:scale-95 transition">
@@ -2305,7 +2300,7 @@
                             <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                                 <span id="profileHeroRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-semibold">สมาชิก PanHoon</span>
                                 <span id="profileHeroSyncBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>ซิงค์คลาวด์</span>
-                                <button type="button" id="profileAvatarRemoveBtn" onclick="removeCustomProfileAvatar()" aria-label="ลบรูปโปรไฟล์ที่ตั้งเอง" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 text-[10px] font-medium active:scale-95 transition"><i class="ph-bold ph-trash" aria-hidden="true"></i><span>ลบรูป</span></button>
+                                <button type="button" id="profileAvatarRemoveBtn" onclick="removeCustomProfileAvatar()" aria-label="ลบรูปโปรไฟล์ที่ตั้งเอง" class="hit-expand hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 text-[10px] font-medium active:scale-95 transition"><i class="ph-bold ph-trash" aria-hidden="true"></i><span>ลบรูป</span></button>
                             </div>
                         </div>
                     </div>
@@ -2495,7 +2490,7 @@
             </section>
 
             <!-- 3. เป้าหมายสุขภาพ & คำนวณ TDEE -->
-            <section data-settings-page="health" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-4 glow-card">
+            <section data-settings-page="health" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-medium text-slate-400">คำนวณเป้าหมายลด/เพิ่มน้ำหนัก & TDEE</span>
                     <span class="text-xs text-brand-400 font-semibold">Mifflin-St Jeor</span>
@@ -2632,7 +2627,7 @@
             </section>
 
             <!-- 6. Widget บนหน้าจอโฮม iPhone (iOS - เฉพาะเจ้าของ) -->
-            <section id="widgetSetupCard" data-settings-page="widget" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3 glow-card">
+            <section id="widgetSetupCard" data-settings-page="widget" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-xl flex-shrink-0">
                         <i class="ph-bold ph-layout"></i>
@@ -2746,13 +2741,28 @@
         </div>
     </nav>
 
-    <!-- Peeking Right-Edge AI Coach Mascot (ชะโงกหน้าแอบจากขอบขวา โบกมือทักทายเมื่อรีเฟรชหน้า) -->
-    <button type="button" id="aiMascotFab" onclick="openAiCoachHome()" aria-label="ถาม AI โค้ชโภชนาการ" title="ถาม AI โค้ชโภชนาการ"
-            class="ai-peek-fab group">
-        <span id="aiMascotBubble" class="ai-peek-bubble" aria-hidden="true">ถาม AI ได้นะ!</span>
-        <img src="/assets/mascot/panhoon-logo-nobg.png" alt="" aria-hidden="true" class="ai-mascot-avatar w-[64px] h-[64px] mr-0.5 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
-        <span class="-mt-1.5 pl-3 pr-4 py-1 rounded-l-full bg-brand-500 text-zinc-950 text-[11px] font-bold leading-none shadow-md tracking-tight whitespace-nowrap">ถาม AI</span>
-    </button>
+    <!-- Peeking Right-Edge AI Coach Mascot ("น้องปั้น" — ทักตามข้อมูลจริง + แตะถามได้ใน 1 แตะ + หลบตอนเลื่อนลง) -->
+    <div id="aiMascotFab" class="ai-peek-fab group">
+        <button type="button" id="aiMascotBubble" onclick="openAiCoachWithMascotPrompt()" class="ai-peek-bubble" aria-label="ถามน้องปั้นตามคำแนะนำนี้">ถามน้องปั้นได้นะ</button>
+        <button type="button" id="aiMascotTrigger" onclick="openAiCoachHome()" aria-label="ถามน้องปั้น AI โค้ชโภชนาการ" title="ถามน้องปั้น AI โค้ชโภชนาการ" class="inline-flex flex-col items-end bg-transparent border-0 p-0 cursor-pointer">
+            <img src="/assets/mascot/panhoon-logo-nobg.png" alt="" aria-hidden="true" class="ai-mascot-avatar w-[64px] h-[64px] mr-0.5 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+            <span class="-mt-1.5 pl-3 pr-4 py-1 rounded-l-full bg-brand-500 text-zinc-950 text-[11px] font-bold leading-none shadow-md tracking-tight whitespace-nowrap">ถามน้องปั้น</span>
+        </button>
+    </div>
+
+    <!-- Custom In-App Confirm Sheet (แทน native confirm() ให้เข้ากับดีไซน์ Dark/Light) -->
+    <div id="panhoonConfirmModal" role="dialog" aria-modal="true" aria-labelledby="panhoonConfirmTitle" onclick="resolvePanhoonConfirm(false)" class="hidden fixed inset-0 z-[110] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4 overscroll-contain">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-3xl bg-zinc-900 border border-zinc-800 p-5 space-y-4 shadow-2xl">
+            <div class="space-y-1.5">
+                <h3 id="panhoonConfirmTitle" class="text-base font-semibold text-white">ยืนยันการทำรายการ</h3>
+                <p id="panhoonConfirmMessage" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="panhoonConfirmCancelBtn" onclick="resolvePanhoonConfirm(false)" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-slate-200 text-xs font-semibold active:scale-95 transition">ยกเลิก</button>
+                <button type="button" id="panhoonConfirmOkBtn" onclick="resolvePanhoonConfirm(true)" class="py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold active:scale-95 transition">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
     <!-- Hidden File Inputs: Camera vs Device Gallery -->
     <input id="cameraInput" type="file" accept="image/*" capture="environment" aria-label="ถ่ายรูปอาหารด้วยกล้อง" class="hidden" onchange="handleFoodScan(event)">
     <input id="galleryInput" type="file" accept="image/*" aria-label="เลือกรูปอาหารจากคลังภาพ" class="hidden" onchange="handleFoodScan(event)">
@@ -3976,7 +3986,7 @@
             if (!authClient) { showToast('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่', [], 4000); return; }
             if (syncEnabled() && localStorage.getItem(SYNC_DIRTY_KEY) === '1') {
                 const pushed = await pushSync();
-                if (!pushed && !confirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าสลับบัญชีตอนนี้ข้อมูลล่าสุดอาจหาย สลับเลยไหม?')) return;
+                if (!pushed && !(await panhoonConfirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าสลับบัญชีตอนนี้ข้อมูลล่าสุดอาจหาย สลับเลยไหม?', { title: 'สลับบัญชี', confirmText: 'สลับบัญชี', danger: true }))) return;
             }
             await signInWithGoogle(targetEmail);
         }
@@ -4005,7 +4015,7 @@
         }
 
         // กันข้อมูลปนกันเมื่อสลับบัญชี: คืน false ถ้าล้างข้อมูลแล้วกำลังโหลดหน้าใหม่
-        function claimLocalData(isOwner) {
+        async function claimLocalData(isOwner) {
             const me = isOwner ? 'owner' : currentUser().id;
             const tag = localStorage.getItem(DATA_OWNER_KEY);
             if (tag === me) return true;
@@ -4016,7 +4026,7 @@
             }
             // ข้อมูลที่ยังไม่ขึ้น cloud ลบแล้วกู้ไม่ได้ ต้องถามก่อน
             const unsynced = hasLocalRecords() && (!localStorage.getItem(SYNC_TS_KEY) || localStorage.getItem(SYNC_DIRTY_KEY) === '1');
-            if (unsynced && !confirm('เครื่องนี้มีข้อมูลของบัญชีอื่นที่ยังไม่ขึ้น cloud\nOK = ลบแล้วใช้บัญชีนี้\nCancel = ออกจากระบบ เก็บข้อมูลไว้')) {
+            if (unsynced && !(await panhoonConfirm('เครื่องนี้มีข้อมูลของบัญชีอื่นที่ยังไม่ขึ้น cloud\nหากใช้บัญชีนี้ ข้อมูลเดิมในเครื่องจะถูกลบ', { title: 'พบข้อมูลบัญชีอื่น', confirmText: 'ลบแล้วใช้บัญชีนี้', cancelText: 'ออกจากระบบ', danger: true }))) {
                 switchAccount();
                 return false;
             }
@@ -4028,7 +4038,7 @@
         async function signOutAndWipe() {
             const pushed = await pushSync();
             if (!pushed && localStorage.getItem(SYNC_DIRTY_KEY) === '1' &&
-                !confirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าออกจากระบบตอนนี้จะหาย ออกเลยไหม?')) return;
+                !(await panhoonConfirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าออกจากระบบตอนนี้ข้อมูลล่าสุดจะหาย', { title: 'ออกจากระบบ', confirmText: 'ออกเลย', danger: true }))) return;
             const photoOwner = currentPhotoOwnerKey();
             try { await authClient?.auth.signOut({ scope: 'local' }); } catch (e) {}
             try { await window.PanHoonBodyProgress?.clearPhotosForOwner(photoOwner); } catch (e) {}
@@ -4249,7 +4259,7 @@
 
         async function adminRevokeEmail(email, triggerBtn) {
             if (!email) return;
-            if (!confirm(`ต้องการถอดสิทธิ์การใช้งานของ ${email} ใช่ไหม?`)) return;
+            if (!(await panhoonConfirm(`ต้องการถอดสิทธิ์การใช้งานของ ${email} ใช่ไหม?`, { title: 'ถอดสิทธิ์ผู้ใช้', confirmText: 'ถอดสิทธิ์', danger: true }))) return;
             if (triggerBtn) triggerBtn.disabled = true;
             setAdminStatus('');
             try {
@@ -4423,15 +4433,25 @@
         let selectedHistoryDate = getLocalDateString();
 
         function initApp() {
-            // Register PWA Service Worker เพื่อรองรับโหมดเต็มจอแบบ Native App
+            // Register PWA Service Worker พร้อมเช็กอัปเดตและรีโหลดอัตโนมัติเมื่อมีเวอร์ชันใหม่ (เฉพาะผู้ใช้เดิมที่มี controller แล้ว)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
+                let swReloading = false;
+                const hadController = !!navigator.serviceWorker.controller;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!hadController || swReloading) return;
+                    swReloading = true;
+                    window.location.reload();
+                });
+                navigator.serviceWorker.register('/sw.js')
+                    .then((reg) => { try { reg.update(); } catch (e) {} })
+                    .catch(() => {});
             }
 
             const savedConfig = localStorage.getItem(STORAGE_CONFIG) || localStorage.getItem('kalguroo_v3_config');
             if (savedConfig) config = JSON.parse(savedConfig);
             initAdminPanel();
             initEscapeModalHandler();
+            initMascotSmartPeek();
             initNoZoomGuard();
             initFoodCameraGestures();
             authReady = initAuth();
@@ -4504,6 +4524,7 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
                 const modalOrder = [
+                    ['panhoonConfirmModal', () => resolvePanhoonConfirm(false)],
                     ['shareCardModal', () => closeShareCardModal()],
                     ['mealTargetModal', () => closeMealTargetModal()],
                     ['bankModal', () => closeBankModal()],
@@ -4918,10 +4939,45 @@
             renderChatView();
         }
 
-        function deleteChatThread(id) {
+        let panhoonConfirmResolver = null;
+
+        function panhoonConfirm(message, { title = 'ยืนยันการทำรายการ', confirmText = 'ยืนยัน', cancelText = 'ยกเลิก', danger = true } = {}) {
+            const modal = document.getElementById('panhoonConfirmModal');
+            if (!modal) return Promise.resolve(false);
+            if (panhoonConfirmResolver) {
+                panhoonConfirmResolver(false);
+                panhoonConfirmResolver = null;
+            }
+            const titleEl = document.getElementById('panhoonConfirmTitle');
+            const msgEl = document.getElementById('panhoonConfirmMessage');
+            const okBtn = document.getElementById('panhoonConfirmOkBtn');
+            const cancelBtn = document.getElementById('panhoonConfirmCancelBtn');
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = String(message || '');
+            if (cancelBtn) cancelBtn.textContent = cancelText;
+            if (okBtn) {
+                okBtn.textContent = confirmText;
+                okBtn.className = danger
+                    ? 'py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold active:scale-95 transition'
+                    : 'py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold active:scale-95 transition';
+            }
+            modal.classList.remove('hidden');
+            setTimeout(() => { try { okBtn?.focus({ preventScroll: true }); } catch (e) {} }, 20);
+            return new Promise((resolve) => { panhoonConfirmResolver = resolve; });
+        }
+
+        function resolvePanhoonConfirm(result) {
+            const modal = document.getElementById('panhoonConfirmModal');
+            if (modal) modal.classList.add('hidden');
+            const resolver = panhoonConfirmResolver;
+            panhoonConfirmResolver = null;
+            if (resolver) resolver(!!result);
+        }
+
+        async function deleteChatThread(id) {
             if (isChatWaiting) { showToast('รอ AI ตอบให้เสร็จก่อน', [], 4000); return false; }
             const t = chatStore.threads.find(x => x.id === id);
-            if (!t || !confirm(`ลบแชท "${t.title}" ใช่หรือไม่?`)) return false;
+            if (!t || !(await panhoonConfirm(`ลบแชท "${t.title}" ใช่หรือไม่?`, { title: 'ลบประวัติแชท', confirmText: 'ลบแชท', danger: true }))) return false;
             chatStore.threads = chatStore.threads.filter(x => x.id !== id);
             if (chatStore.activeId === id) chatStore.activeId = null;
             writeChatStore();
@@ -4992,17 +5048,117 @@
         let aiMascotWavedThisLoad = false;
         let aiMascotWaveDelayTimer = null;
         let aiMascotWaveTimer = null;
+        let aiMascotCelebrating = false;
+        let currentMascotContext = { mood: 'ready', bubble: 'ถามน้องปั้นได้นะ', prompt: 'ช่วยแนะนำเมนูมื้อถัดไปตามโควต้าแคลอรี่และสารอาหารที่เหลือของวันนี้ให้หน่อย' };
 
         function stopAiMascotWave() {
             clearTimeout(aiMascotWaveDelayTimer);
             clearTimeout(aiMascotWaveTimer);
             aiMascotWaveDelayTimer = null;
             aiMascotWaveTimer = null;
+            aiMascotCelebrating = false;
             const fab = document.getElementById('aiMascotFab');
-            if (fab) fab.classList.remove('is-waving');
+            if (fab) fab.classList.remove('is-waving', 'is-celebrating');
         }
 
-        function maybePlayAiMascotWave({ force = false, delayMs = 650, durationMs = 3800 } = {}) {
+        function hasWorkoutLoggedToday() {
+            try {
+                const today = getLocalDateString();
+                const list = JSON.parse(localStorage.getItem('calsnap_v1_workouts') || '[]');
+                if (!Array.isArray(list)) return false;
+                return list.some(w => w && (w.date === today || (typeof w.startedAt === 'string' && w.startedAt.startsWith(today))));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function refreshMascotContext() {
+            const api = window.PanHoonMascot;
+            if (!api) return;
+            const today = getLocalDateString();
+            const todayMeals = meals.filter(m => m.date === today);
+            let totalCal = 0, totalP = 0;
+            todayMeals.forEach(m => {
+                totalCal += Number(m.calories) || 0;
+                totalP += Number(m.protein_g) || 0;
+            });
+            const goalCal = Number(config.goal) || 2000;
+            const targets = getMacroTargets(goalCal);
+            const waterMap = loadWaterMap();
+            const waterMl = Number(waterMap[today]) || 0;
+            const waterTargetMl = getWaterTargetMl();
+            const ctx = api.getMascotContextMessage({
+                totalCal,
+                goalCal,
+                totalProtein: totalP,
+                targetProtein: targets.protein,
+                waterMl,
+                waterTargetMl,
+                mealCount: todayMeals.length,
+                hasWorkoutToday: hasWorkoutLoggedToday(),
+                hour: new Date().getHours()
+            });
+            currentMascotContext = ctx;
+            if (!aiMascotCelebrating) {
+                const bubble = document.getElementById('aiMascotBubble');
+                if (bubble) bubble.textContent = ctx.bubble;
+            }
+        }
+
+        function triggerMascotCelebration(eventType) {
+            const api = window.PanHoonMascot;
+            const fab = document.getElementById('aiMascotFab');
+            const bubble = document.getElementById('aiMascotBubble');
+            if (!api || !fab || !bubble) return;
+            if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'chat') return;
+            const msg = api.getCelebrationMessage(eventType);
+            clearTimeout(aiMascotWaveDelayTimer);
+            clearTimeout(aiMascotWaveTimer);
+            aiMascotCelebrating = true;
+            bubble.textContent = msg;
+            fab.classList.remove('is-tucked', 'is-waving', 'is-celebrating');
+            void fab.offsetWidth;
+            fab.classList.add('is-waving', 'is-celebrating');
+            aiMascotWaveTimer = setTimeout(() => {
+                aiMascotCelebrating = false;
+                fab.classList.remove('is-waving', 'is-celebrating');
+                bubble.textContent = currentMascotContext.bubble;
+                aiMascotWaveTimer = null;
+            }, 3600);
+        }
+
+        function initMascotSmartPeek() {
+            if (window.__mascotSmartPeekBound) return;
+            window.__mascotSmartPeekBound = true;
+            let lastY = window.scrollY || 0;
+            window.addEventListener('scroll', () => {
+                const fab = document.getElementById('aiMascotFab');
+                if (!fab || aiMascotCelebrating) return;
+                const y = window.scrollY || 0;
+                if (y > 48 && y > lastY + 6) {
+                    fab.classList.add('is-tucked');
+                    fab.classList.remove('is-waving');
+                } else if (y < lastY - 10 || y <= 36) {
+                    fab.classList.remove('is-tucked');
+                }
+                lastY = y;
+            }, { passive: true });
+        }
+
+        function openAiCoachWithMascotPrompt() {
+            const promptText = currentMascotContext?.prompt || '';
+            stopAiMascotWave();
+            loadChatMessages();
+            if (chatMessages.some(m => m.role === 'user')) {
+                startNewChat();
+            }
+            switchTab('chat');
+            if (promptText) {
+                setTimeout(() => sendQuickChatMessage(promptText), 60);
+            }
+        }
+
+        function maybePlayAiMascotWave({ force = false, delayMs = 650, durationMs = 4200 } = {}) {
             const fab = document.getElementById('aiMascotFab');
             const loginEl = document.getElementById('loginScreen');
             if (!fab || fab.classList.contains('hidden')) return;
@@ -5011,6 +5167,7 @@
             if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'chat') return;
             if (!force && aiMascotWavedThisLoad) return;
 
+            refreshMascotContext();
             aiMascotWavedThisLoad = true;
             clearTimeout(aiMascotWaveDelayTimer);
             clearTimeout(aiMascotWaveTimer);
@@ -5021,7 +5178,7 @@
                 if (curLogin && !curLogin.classList.contains('hidden')) return;
                 if (typeof obOpen !== 'undefined' && obOpen) return;
                 if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'chat') return;
-                curFab.classList.remove('is-waving');
+                curFab.classList.remove('is-tucked', 'is-waving');
                 void curFab.offsetWidth;
                 curFab.classList.add('is-waving');
                 aiMascotWaveTimer = setTimeout(() => {
@@ -5462,10 +5619,15 @@
         function addWater(deltaMl) {
             const today = getLocalDateString();
             const map = loadWaterMap();
-            const next = Math.max(0, Math.min(8000, (Number(map[today]) || 0) + deltaMl));
+            const prev = Number(map[today]) || 0;
+            const target = getWaterTargetMl();
+            const next = Math.max(0, Math.min(8000, prev + deltaMl));
             map[today] = next;
             localStorage.setItem(STORAGE_WATER, JSON.stringify(map));
             renderWaterTracker();
+            if (deltaMl > 0 && prev < target && next >= target) {
+                triggerMascotCelebration('water_hit');
+            }
         }
 
         function renderWaterTracker() {
@@ -5501,6 +5663,7 @@
                     ? `ครบเป้าน้ำดื่มวันนี้แล้ว (${pct}%)`
                     : `เหลืออีก ${(target - ml).toLocaleString()} ml (เป้า ${target.toLocaleString()} ml)`;
             }
+            refreshMascotContext();
         }
 
         // ==========================================
@@ -5627,7 +5790,17 @@
             listEl.innerHTML = '';
 
             if (todayMeals.length === 0) {
-                listEl.innerHTML = `<div class="bg-zinc-900/40 border border-dashed border-zinc-800/80 p-6 rounded-2xl text-center text-xs text-slate-500">ยังไม่มีรายการอาหารสำหรับวันนี้</div>`;
+                listEl.innerHTML = `<div class="bg-zinc-900/50 border border-dashed border-zinc-800/80 px-5 py-6 rounded-2xl text-center space-y-2.5">
+                    <img src="/assets/mascot/panhoon-logo-nobg.png" alt="" aria-hidden="true" class="w-14 h-14 mx-auto object-contain">
+                    <div class="space-y-0.5">
+                        <div class="text-sm font-semibold text-white">ยังไม่ได้จดมื้ออาหารวันนี้</div>
+                        <div class="text-xs text-slate-400">น้องปั้นพร้อมช่วยนับแคลและสารอาหารให้แล้ว</div>
+                    </div>
+                    <button type="button" onclick="openQuickAddSheet()" class="mt-1 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition">
+                        <i class="ph-bold ph-plus" aria-hidden="true"></i>
+                        <span>เพิ่มมื้อแรกของวัน</span>
+                    </button>
+                </div>`;
             }
 
             todayMeals.forEach(m => {
@@ -5807,6 +5980,7 @@
 
             // คำนวณคำแนะนำสำหรับมื้อถัดไป
             renderNextMealAdvice(totalCal, totalP, totalC, totalF, totalSugar, totalSodium, mealBreakdown, targets, remaining);
+            refreshMascotContext();
 
             // คำนวณและแสดงผลสถิติความสม่ำเสมอ (Streak & Level)
             renderStreakStats();
@@ -7065,8 +7239,8 @@ ${lines.join('\n')}
                 del.className = 'p-2 ml-1 text-slate-500 hover:text-rose-400';
                 del.setAttribute('aria-label', 'ลบน้ำหนักวันที่ ' + w.date);
                 del.innerHTML = '<i class="ph ph-trash" aria-hidden="true"></i>';
-                del.onclick = () => {
-                    if (confirm(`ลบน้ำหนัก ${w.kg} กก. ของ ${label.textContent}?`)) storeWeights(loadWeights().filter(o => o.date !== w.date));
+                del.onclick = async () => {
+                    if (await panhoonConfirm(`ลบน้ำหนัก ${w.kg} กก. ของ ${label.textContent}?`, { title: 'ลบบันทึกน้ำหนัก', confirmText: 'ลบรายการ', danger: true })) storeWeights(loadWeights().filter(o => o.date !== w.date));
                 };
                 row.append(label, kg, del);
                 rows.appendChild(row);
@@ -8349,17 +8523,17 @@ ${lines.join('\n')}
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (Array.isArray(imported)) {
                         // ไฟล์สำรองรูปแบบเก่า (เฉพาะมื้ออาหาร)
-                        if (!confirm(`กู้คืน ${imported.length} รายการ? ข้อมูลมื้ออาหารปัจจุบันจะถูกแทนที่`)) return;
+                        if (!(await panhoonConfirm(`กู้คืน ${imported.length} รายการ? ข้อมูลมื้ออาหารปัจจุบันจะถูกแทนที่`, { title: 'กู้คืนข้อมูล', confirmText: 'กู้คืน', danger: true }))) return;
                         localStorage.setItem(STORAGE_MEALS, JSON.stringify(imported));
                     } else if (imported && imported.app === 'calsnap' && imported.data && typeof imported.data === 'object') {
                         const keys = Object.keys(imported.data).filter(k => BACKUP_KEYS.includes(k));
                         if (keys.length === 0) throw new Error('ไม่พบข้อมูลที่กู้คืนได้');
-                        if (!confirm('กู้คืนข้อมูลทั้งหมดจากไฟล์สำรอง? ข้อมูลปัจจุบันจะถูกแทนที่')) return;
+                        if (!(await panhoonConfirm('กู้คืนข้อมูลทั้งหมดจากไฟล์สำรอง? ข้อมูลปัจจุบันจะถูกแทนที่', { title: 'กู้คืนข้อมูลทั้งหมด', confirmText: 'กู้คืน', danger: true }))) return;
                         keys.forEach(k => localStorage.setItem(k, imported.data[k]));
                     } else {
                         showToast('โครงสร้างไฟล์ JSON ไม่ถูกต้อง', [], 4000);
@@ -8450,7 +8624,7 @@ ${lines.join('\n')}
                 if (!res.ok) return;
                 const out = await res.json();
                 const isOwner = out.isOwner !== false;
-                if (!claimLocalData(isOwner)) return;
+                if (!(await claimLocalData(isOwner))) return;
                 if (isOwner) loadAdminUsers({ silent: true });
                 const inbox = Array.isArray(out.inbox) ? out.inbox : [];
                 if (!out.exists) {
@@ -8495,7 +8669,7 @@ ${lines.join('\n')}
                     }
                 } else if (hasLocalRecords()) {
                     // เครื่องนี้มีข้อมูลเดิมแต่ไม่เคย sync: ให้เลือกอย่างระวัง
-                    if (!confirm('พบข้อมูลบน cloud และข้อมูลในเครื่องนี้ด้วย\nOK = ใช้ข้อมูลจาก cloud (ทับเครื่องนี้)\nCancel = ใช้ข้อมูลเครื่องนี้ (ทับ cloud)')) {
+                    if (!(await panhoonConfirm('พบข้อมูลบน cloud และข้อมูลในเครื่องนี้ด้วย กรุณาเลือกว่าจะเก็บข้อมูลฝั่งไหน', { title: 'เลือกข้อมูลที่ต้องการใช้', confirmText: 'ใช้ข้อมูลจาก Cloud', cancelText: 'ใช้ข้อมูลในเครื่องนี้', danger: false }))) {
                         syncReady = true;
                         await pushSync();
                         maybeShowOnboarding(isOwner, true);
@@ -9029,6 +9203,7 @@ ${lines.join('\n')}
             const sodium = Number(document.getElementById('editSodium').value) || 0;
             const fiber = Number(document.getElementById('editFiber')?.value) || 0;
 
+            let celebrateType = '';
             if (currentEditingMealId) {
                 // อัปเดตรายการมื้ออาหารเดิมที่ถูกแก้ไข
                 const idx = meals.findIndex(m => m.id === currentEditingMealId);
@@ -9047,6 +9222,13 @@ ${lines.join('\n')}
                     if (currentReviewItems.length) meals[idx].items = currentReviewItems;
                 }
             } else {
+                const today = getLocalDateString();
+                const isToday = mealDate === today;
+                const prevTodayMeals = isToday ? meals.filter(m => m.date === today) : [];
+                const prevCount = prevTodayMeals.length;
+                const prevProtein = prevTodayMeals.reduce((sum, m) => sum + (Number(m.protein_g) || 0), 0);
+                const targets = getMacroTargets(Number(config.goal) || 2000);
+
                 // บันทึกมื้ออาหารใหม่
                 const newMeal = {
                     id: 'meal_' + Date.now(),
@@ -9067,6 +9249,11 @@ ${lines.join('\n')}
                 };
 
                 meals.unshift(newMeal);
+                if (isToday) {
+                    if (prevProtein < targets.protein && prevProtein + p >= targets.protein) celebrateType = 'protein_hit';
+                    else if (prevCount === 0) celebrateType = 'first_meal';
+                    else celebrateType = 'meal_saved';
+                }
 
                 // Auto-Save Crowdsource Database (ถ้าเป็นสินค้าทางการ หรือตรวจจากฉลาก จะซิงค์ไปยังฐานข้อมูลกลาง)
                 if (newMeal.is_official) {
@@ -9084,10 +9271,11 @@ ${lines.join('\n')}
                 renderHistoryView();
             }
             closeReviewModal();
+            if (celebrateType) triggerMascotCelebration(celebrateType);
         }
 
-        function deleteMeal(id) {
-            if (!confirm('ต้องการลบมื้อนี้ใช่หรือไม่?')) return;
+        async function deleteMeal(id) {
+            if (!(await panhoonConfirm('ต้องการลบมื้อนี้ใช่หรือไม่?', { title: 'ลบรายการอาหาร', confirmText: 'ลบมื้อนี้', danger: true }))) return;
             meals = meals.filter(m => m.id !== id);
             localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
             renderHomeDashboard();
@@ -11739,10 +11927,10 @@ Script.complete();`;
             document.getElementById('bankModal').classList.add('hidden');
         }
 
-        function withdrawBankCalories(amount) {
+        async function withdrawBankCalories(amount) {
             const currentBalance = calorieBankData.balance || 0;
             if (currentBalance < amount) {
-                if (!confirm(`ยอดในกระปุกมี ${currentBalance} kcal ซึ่งน้อยกว่า ${amount} kcal ต้องการถอนเท่าที่มี (${currentBalance} kcal) หรือไม่?`)) {
+                if (!(await panhoonConfirm(`ยอดในกระปุกมี ${currentBalance} kcal ซึ่งน้อยกว่า ${amount} kcal ต้องการถอนเท่าที่มี (${currentBalance} kcal) หรือไม่?`, { title: 'ถอนแคลอรี่จากกระปุก', confirmText: 'ถอนเท่าที่มี', danger: false }))) {
                     return;
                 }
                 amount = currentBalance;
@@ -11769,8 +11957,8 @@ Script.complete();`;
             showToast(`ถอนสำเร็จ! เพิ่มโควตาแคลอรี่สำหรับวันนี้อีก +${amount} kcal (เป้าหมายใหม่: ${config.goal.toLocaleString()} kcal)`, [], 4000);
         }
 
-        function resetBankBalance() {
-            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างยอดแคลอรี่สะสมในกระปุกทั้งหมด?')) {
+        async function resetBankBalance() {
+            if (await panhoonConfirm('คุณแน่ใจหรือไม่ว่าต้องการล้างยอดแคลอรี่สะสมในกระปุกทั้งหมด?', { title: 'ล้างกระปุกออมแคล', confirmText: 'ล้างทั้งหมด', danger: true })) {
                 calorieBankData.balance = 0;
                 saveCalorieBank();
             }
@@ -12666,7 +12854,8 @@ Script.complete();`;
                 const meal = oneServing(lastMeal);
                 const b = document.createElement('button');
                 b.type = 'button';
-                b.className = 'shrink-0 w-36 text-left px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 active:scale-95 transition';
+                b.className = 'shrink-0 min-w-[144px] max-w-[168px] text-left px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 active:scale-95 transition';
+                b.title = meal.name;
                 const name = document.createElement('span');
                 name.className = 'block truncate text-xs text-slate-100';
                 name.textContent = meal.name;
