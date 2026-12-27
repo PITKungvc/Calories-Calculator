@@ -485,6 +485,42 @@
         html.theme-light .profile-hero-glow {
             opacity: 0.35;
         }
+        /* Quick-Add Bottom Sheet (styled after reference photo in PanHoon lime theme) */
+        .quick-add-ai-banner {
+            background: linear-gradient(125deg, #1f2e0a 0%, #365314 55%, #4d7c0f 100%);
+            border: 1px solid rgba(190, 242, 100, 0.32);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+        }
+        html.theme-light .quick-add-ai-banner {
+            background: linear-gradient(125deg, #ecfccb 0%, #d9f99d 52%, #bef264 100%) !important;
+            border: 1px solid rgba(101, 163, 13, 0.35) !important;
+            box-shadow: 0 4px 14px rgba(101, 163, 13, 0.14) !important;
+        }
+        .quick-add-ai-cta {
+            background-color: #090a0f;
+            color: #ffffff;
+        }
+        html.theme-light .quick-add-ai-cta {
+            background-color: #18181b !important;
+            color: #ffffff !important;
+        }
+        html.theme-light .quick-add-ai-title {
+            color: #1a2e05 !important;
+        }
+        .quick-add-circle,
+        .quick-add-card {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+        }
+        html.theme-light .quick-add-circle,
+        html.theme-light .quick-add-card {
+            background-color: #ffffff !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+        }
+        html.theme-light .quick-add-sheet-panel {
+            background-color: #f8faf8 !important;
+            border-color: #e2e8f0 !important;
+        }
         @media (prefers-reduced-motion: reduce) {
             .ai-peek-fab,
             .ai-wave-paw,
@@ -2574,7 +2610,7 @@
 
             <!-- Tab 3 (Center): Raised Circular Snap / Plus Button -->
             <div class="relative -top-5">
-                <button onclick="openMealBuilderModal()" aria-label="เพิ่มรายการอาหาร" class="w-14 h-14 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center border-4 border-[#0e0e10] active:scale-90 transition">
+                <button onclick="openQuickAddSheet()" aria-label="เพิ่มรายการอาหาร" class="w-14 h-14 rounded-full bg-brand-500 text-zinc-950 flex items-center justify-center border-4 border-[#0e0e10] active:scale-90 transition">
                     <i class="ph-bold ph-plus text-2xl text-zinc-950"></i>
                 </button>
             </div>
@@ -2647,251 +2683,271 @@
     <input id="slotCameraInput" type="file" accept="image/*" capture="environment" aria-label="ถ่ายรูปสินค้าอาหาร" class="hidden" onchange="handleSlotPhotoCaptured(event)">
     <input id="slotGalleryInput" type="file" accept="image/*" aria-label="เลือกรูปสินค้าอาหารจากคลังภาพ" class="hidden" onchange="handleSlotPhotoCaptured(event)">
 
-    <!-- Multi-Item Meal Scanner Modal (ช่องสินค้า 1, 2, 3... ถ่ายได้หลายรูปต่อสินค้า) -->
-    <div id="mealBuilderModal" role="dialog" aria-modal="true" aria-label="บันทึกมื้ออาหารด้วย AI" data-no-swipe class="hidden fixed inset-0 bg-black/90 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)] overscroll-contain">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full flex flex-col">
-            <!-- Modal Header -->
-            <div class="shrink-0 flex justify-between items-center pb-3 border-b border-zinc-800">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
-                        <i class="ph-bold ph-camera-plus text-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-medium text-white">บันทึกมื้ออาหารด้วย AI</h3>
-                        <p class="text-[11px] text-slate-400">เลือกโหมดถ่ายปกติ, ถ่ายฉลากสินค้า (Advance) หรือพิมพ์ข้อความ</p>
-                    </div>
+    <!-- Quick-Add Bottom Sheet Launcher (เปิดเมื่อกดปุ่ม + ตรงกลาง) -->
+    <div id="quickAddSheet" role="dialog" aria-modal="true" aria-label="เพิ่มรายการอาหารและบันทึก" onclick="closeQuickAddSheet()" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-end justify-center sm:items-center sm:p-4 overscroll-contain">
+        <div onclick="event.stopPropagation()" class="quick-add-sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-3xl bg-zinc-900 border-t sm:border border-zinc-800/80 px-5 pt-3 pb-[max(env(safe-area-inset-bottom),22px)] space-y-5 shadow-2xl">
+            <div aria-hidden="true" class="w-10 h-1 rounded-full bg-zinc-700/70 mx-auto"></div>
+
+            <!-- Past-Date Indicator (แสดงเมื่อกด + จากวันย้อนหลังในหน้าประวัติ) -->
+            <div id="quickAddDateBanner" class="hidden px-3 py-2 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-between gap-2 text-xs">
+                <span class="text-brand-400 font-medium flex items-center gap-1.5 min-w-0 truncate">
+                    <i class="ph-bold ph-calendar-check text-sm flex-shrink-0" aria-hidden="true"></i>
+                    <span id="quickAddDateText" class="truncate">บันทึกให้วันที่เลือก</span>
+                </span>
+                <button type="button" onclick="resetPendingMealDateToToday()" class="text-[11px] text-slate-300 hover:text-white underline flex-shrink-0">เปลี่ยนเป็นวันนี้</button>
+            </div>
+
+            <!-- Layer 1: Ask PanHoon AI Banner -->
+            <button type="button" onclick="launchQuickAdd('ai_chat')" class="quick-add-ai-banner relative w-full h-24 rounded-2xl overflow-hidden px-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition">
+                <div class="relative flex-shrink-0 flex items-end h-full pt-2">
+                    <span class="absolute top-3 -left-0.5 px-1.5 py-0.5 rounded-md bg-zinc-950 text-white text-[10px] font-bold leading-none shadow">AI</span>
+                    <svg viewBox="0 0 64 64" class="w-20 h-20 -mb-2" aria-hidden="true">
+                        <circle cx="16" cy="18" r="8" fill="#84cc16" stroke="#18181b" stroke-width="1.6"/>
+                        <circle cx="16" cy="18" r="4" fill="#18181b"/>
+                        <circle cx="48" cy="18" r="8" fill="#84cc16" stroke="#18181b" stroke-width="1.6"/>
+                        <circle cx="48" cy="18" r="4" fill="#18181b"/>
+                        <circle cx="32" cy="34" r="20" fill="#a3e635" stroke="#18181b" stroke-width="1.6"/>
+                        <path d="M13 27 Q32 22 51 27 L50 32 Q32 27 14 32 Z" fill="#18181b"/>
+                        <rect x="27" y="25" width="10" height="3" rx="1.5" fill="#bef264"/>
+                        <circle cx="24" cy="37" r="3" fill="#09090b"/>
+                        <circle cx="40" cy="37" r="3" fill="#09090b"/>
+                        <circle cx="25" cy="36" r="1" fill="#ffffff"/>
+                        <circle cx="41" cy="36" r="1" fill="#ffffff"/>
+                        <circle cx="18" cy="41" r="2.5" fill="#f43f5e" opacity="0.45"/>
+                        <circle cx="46" cy="41" r="2.5" fill="#f43f5e" opacity="0.45"/>
+                        <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill="#ecfccb"/>
+                        <circle cx="32" cy="41" r="1.8" fill="#09090b"/>
+                        <path d="M29 44.5 Q32 47 35 44.5" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
                 </div>
-                <button onclick="closeMealBuilderModal()" aria-label="ปิดหน้าต่างเพิ่มอาหาร" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-400 hover:text-white transition">
-                    <i class="ph-bold ph-x text-base"></i>
+                <div class="flex-1 flex flex-col items-end sm:items-center justify-center gap-1.5 min-w-0">
+                    <div class="quick-add-ai-title text-base font-bold text-white tracking-tight flex items-center gap-1">
+                        <span>ถาม PanHoon AI</span>
+                        <i class="ph-fill ph-sparkle text-brand-400" aria-hidden="true"></i>
+                    </div>
+                    <span class="quick-add-ai-cta px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm">ลองเลย</span>
+                </div>
+            </button>
+
+            <!-- Layer 2: 4 Circular Primary Food Actions -->
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <button type="button" onclick="launchQuickAdd('normal')" class="flex flex-col items-center gap-2 group active:scale-95 transition">
+                    <span class="quick-add-circle w-14 h-14 rounded-full bg-zinc-950/90 border border-zinc-800 group-hover:border-brand-500/50 flex items-center justify-center text-brand-400 text-2xl transition">
+                        <i class="ph-bold ph-camera" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-200 leading-tight">สแกนอาหาร</span>
+                </button>
+                <button type="button" onclick="launchQuickAdd('barcode')" class="flex flex-col items-center gap-2 group active:scale-95 transition">
+                    <span class="quick-add-circle w-14 h-14 rounded-full bg-zinc-950/90 border border-zinc-800 group-hover:border-cyan-500/50 flex items-center justify-center text-cyan-400 text-2xl transition">
+                        <i class="ph-bold ph-barcode" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-200 leading-tight">สแกนบาร์โค้ด</span>
+                </button>
+                <button type="button" onclick="launchQuickAdd('search')" class="flex flex-col items-center gap-2 group active:scale-95 transition">
+                    <span class="quick-add-circle w-14 h-14 rounded-full bg-zinc-950/90 border border-zinc-800 group-hover:border-emerald-500/50 flex items-center justify-center text-emerald-400 text-2xl transition">
+                        <i class="ph-bold ph-magnifying-glass" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-200 leading-tight">ค้นหาอาหาร</span>
+                </button>
+                <button type="button" onclick="launchQuickAdd('quick')" class="flex flex-col items-center gap-2 group active:scale-95 transition">
+                    <span class="quick-add-circle w-14 h-14 rounded-full bg-zinc-950/90 border border-zinc-800 group-hover:border-amber-500/50 flex items-center justify-center text-amber-400 text-2xl transition">
+                        <i class="ph-bold ph-plus" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-200 leading-tight">บันทึกด่วน</span>
                 </button>
             </div>
 
-            <!-- ส่วนที่เลื่อนได้: หัวแผ่นอยู่นอกส่วนนี้ จะไม่ขยับตามการเด้งของ iOS -->
-            <div id="mealBuilderBody" class="min-h-0 overflow-y-auto overscroll-contain space-y-4 -mx-5 px-5">
-
-            <!-- Mode Switcher: 1. Normal (ทั่วไป) | 2. Advance (สินค้า+ฉลาก) | 3. Text (พิมพ์ข้อความ) | 4. Barcode (สแกนบาร์โค้ด) -->
-            <div class="grid grid-cols-4 gap-1 p-1 bg-zinc-950 rounded-2xl border border-zinc-800/80">
-                <button type="button" onclick="switchBuilderMode('normal')" id="modeBtn-normal" class="py-2 text-[11px] font-medium rounded-xl transition bg-brand-500 text-zinc-950 flex items-center justify-center gap-1 shadow-md">
-                    <i class="ph-bold ph-camera"></i> <span>ปกติ</span>
+            <!-- Layer 3: 2x2 Secondary Utility Cards -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="launchQuickAdd('advance')" class="quick-add-card p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 hover:border-emerald-500/40 flex items-center gap-3 text-left active:scale-95 transition">
+                    <i class="ph-bold ph-seal-check text-emerald-400 text-xl flex-shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-semibold text-white">ถ่ายคู่ฉลาก</span>
                 </button>
-                <button type="button" onclick="switchBuilderMode('advance')" id="modeBtn-advance" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white flex items-center justify-center gap-1">
-                    <i class="ph-bold ph-seal-check"></i> <span>Advance</span>
+                <button type="button" onclick="launchQuickAdd('menu_scan')" class="quick-add-card p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 hover:border-amber-500/40 flex items-center gap-3 text-left active:scale-95 transition">
+                    <i class="ph-bold ph-sparkle text-amber-400 text-xl flex-shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-semibold text-white">สแกนเมนูร้าน</span>
                 </button>
-                <button type="button" onclick="switchBuilderMode('text')" id="modeBtn-text" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white flex items-center justify-center gap-1">
-                    <i class="ph-bold ph-pencil-simple-line"></i> <span>พิมพ์</span>
+                <button type="button" onclick="launchQuickAdd('weight')" class="quick-add-card p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 hover:border-sky-500/40 flex items-center gap-3 text-left active:scale-95 transition">
+                    <i class="ph-bold ph-scales text-sky-400 text-xl flex-shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-semibold text-white">น้ำหนัก / เอว</span>
                 </button>
-                <button type="button" onclick="switchBuilderMode('barcode')" id="modeBtn-barcode" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white flex items-center justify-center gap-1">
-                    <i class="ph-bold ph-barcode"></i> <span>บาร์โค้ด</span>
+                <button type="button" onclick="launchQuickAdd('combos')" class="quick-add-card p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800 hover:border-purple-500/40 flex items-center gap-3 text-left active:scale-95 transition">
+                    <i class="ph-bold ph-stack text-purple-400 text-xl flex-shrink-0" aria-hidden="true"></i>
+                    <span class="text-xs font-semibold text-white">ชุดอาหารโปรด</span>
                 </button>
             </div>
+        </div>
+    </div>
 
-            <!-- Past-Date Indicator Banner (แสดงเมื่อเพิ่มอาหารจากหน้าประวัติย้อนหลัง) -->
+    <!-- Decluttered Meal Scanner & Quick-Entry Modal -->
+    <div id="mealBuilderModal" role="dialog" aria-modal="true" aria-label="บันทึกมื้ออาหาร" data-no-swipe class="hidden fixed inset-0 bg-black/85 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)] overscroll-contain">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full flex flex-col">
+            <!-- Minimal Single-Row Header: Back + Title + Meal Pill + Close -->
+            <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick="backToQuickAddSheet()" aria-label="กลับเมนูเพิ่มรายการ" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-300 hover:text-white transition flex-shrink-0">
+                        <i class="ph-bold ph-arrow-left text-base" aria-hidden="true"></i>
+                    </button>
+                    <h3 id="builderModalTitle" class="text-sm font-semibold text-white truncate">สแกนอาหาร</h3>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <select id="builderMealSelect" aria-label="เลือกมื้ออาหาร" onchange="setBuilderMealType(this.value)" class="h-8 px-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-medium text-brand-400 outline-none focus:border-brand-500">
+                        <option value="breakfast">มื้อเช้า</option>
+                        <option value="lunch" selected>มื้อเที่ยง</option>
+                        <option value="dinner">มื้อเย็น</option>
+                        <option value="snack">ของว่าง</option>
+                    </select>
+                    <button type="button" onclick="closeMealBuilderModal()" aria-label="ปิดหน้าต่างเพิ่มอาหาร" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-slate-400 hover:text-white transition">
+                        <i class="ph-bold ph-x text-base" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div id="mealBuilderBody" class="min-h-0 overflow-y-auto overscroll-contain space-y-4 -mx-5 px-5 pb-1">
+
+            <!-- Past-Date Indicator Banner -->
             <div id="builderDateBanner" class="hidden px-3 py-2 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-between gap-2 text-xs">
                 <span class="text-brand-400 font-medium flex items-center gap-1.5 min-w-0 truncate">
-                    <i class="ph-bold ph-calendar-check text-sm flex-shrink-0"></i>
+                    <i class="ph-bold ph-calendar-check text-sm flex-shrink-0" aria-hidden="true"></i>
                     <span id="builderDateBannerText" class="truncate">บันทึกให้วันที่เลือก</span>
                 </span>
                 <button type="button" onclick="resetPendingMealDateToToday()" class="text-[11px] text-slate-300 hover:text-white underline flex-shrink-0">เปลี่ยนเป็นวันนี้</button>
             </div>
 
-            <!-- Meal Type Selector -->
-            <div>
-                <label class="text-[11px] font-semibold text-slate-400 mb-1.5 block">ประเภทมื้ออาหาร</label>
-                <div class="grid grid-cols-4 gap-1.5 p-1 bg-zinc-950 rounded-2xl border border-zinc-800/80">
-                    <button type="button" onclick="setBuilderMealType('breakfast')" id="builderMeal-breakfast" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white"><i class="ph ph-egg"></i> เช้า</button>
-                    <button type="button" onclick="setBuilderMealType('lunch')" id="builderMeal-lunch" class="py-2 text-[11px] font-medium rounded-xl transition bg-brand-500 text-zinc-950 shadow-md"><i class="ph ph-bowl-food"></i> เที่ยง</button>
-                    <button type="button" onclick="setBuilderMealType('dinner')" id="builderMeal-dinner" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white"><i class="ph ph-fork-knife"></i> เย็น</button>
-                    <button type="button" onclick="setBuilderMealType('snack')" id="builderMeal-snack" class="py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white"><i class="ph ph-coffee"></i> ของว่าง</button>
-                </div>
-                <!-- Dynamic Target Hint for Chosen Meal -->
-                <div id="builderMealTargetHint" class="text-[11px] text-slate-400 mt-1.5 px-1 flex items-center justify-between">
-                    <span><i class="ph ph-target"></i> เป้าหมายแนะนำ: <strong class="text-white">~700 kcal</strong></span>
-                    <span class="text-slate-400">(P ~53g • C ~79g • F ~20g)</span>
-                </div>
-            </div>
-
-            <!-- 1. NORMAL MODE SECTION (ถ่ายรูปอาหารทั่วไปแบบปกติ) -->
-            <div id="builderNormalSection" class="flex-1 flex flex-col space-y-3 min-h-0">
-                <div class="p-2.5 rounded-2xl bg-zinc-950/70 border border-zinc-800/80 text-[11px] text-slate-300 flex items-center gap-2">
-                    <i class="ph-bold ph-camera text-brand-400 text-base flex-shrink-0"></i>
-                    <span>ถ่ายรูปอาหารมื้อโปรดของคุณ (อาหารจานเดียว, สตรีทฟู้ด, กับข้าว) ให้ AI ช่วยประเมินแคลอรี่และสารอาหาร</span>
-                </div>
-
-                <!-- Empty Photo Dropzone -->
-                <div id="normalEmptyBox" class="flex-1 min-h-[190px] border-2 border-dashed border-zinc-800 rounded-2xl bg-zinc-950/40 p-5 flex flex-col items-center justify-center text-center space-y-3">
-                    <div class="w-14 h-14 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-2xl">
-                        <i class="ph-bold ph-camera"></i>
+            <!-- 1. NORMAL MODE (สแกนอาหาร) -->
+            <div id="builderNormalSection" class="flex flex-col space-y-3">
+                <!-- Spacious Empty Dropzone -->
+                <div id="normalEmptyBox" class="min-h-[215px] border-2 border-dashed border-zinc-800 rounded-2xl bg-zinc-950/50 p-6 flex flex-col items-center justify-center text-center space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/25 flex items-center justify-center text-brand-400 text-3xl">
+                        <i class="ph-bold ph-camera" aria-hidden="true"></i>
                     </div>
-                    <div>
-                        <div class="text-xs font-medium text-white">ถ่ายรูปอาหารจานนี้</div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">แตะเปิดกล้องถ่ายสด หรือเลือกภาพจากมือถือ</p>
-                    </div>
-                    <div class="flex items-center gap-2 pt-1 w-full max-w-xs">
-                        <button type="button" onclick="triggerNormalCamera()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-medium text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-md">
-                            <i class="ph-bold ph-camera text-base"></i> ถ่ายรูปด้วยกล้อง
+                    <div class="text-sm font-medium text-white">ถ่ายรูปอาหาร</div>
+                    <div class="flex items-center gap-2.5 w-full max-w-xs">
+                        <button type="button" onclick="triggerNormalCamera()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i class="ph-bold ph-camera text-base" aria-hidden="true"></i> ถ่ายรูป
                         </button>
                         <button type="button" onclick="triggerNormalGallery()" class="flex-1 py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
-                            <i class="ph-bold ph-image text-base"></i> เลือกจากคลังภาพ
+                            <i class="ph-bold ph-image text-base" aria-hidden="true"></i> คลังภาพ
                         </button>
                     </div>
                 </div>
 
-                <!-- Photo Preview Box (Shown after photo captured) -->
-                <div id="normalPreviewBox" class="hidden flex-1 min-h-[190px] flex flex-col space-y-3">
-                    <div class="relative w-full h-44 rounded-2xl overflow-hidden border border-zinc-800 bg-black">
+                <!-- Photo Preview + Note + Analyze CTA (only shown after photo is captured) -->
+                <div id="normalPreviewBox" class="hidden flex flex-col space-y-3">
+                    <div class="relative w-full h-52 rounded-2xl overflow-hidden border border-zinc-800 bg-black">
                         <img id="normalPreviewImg" class="w-full h-full object-cover" alt="รูปอาหาร">
-                        <button type="button" onclick="resetNormalPhoto()" class="absolute top-2 right-2 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1 border border-white/20 active:scale-90 transition">
-                            <i class="ph-bold ph-arrows-counter-clockwise"></i> ถ่ายใหม่
+                        <button type="button" onclick="resetNormalPhoto()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1 border border-white/20 active:scale-90 transition">
+                            <i class="ph-bold ph-arrows-counter-clockwise" aria-hidden="true"></i> ถ่ายใหม่
                         </button>
                     </div>
-                </div>
-
-                <!-- Extra Detail / Note Field (รายละเอียดเพิ่มเติม) -->
-                <div class="space-y-1.5 p-3 rounded-2xl bg-zinc-950 border border-zinc-800/80">
-                    <div class="flex justify-between items-center">
-                        <label for="normalExtraNote" class="text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
-                            <i class="ph-bold ph-pencil-simple-line text-brand-400"></i>
-                            <span>รายละเอียดเพิ่มเติม (ไม่บังคับ)</span>
-                        </label>
-                        <span class="text-[11px] text-slate-500">ช่วย AI ปรับแคลอรี่ตรงจริง</span>
+                    <input id="normalExtraNote" type="text" aria-label="รายละเอียดเพิ่มเติมของอาหาร" placeholder="หมายเหตุ เช่น ข้าวครึ่งจาน, ไข่ดาว 2 ฟอง (ไม่บังคับ)"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition">
+                    <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+                        <button type="button" onclick="appendNormalNote('เพิ่มไข่ดาว')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 whitespace-nowrap flex-shrink-0 transition">+ ไข่ดาว</button>
+                        <button type="button" onclick="appendNormalNote('ข้าวครึ่งจาน')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 whitespace-nowrap flex-shrink-0 transition">+ ข้าวครึ่งจาน</button>
+                        <button type="button" onclick="appendNormalNote('ไม่หนัง/ไม่มัน')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 whitespace-nowrap flex-shrink-0 transition">+ ไม่หนัง</button>
+                        <button type="button" onclick="appendNormalNote('หวานน้อย')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-slate-300 hover:text-brand-400 hover:border-brand-500/40 whitespace-nowrap flex-shrink-0 transition">+ หวานน้อย</button>
                     </div>
-                    <div class="relative">
-                        <input id="normalExtraNote" type="text" placeholder="เช่น พิเศษไข่ดาว 2 ฟอง, ข้าวครึ่งจาน, ไม่หนัง, หวานน้อย" 
-                               class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition">
-                    </div>
-                    <!-- Quick Tag Chips for Instant Tapping -->
-                    <div class="flex flex-wrap gap-1.5 pt-0.5">
-                        <button type="button" onclick="appendNormalNote('เพิ่มไข่ดาว')" class="px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-slate-400 hover:text-brand-400 hover:border-brand-500/40 transition">+ เพิ่มไข่ดาว</button>
-                        <button type="button" onclick="appendNormalNote('ข้าวครึ่งจาน')" class="px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-slate-400 hover:text-brand-400 hover:border-brand-500/40 transition">+ ข้าวครึ่งจาน</button>
-                        <button type="button" onclick="appendNormalNote('ไม่หนัง/ไม่มัน')" class="px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-slate-400 hover:text-brand-400 hover:border-brand-500/40 transition">+ ไม่หนัง/ไม่มัน</button>
-                        <button type="button" onclick="appendNormalNote('หวานน้อย')" class="px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-slate-400 hover:text-brand-400 hover:border-brand-500/40 transition">+ หวานน้อย</button>
-                    </div>
-                </div>
-
-                <!-- Analyze Action Button for Normal Mode -->
-                <div class="pt-1">
-                    <button id="btnAnalyzeNormal" type="button" onclick="startNormalAnalysis()" disabled class="w-full py-3.5 rounded-2xl bg-zinc-800 text-zinc-500 font-semibold text-sm flex items-center justify-center gap-2 shadow-none cursor-not-allowed active:scale-98 transition">
-                        <i class="ph-bold ph-sparkle text-lg"></i>
-                        <span>ถ่ายรูปอาหารเพื่อเริ่มวิเคราะห์</span>
+                    <button id="btnAnalyzeNormal" type="button" onclick="startNormalAnalysis()" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-98 transition">
+                        <i class="ph-bold ph-scan text-lg" aria-hidden="true"></i>
+                        <span>เริ่มวิเคราะห์อาหาร</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 2. ADVANCE MODE SECTION (ถ่ายทั้งรูปสินค้าและฉลากโภชนาการ) -->
-            <div id="builderAdvanceSection" class="hidden flex-1 flex flex-col space-y-3 min-h-0">
-                <div class="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-2">
-                    <i class="ph-bold ph-seal-check text-emerald-400 text-base flex-shrink-0"></i>
-                    <span><b>Advance:</b> ถ่ายคู่กันทั้ง <b>รูปสินค้า</b> และ <b>ฉลากโภชนาการ</b> เพื่อให้ AI ดึงตัวเลขจริง 100%</span>
-                </div>
-
-                <!-- Item Slots List (Scrollable) -->
-                <div id="mealBuilderSlots" class="space-y-3 min-h-[180px]">
-                    <!-- Dynamic Slots injected by JS -->
-                </div>
-
-                <!-- Add Slot & Database Search Shortcuts -->
-                <div class="space-y-2 pt-1 border-t border-zinc-800/80">
-                    <button type="button" onclick="addMealBuilderSlot()" class="w-full py-2.5 rounded-2xl border-2 border-dashed border-zinc-800 hover:border-brand-500/50 bg-zinc-950/60 hover:bg-zinc-950 text-xs font-medium text-slate-300 hover:text-brand-400 flex items-center justify-center gap-2 transition active:scale-98">
-                        <i class="ph-bold ph-plus-circle text-base"></i>
-                        <span>+ เพิ่มสินค้าอีกชิ้น (ช่องที่ <span id="nextSlotNumber">2</span>)</span>
-                    </button>
-
-                    <div class="flex items-center justify-between text-[11px] px-1 text-slate-400">
-                        <span>หรือดึงจากสินค้าสะดวกซื้อ:</span>
-                        <button type="button" onclick="openOfficialSearchModal()" class="text-emerald-400 hover:underline font-semibold flex items-center gap-1">
-                            <i class="ph-bold ph-magnifying-glass"></i> ค้นหาฐานข้อมูล 7-Eleven
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Analyze Photos Action Button for Advance Mode -->
-                <div class="pt-1">
-                    <button id="btnAnalyzeAll" type="button" onclick="startMultiItemAnalysis()" disabled class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-semibold text-sm flex items-center justify-center gap-2 active:scale-98 transition">
-                        <i class="ph-bold ph-scan text-lg"></i>
-                        <span id="analyzeBtnText">กรุณาถ่ายรูปอย่างน้อย 1 รายการ</span>
-                    </button>
-                </div>
+            <!-- 2. ADVANCE MODE (ถ่ายคู่ฉลาก) -->
+            <div id="builderAdvanceSection" class="hidden flex flex-col space-y-3">
+                <div id="mealBuilderSlots" class="space-y-3"></div>
+                <button type="button" onclick="addMealBuilderSlot()" class="w-full py-2.5 rounded-2xl border border-dashed border-zinc-700 hover:border-brand-500/50 bg-zinc-950/60 text-xs font-medium text-slate-300 hover:text-brand-400 flex items-center justify-center gap-1.5 transition active:scale-98">
+                    <i class="ph-bold ph-plus-circle text-base" aria-hidden="true"></i>
+                    <span>เพิ่มสินค้าอีกชิ้น (ช่องที่ <span id="nextSlotNumber">2</span>)</span>
+                </button>
+                <button id="btnAnalyzeAll" type="button" onclick="startMultiItemAnalysis()" disabled class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-semibold text-sm flex items-center justify-center gap-2 active:scale-98 transition">
+                    <i class="ph-bold ph-scan text-lg" aria-hidden="true"></i>
+                    <span id="analyzeBtnText">กรุณาถ่ายรูปอย่างน้อย 1 รายการ</span>
+                </button>
             </div>
 
-            <!-- 2. TEXT INPUT SECTION (เมื่อลืมถ่าย/กินหมดแล้ว) -->
+            <!-- 3. QUICK ENTRY MODE (บันทึกด่วน: AI พิมพ์/พูด + กรอกเองไม่ใช้ AI) -->
             <div id="builderTextSection" class="hidden space-y-3.5">
-                <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <label class="text-xs font-medium text-white flex items-center gap-1.5">
-                            <i class="ph-bold ph-chats-circle text-brand-400"></i> พิมพ์หรือพูดรายการอาหาร
-                        </label>
-                        <button type="button" id="voiceInputBtn" onclick="toggleVoiceFoodInput()" class="px-2.5 py-1 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-brand-400 text-[11px] font-medium flex items-center gap-1.5 active:scale-95 transition">
-                            <i id="voiceInputIcon" class="ph-bold ph-microphone text-sm"></i>
-                            <span id="voiceInputLabel">กดเพื่อพูด</span>
+                <div class="grid grid-cols-2 gap-1 p-1 bg-zinc-950 rounded-2xl border border-zinc-800/80">
+                    <button type="button" id="quickSubTab-ai" onclick="switchQuickSubMode('ai')" class="py-2 text-xs font-semibold rounded-xl transition bg-brand-500 text-zinc-950">ให้ AI คำนวณ</button>
+                    <button type="button" id="quickSubTab-manual" onclick="switchQuickSubMode('manual')" class="py-2 text-xs font-medium rounded-xl transition text-slate-400 hover:text-white">กรอกเอง (ไม่ใช้ AI)</button>
+                </div>
+
+                <!-- Sub-panel A: AI Text / Voice -->
+                <div id="quickAiPane" class="space-y-3">
+                    <div class="relative">
+                        <textarea id="builderTextInput" rows="4" aria-label="พิมพ์หรือพูดรายการอาหารที่ทาน" placeholder="เช่น ข้าวกะเพราอกไก่ไข่ดาว 1 จาน, ชานมหวานน้อย 1 แก้ว…"
+                                  class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 pr-12 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 resize-none transition leading-relaxed"></textarea>
+                        <button type="button" id="voiceInputBtn" onclick="toggleVoiceFoodInput()" aria-label="พูดรายการอาหารด้วยเสียง" class="hit-expand px-2.5 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-brand-400 text-[11px] font-medium flex items-center gap-1 absolute right-2.5 bottom-2.5 active:scale-95 transition">
+                            <i id="voiceInputIcon" class="ph-bold ph-microphone text-sm" aria-hidden="true"></i>
+                            <span id="voiceInputLabel">พูด</span>
                         </button>
                     </div>
-                    <textarea id="builderTextInput" rows="4" aria-label="พิมพ์หรือพูดรายการอาหารที่ทาน" placeholder="พิมพ์หรือกดปุ่มไมค์เพื่อพูด เช่น:&#10;• ข้าวกะเพราไก่ไข่ดาว 1 จาน + น้ำส้ม 1 แก้ว&#10;• Cielo รสแอปเปิ้ล 1 ขวด กับ อกไก่นุ่ม CP 1 ซอง&#10;• ส้มตำไทย + ข้าวเหนียว + ไก่ย่าง 1 น่อง"
-                              class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 resize-none transition leading-relaxed"></textarea>
                     <div id="voiceStatusHint" class="hidden text-[11px] font-medium flex items-center gap-1.5 px-0.5"></div>
-                </div>
-
-                <!-- Quick Suggestions Chips -->
-                <div class="space-y-1.5">
-                    <span class="text-[11px] font-medium uppercase text-slate-500 block">ตัวอย่างยอดฮิต (แตะเพื่อใส่):</span>
-                    <div class="flex flex-wrap gap-1.5 text-[11px]">
-                        <button type="button" onclick="insertTextSuggestion('ข้าวกะเพราไก่ไข่ดาว 1 จาน')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-brand-400 hover:border-brand-500/40 transition">ข้าวกะเพราไก่ไข่ดาว</button>
-                        <button type="button" onclick="insertTextSuggestion('Cielo รสแอปเปิ้ล 1 ขวด')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-brand-400 hover:border-brand-500/40 transition">Cielo แอปเปิ้ล</button>
-                        <button type="button" onclick="insertTextSuggestion('อกไก่นุ่ม CP 1 ซอง')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-brand-400 hover:border-brand-500/40 transition">อกไก่นุ่ม CP</button>
-                        <button type="button" onclick="insertTextSuggestion('นมเมจิ ไฮโปรตีน ช็อกโกแลต 1 ขวด')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-brand-400 hover:border-brand-500/40 transition">เมจิ ไฮโปรตีน</button>
-                    </div>
-                </div>
-
-                <div class="pt-2">
                     <button type="button" onclick="startTextFoodAnalysis()" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-98 transition">
-                        <i class="ph-bold ph-magnifying-glass text-lg"></i>
+                        <i class="ph-bold ph-sparkle text-lg" aria-hidden="true"></i>
                         <span>วิเคราะห์จากข้อความ</span>
                     </button>
                 </div>
-            </div>
 
-            <!-- 4. BARCODE SCANNER SECTION (สแกนบาร์โค้ดสินค้า 7-Eleven ด้วยกล้อง หรือพิมพ์ตัวเลข) -->
-            <div id="builderBarcodeSection" class="hidden flex-1 flex flex-col space-y-3 min-h-0">
-                <div class="p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-[11px] text-cyan-300 flex items-center gap-2">
-                    <i class="ph-bold ph-barcode text-cyan-400 text-base flex-shrink-0"></i>
-                    <span>ส่องกล้องไปที่ <b>บาร์โค้ดสินค้า (EAN-13/8)</b> เพื่อดึงข้อมูลโภชนาการจากฐานข้อมูลทันที</span>
-                </div>
-
-                <!-- Scanner Viewfinder Box -->
-                <div class="relative w-full rounded-2xl overflow-hidden bg-black border border-zinc-800 min-h-[220px] flex items-center justify-center">
-                    <div id="barcodeReaderBox" class="w-full h-full min-h-[220px]"></div>
-                    <div id="barcodeScannerPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-zinc-950/90 space-y-3 z-10">
-                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-2xl">
-                            <i class="ph-bold ph-camera"></i>
+                <!-- Sub-panel B: Manual Entry (0 AI Tokens) -->
+                <form id="quickManualPane" onsubmit="saveQuickManualMeal(event)" class="hidden space-y-3">
+                    <div>
+                        <label for="quickManualName" class="text-[11px] text-slate-400 block mb-1">ชื่ออาหาร</label>
+                        <input id="quickManualName" type="text" required placeholder="เช่น ไข่ต้ม 2 ฟอง, อเมริกาโน่เย็น" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="quickManualCal" class="text-[11px] text-slate-400 block mb-1">แคลอรี่ (kcal)</label>
+                        <input id="quickManualCal" type="number" inputmode="numeric" min="0" max="5000" required placeholder="เช่น 150" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-brand-400 placeholder-slate-500 focus:outline-none focus:border-brand-500 tabular-nums">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="quickManualP" class="text-[11px] text-slate-400 block mb-1">โปรตีน (g)</label>
+                            <input id="quickManualP" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ไม่บังคับ" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-brand-500 text-center tabular-nums">
                         </div>
                         <div>
-                            <div class="text-xs font-medium text-white">พร้อมสแกนบาร์โค้ดสินค้า</div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">แตะปุ่มด้านล่างเพื่อเปิดกล้องส่องบาร์โค้ด</p>
+                            <label for="quickManualC" class="text-[11px] text-slate-400 block mb-1">คาร์บ (g)</label>
+                            <input id="quickManualC" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ไม่บังคับ" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-brand-500 text-center tabular-nums">
                         </div>
-                        <button type="button" onclick="startBarcodeScanner()" class="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-medium text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition">
-                            <i class="ph-bold ph-camera text-sm"></i> เปิดกล้องสแกน
+                        <div>
+                            <label for="quickManualF" class="text-[11px] text-slate-400 block mb-1">ไขมัน (g)</label>
+                            <input id="quickManualF" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ไม่บังคับ" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-brand-500 text-center tabular-nums">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-98 transition">
+                        <i class="ph-bold ph-check text-lg" aria-hidden="true"></i>
+                        <span>บันทึกทันที (ไม่ใช้ AI)</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 4. BARCODE SCANNER (สแกนบาร์โค้ด) -->
+            <div id="builderBarcodeSection" class="hidden flex flex-col space-y-3">
+                <div class="relative w-full rounded-2xl overflow-hidden bg-black border border-zinc-800 min-h-[225px] flex items-center justify-center">
+                    <div id="barcodeReaderBox" class="w-full h-full min-h-[225px]"></div>
+                    <div id="barcodeScannerPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-zinc-950/90 space-y-3 z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-2xl">
+                            <i class="ph-bold ph-barcode" aria-hidden="true"></i>
+                        </div>
+                        <button type="button" onclick="startBarcodeScanner()" class="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition">
+                            <i class="ph-bold ph-camera text-sm" aria-hidden="true"></i> เปิดกล้องสแกน
                         </button>
                     </div>
                     <div id="barcodeScanningControls" class="hidden absolute top-2 right-2 flex gap-2 z-20">
                         <button type="button" onclick="stopBarcodeScanner()" class="px-2.5 py-1 rounded-xl bg-black/80 backdrop-blur-md text-slate-300 hover:text-white border border-zinc-700 text-xs font-semibold flex items-center gap-1">
-                            <i class="ph-bold ph-stop"></i> ปิดกล้อง
+                            <i class="ph-bold ph-stop" aria-hidden="true"></i> ปิดกล้อง
                         </button>
                     </div>
                 </div>
-
-                <!-- Status Feedback -->
                 <div id="barcodeStatusFeedback" class="hidden p-2.5 rounded-xl text-center text-xs font-medium"></div>
-
-                <!-- Manual Barcode Input Fallback -->
-                <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800/80 space-y-2">
-                    <label class="text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
-                        <i class="ph-bold ph-keyboard text-cyan-400"></i> หรือกรอกเลขบาร์โค้ดด้วยตัวเอง
-                    </label>
-                    <div class="flex gap-2">
-                        <input id="manualBarcodeInput" type="tel" aria-label="กรอกเลขบาร์โค้ดด้วยตัวเอง" placeholder="เช่น 8850188800101" class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono tracking-wider">
-                        <button type="button" onclick="lookupManualBarcode()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-cyan-500 hover:text-zinc-950 text-white font-medium text-xs transition active:scale-95">
-                            ค้นหา
-                        </button>
-                    </div>
+                <div class="flex gap-2">
+                    <input id="manualBarcodeInput" type="tel" aria-label="กรอกเลขบาร์โค้ดด้วยตัวเอง" placeholder="หรือกรอกเลขบาร์โค้ด เช่น 8850188800101" class="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-mono tracking-wider">
+                    <button type="button" onclick="lookupManualBarcode()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-cyan-500 hover:text-zinc-950 text-white font-semibold text-xs transition active:scale-95 flex-shrink-0">
+                        ค้นหา
+                    </button>
                 </div>
             </div>
             </div>
@@ -3029,6 +3085,15 @@
                 <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
                 <input id="officialSearchInput" type="text" aria-label="ค้นหาสินค้าอาหารจากฐานข้อมูลทางการ" placeholder="พิมพ์ชื่อสินค้า เช่น cielo, อกไก่, มาม่า..." oninput="handleOfficialSearch(event)"
                        class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+
+            <!-- Quick Category Filter Chips -->
+            <div class="flex gap-1.5 overflow-x-auto pb-0.5 flex-shrink-0">
+                <button type="button" onclick="quickFilterOfficialSearch('')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 whitespace-nowrap flex-shrink-0 transition">ทั้งหมด</button>
+                <button type="button" onclick="quickFilterOfficialSearch('อกไก่')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 whitespace-nowrap flex-shrink-0 transition">อกไก่</button>
+                <button type="button" onclick="quickFilterOfficialSearch('โปรตีน')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 whitespace-nowrap flex-shrink-0 transition">นม/โปรตีน</button>
+                <button type="button" onclick="quickFilterOfficialSearch('เครื่องดื่ม')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 whitespace-nowrap flex-shrink-0 transition">เครื่องดื่ม</button>
+                <button type="button" onclick="quickFilterOfficialSearch('ข้าว')" class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40 whitespace-nowrap flex-shrink-0 transition">ข้าวกล่อง</button>
             </div>
 
             <!-- Results List -->
@@ -4270,6 +4335,7 @@
                     ['photoSourceModal', () => closePhotoSourceModal()],
                     ['multiReviewModal', () => closeMultiReviewModal()],
                     ['mealBuilderModal', () => closeMealBuilderModal()],
+                    ['quickAddSheet', () => closeQuickAddSheet()],
                     ['chatSidebar', () => closeChatSidebar()]
                 ];
                 for (const [id, closeFn] of modalOrder) {
@@ -5923,7 +5989,7 @@
                             <div class="text-[11px] text-slate-400 tabular-nums">${items.length > 0 ? `${Math.round(secCal).toLocaleString()} kcal · ${items.length} รายการ` : 'ยังไม่มีรายการ'}</div>
                         </div>
                     </div>
-                    <button type="button" onclick="openMealBuilderModal('${sec.key}', selectedHistoryDate)" aria-label="เพิ่ม${sec.label}" class="hit-expand w-8 h-8 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/35 text-brand-400 flex items-center justify-center active:scale-90 transition flex-shrink-0" title="เพิ่ม${sec.label}ในวันที่เลือก">
+                    <button type="button" onclick="openQuickAddSheet('${sec.key}', selectedHistoryDate)" aria-label="เพิ่ม${sec.label}" class="hit-expand w-8 h-8 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/35 text-brand-400 flex items-center justify-center active:scale-90 transition flex-shrink-0" title="เพิ่ม${sec.label}ในวันที่เลือก">
                         <i class="ph-bold ph-plus text-sm"></i>
                     </button>
                 `;
@@ -8850,6 +8916,12 @@ ${lines.join('\n')}
             document.getElementById('officialSearchModal').classList.add('hidden');
         }
 
+        function quickFilterOfficialSearch(q) {
+            const input = document.getElementById('officialSearchInput');
+            if (input) input.value = q;
+            fetchOfficialProducts(q);
+        }
+
         function handleOfficialSearch(e) {
             clearTimeout(officialSearchDebounce);
             const query = e.target.value.trim();
@@ -8916,6 +8988,8 @@ ${lines.join('\n')}
 
             document.getElementById('editMealDate').value = getPendingMealDate();
             document.getElementById('editMealTime').value = getLocalTimeString();
+            const mtEl = document.getElementById('editMealType');
+            if (mtEl && builderMealType) mtEl.value = builderMealType;
             document.getElementById('editName').value = product.name;
             document.getElementById('editCal').value = product.calories;
             document.getElementById('editP').value = product.protein_g;
@@ -9005,13 +9079,18 @@ ${lines.join('\n')}
             if (!banner || !textEl) return;
             const todayStr = getLocalDateString();
             const target = getPendingMealDate();
+            const qaBanner = document.getElementById('quickAddDateBanner');
+            const qaText = document.getElementById('quickAddDateText');
             if (target && target !== todayStr) {
                 const dObj = new Date(target + 'T12:00:00');
                 const label = dObj.toLocaleDateString('th-TH-u-ca-gregory', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
                 textEl.innerText = `บันทึกให้วันที่ ${label}`;
                 banner.classList.remove('hidden');
+                if (qaText) qaText.innerText = `บันทึกให้วันที่ ${label}`;
+                if (qaBanner) qaBanner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
+                if (qaBanner) qaBanner.classList.add('hidden');
             }
         }
 
@@ -9020,23 +9099,61 @@ ${lines.join('\n')}
             updateBuilderDateBanner();
         }
 
-        function openMealBuilderModal(preselectedMealType, targetDate) {
+        function openQuickAddSheet(preselectedMealType, targetDate) {
+            pendingMealDate = (typeof targetDate === 'string' && targetDate) ? targetDate : getLocalDateString();
+            updateBuilderDateBanner();
+            const autoMeal = (typeof preselectedMealType === 'string' && preselectedMealType) ? preselectedMealType : getAutoMealTypeByCurrentTime();
+            setBuilderMealType(autoMeal);
+            const sheet = document.getElementById('quickAddSheet');
+            if (sheet) sheet.classList.remove('hidden');
+        }
+
+        function closeQuickAddSheet() {
+            const sheet = document.getElementById('quickAddSheet');
+            if (sheet) sheet.classList.add('hidden');
+        }
+
+        function backToQuickAddSheet() {
+            closeMealBuilderModal();
+            openQuickAddSheet(builderMealType, pendingMealDate);
+        }
+
+        function launchQuickAdd(action) {
+            closeQuickAddSheet();
+            if (action === 'ai_chat') {
+                openAiCoachHome();
+            } else if (action === 'normal' || action === 'advance' || action === 'quick' || action === 'barcode') {
+                openMealBuilderModal(builderMealType, pendingMealDate, action);
+            } else if (action === 'search') {
+                openOfficialSearchModal();
+            } else if (action === 'menu_scan') {
+                openMenuScanModal();
+            } else if (action === 'combos') {
+                openCombosModal();
+            } else if (action === 'weight') {
+                switchTab('home');
+                setTimeout(() => {
+                    document.getElementById('bodyProgressCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    toggleBodyQuickLog('weight');
+                }, 120);
+            }
+        }
+
+        function openMealBuilderModal(preselectedMealType, targetDate, initialMode = 'normal') {
             if (mealBuilderItems.length === 0) {
                 mealBuilderItems = [
                     { id: 1, label: 'สินค้า / อาหาร 1', photos: [] }
                 ];
             }
 
-            // กำหนดวันที่เป้าหมาย (ถ้าเปิดจากหน้าประวัติให้ใช้วันที่เลือกไว้ ไม่งั้นใช้วันนี้)
             pendingMealDate = (typeof targetDate === 'string' && targetDate) ? targetDate : getLocalDateString();
             updateBuilderDateBanner();
 
-            // ตรวจสอบเวลาปัจจุบันและเลือกช่วงเวลามื้ออาหารอัตโนมัติ หรือใช้มื้อที่ระบุ
             const autoMeal = (typeof preselectedMealType === 'string' && preselectedMealType) ? preselectedMealType : getAutoMealTypeByCurrentTime();
             setBuilderMealType(autoMeal);
 
             document.getElementById('mealBuilderModal').classList.remove('hidden');
-            switchBuilderMode('normal');
+            switchBuilderMode(initialMode || 'normal');
         }
 
         function closeMealBuilderModal() {
@@ -9084,8 +9201,7 @@ ${lines.join('\n')}
                 const btn = document.getElementById('btnAnalyzeNormal');
                 if (btn) {
                     btn.removeAttribute('disabled');
-                    btn.className = 'w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-98 transition cursor-pointer';
-                    btn.innerHTML = '<i class="ph-bold ph-scan text-lg"></i><span>เริ่มวิเคราะห์อาหารจานนี้</span>';
+                    btn.innerHTML = '<i class="ph-bold ph-scan text-lg" aria-hidden="true"></i><span>เริ่มวิเคราะห์อาหาร</span>';
                 }
 
                 loadingModal.classList.add('hidden');
@@ -9106,9 +9222,8 @@ ${lines.join('\n')}
 
             const btn = document.getElementById('btnAnalyzeNormal');
             if (btn) {
-                btn.setAttribute('disabled', 'true');
-                btn.className = 'w-full py-3.5 rounded-2xl bg-zinc-800 text-zinc-500 font-semibold text-sm flex items-center justify-center gap-2 shadow-none cursor-not-allowed active:scale-98 transition';
-                btn.innerHTML = '<i class="ph-bold ph-camera text-lg"></i><span>ถ่ายรูปอาหารเพื่อเริ่มวิเคราะห์</span>';
+                btn.removeAttribute('disabled');
+                btn.innerHTML = '<i class="ph-bold ph-scan text-lg" aria-hidden="true"></i><span>เริ่มวิเคราะห์อาหาร</span>';
             }
         }
 
@@ -9148,22 +9263,9 @@ ${lines.join('\n')}
         // 2. ADVANCE MODE (สินค้า + ฉลากโภชนาการ แยกช่อง)
         // ==========================================
         function setBuilderMealType(type) {
-            builderMealType = type;
-            ['breakfast', 'lunch', 'dinner', 'snack'].forEach(t => {
-                const btn = document.getElementById(`builderMeal-${t}`);
-                if (!btn) return;
-                if (t === type) {
-                    btn.className = 'py-2 text-[11px] font-medium rounded-xl transition bg-brand-500 text-zinc-950 shadow-md';
-                } else {
-                    btn.className = 'py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white';
-                }
-            });
-
-            const mTarget = getMealTargets(type, config.goal);
-            const hint = document.getElementById('builderMealTargetHint');
-            if (hint) {
-                hint.innerHTML = `<span>เป้าหมายแนะนำ: <strong class="text-white">~${mTarget.cal} kcal</strong></span> <span class="text-slate-400">(P ~${mTarget.protein}g • C ~${mTarget.carbs}g • F ~${mTarget.fat}g)</span>`;
-            }
+            builderMealType = ['breakfast', 'lunch', 'dinner', 'snack'].includes(type) ? type : 'lunch';
+            const sel = document.getElementById('builderMealSelect');
+            if (sel) sel.value = builderMealType;
         }
 
         function addMealBuilderSlot() {
@@ -9200,62 +9302,47 @@ ${lines.join('\n')}
                 totalPhotos += count;
                 if (count > 0) activeItemsWithPhotos++;
 
-                const photosHtml = slot.photos.map((p, pIdx) => {
-                    const tagLabel = p.tag === 'product' ? 'สินค้า' : (p.tag === 'label' ? 'ฉลาก' : (pIdx === 0 ? 'สินค้า' : 'ฉลาก'));
+                const buildPairTile = (tag, title, iconCls, accentCls) => {
+                    const pIdx = slot.photos.findIndex(p => (p.tag || 'product') === tag);
+                    if (pIdx !== -1) {
+                        const p = slot.photos[pIdx];
+                        return `
+                            <div class="relative aspect-[4/3] rounded-xl overflow-hidden border border-zinc-700 bg-zinc-900">
+                                <img src="${p.previewUrl}" alt="${title}" class="w-full h-full object-cover">
+                                <button type="button" onclick="removeSlotPhoto(${sIdx}, ${pIdx})" aria-label="ลบ${title}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs transition">
+                                    <i class="ph-bold ph-x" aria-hidden="true"></i>
+                                </button>
+                                <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[10px] font-semibold text-center text-white py-0.5">${title}</span>
+                            </div>
+                        `;
+                    }
                     return `
-                    <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-zinc-700 bg-zinc-950 flex-shrink-0 group">
-                        <img src="${p.previewUrl}" alt="พรีวิวรูปอาหาร" width="96" height="96" class="w-full h-full object-cover">
-                        <button type="button" onclick="removeSlotPhoto(${sIdx}, ${pIdx})" aria-label="ลบรูปนี้" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 hover:bg-rose-500 text-white flex items-center justify-center text-xs transition">
-                            <i class="ph-bold ph-x"></i>
-                        </button>
-                        <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[11px] font-semibold text-center text-slate-200 py-0.5">
-                            ${tagLabel}
-                        </span>
-                    </div>
-                `;
-                }).join('');
+                        <div class="flex flex-col gap-1">
+                            <button type="button" onclick="triggerSlotCamera(${sIdx}, '${tag}')" class="aspect-[4/3] rounded-xl border border-dashed border-zinc-700 hover:border-brand-500/60 bg-zinc-900/60 flex flex-col items-center justify-center gap-1.5 text-slate-300 active:scale-95 transition">
+                                <i class="${iconCls} text-xl ${accentCls}" aria-hidden="true"></i>
+                                <span class="text-[11px] font-medium">${title}</span>
+                            </button>
+                            <button type="button" onclick="triggerSlotGallery(${sIdx}, '${tag}')" class="text-[10px] text-slate-500 hover:text-slate-300 py-0.5 transition">เลือกจากคลังภาพ</button>
+                        </div>
+                    `;
+                };
 
                 return `
-                    <div class="p-3.5 rounded-2xl bg-zinc-950 border ${count > 0 ? 'border-brand-500/40 bg-brand-500/5' : 'border-zinc-800/80'} space-y-2.5 transition">
+                    <div class="p-3.5 rounded-2xl bg-zinc-950 border ${count > 0 ? 'border-brand-500/40' : 'border-zinc-800/80'} space-y-2.5 transition">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-zinc-900 border border-zinc-800 text-brand-400 font-medium text-xs flex items-center justify-center">
-                                    ${sIdx + 1}
-                                </span>
+                                <span class="w-5 h-5 rounded-md bg-zinc-900 border border-zinc-800 text-brand-400 font-semibold text-[11px] flex items-center justify-center">${sIdx + 1}</span>
                                 <span class="text-xs font-medium text-white">${slot.label}</span>
-                                ${count > 0 ? `<span class="px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-[11px] font-medium">${count} รูป</span>` : ''}
                             </div>
                             ${mealBuilderItems.length > 1 ? `
-                                <button type="button" onclick="removeMealBuilderSlot(${sIdx})" class="text-slate-500 hover:text-rose-400 text-xs flex items-center gap-1 transition">
-                                    <i class="ph-bold ph-trash"></i> ลบช่อง
+                                <button type="button" onclick="removeMealBuilderSlot(${sIdx})" class="text-slate-500 hover:text-rose-400 text-[11px] inline-flex items-center gap-1 transition">
+                                    <i class="ph-bold ph-trash" aria-hidden="true"></i> ลบ
                                 </button>
                             ` : ''}
                         </div>
-
-                        <!-- Photo Thumbnails & Dedicated Add Buttons -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-                            ${photosHtml}
-
-                            <!-- Advance Tagged Trigger Buttons -->
-                            <div class="flex items-center gap-1.5 flex-shrink-0">
-                                <button type="button" onclick="triggerSlotCamera(${sIdx}, 'product')" class="h-16 px-2.5 rounded-xl border border-dashed border-zinc-700 hover:border-brand-500 bg-zinc-900/60 hover:bg-zinc-800/80 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-brand-400 active:scale-95 transition" title="ถ่ายภาพหน้าสินค้า">
-                                    <i class="ph-bold ph-camera text-base text-brand-400"></i>
-                                    <span class="text-[11px] font-medium">+ ถ่ายสินค้า</span>
-                                </button>
-                                <button type="button" onclick="triggerSlotCamera(${sIdx}, 'label')" class="h-16 px-2.5 rounded-xl border border-dashed border-zinc-700 hover:border-emerald-500 bg-zinc-900/60 hover:bg-zinc-800/80 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-emerald-400 active:scale-95 transition" title="ถ่ายภาพตารางฉลากโภชนาการ">
-                                    <i class="ph-bold ph-barcode text-base text-emerald-400"></i>
-                                    <span class="text-[11px] font-medium">+ ถ่ายฉลาก</span>
-                                </button>
-                                <button type="button" onclick="triggerSlotGallery(${sIdx}, 'product')" class="h-16 px-2 rounded-xl border border-dashed border-zinc-700 hover:border-sky-500 bg-zinc-900/60 hover:bg-zinc-800/80 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-sky-400 active:scale-95 transition" title="เลือกจากคลังภาพ">
-                                    <i class="ph-bold ph-images text-base"></i>
-                                    <span class="text-[11px] font-medium">คลังภาพ</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
-                            <i class="ph-bold ph-check-circle text-emerald-400"></i>
-                            <span>แนะนำ: ถ่าย <b>รูปสินค้า</b> เพื่อระบุแบรนด์ + ถ่าย <b>ฉลากโภชนาการ</b> เพื่อดึงตัวเลขจริง 100%</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            ${buildPairTile('product', 'รูปสินค้า', 'ph-bold ph-camera', 'text-brand-400')}
+                            ${buildPairTile('label', 'รูปฉลาก', 'ph-bold ph-list-checks', 'text-emerald-400')}
                         </div>
                     </div>
                 `;
@@ -9297,6 +9384,7 @@ ${lines.join('\n')}
                 const previewUrl = URL.createObjectURL(file);
 
                 const imgData = compressed.data || compressed.base64;
+                mealBuilderItems[activeSlotIndex].photos = mealBuilderItems[activeSlotIndex].photos.filter(p => (p.tag || 'product') !== (activeSlotTag || 'product'));
                 mealBuilderItems[activeSlotIndex].photos.push({
                     data: imgData,
                     base64: imgData,
@@ -9555,53 +9643,108 @@ ${lines.join('\n')}
         }
 
         // ==========================================
-        // 4-WAY BUILDER MODE SWITCHER (NORMAL, ADVANCE, TEXT, BARCODE)
+        // BUILDER MODE SWITCHER & QUICK MANUAL ENTRY
         // ==========================================
+        const BUILDER_MODE_TITLES = {
+            normal: 'สแกนอาหาร',
+            advance: 'ถ่ายคู่ฉลาก',
+            quick: 'บันทึกด่วน',
+            barcode: 'สแกนบาร์โค้ด'
+        };
+
+        function switchQuickSubMode(sub = 'ai') {
+            const isManual = sub === 'manual';
+            const aiTab = document.getElementById('quickSubTab-ai');
+            const manTab = document.getElementById('quickSubTab-manual');
+            const aiPane = document.getElementById('quickAiPane');
+            const manPane = document.getElementById('quickManualPane');
+            if (isManual) stopVoiceFoodInput();
+            if (aiTab) aiTab.className = isManual
+                ? 'py-2 text-xs font-medium rounded-xl transition text-slate-400 hover:text-white'
+                : 'py-2 text-xs font-semibold rounded-xl transition bg-brand-500 text-zinc-950';
+            if (manTab) manTab.className = isManual
+                ? 'py-2 text-xs font-semibold rounded-xl transition bg-brand-500 text-zinc-950'
+                : 'py-2 text-xs font-medium rounded-xl transition text-slate-400 hover:text-white';
+            if (aiPane) aiPane.classList.toggle('hidden', isManual);
+            if (manPane) manPane.classList.toggle('hidden', !isManual);
+            const focusId = isManual ? 'quickManualName' : 'builderTextInput';
+            setTimeout(() => document.getElementById(focusId)?.focus(), 80);
+        }
+
+        function saveQuickManualMeal(event) {
+            event.preventDefault();
+            const nameEl = document.getElementById('quickManualName');
+            const calEl = document.getElementById('quickManualCal');
+            const pEl = document.getElementById('quickManualP');
+            const cEl = document.getElementById('quickManualC');
+            const fEl = document.getElementById('quickManualF');
+            const name = (nameEl?.value || '').trim();
+            const cal = Math.max(0, Math.round(Number(calEl?.value) || 0));
+            if (!name || !(cal >= 0)) {
+                showToast('กรุณากรอกชื่ออาหารและแคลอรี่', [], 3500);
+                return;
+            }
+            const newMeal = {
+                id: 'meal_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                date: getPendingMealDate(),
+                time: getLocalTimeString(),
+                name,
+                meal_type: builderMealType || getAutoMealTypeByCurrentTime(),
+                calories: cal,
+                protein_g: Math.max(0, Math.round((Number(pEl?.value) || 0) * 10) / 10),
+                carbs_g: Math.max(0, Math.round((Number(cEl?.value) || 0) * 10) / 10),
+                fat_g: Math.max(0, Math.round((Number(fEl?.value) || 0) * 10) / 10),
+                sugar_g: 0,
+                sodium_mg: 0,
+                fiber_g: 0,
+                is_official: false,
+                source: 'บันทึกเองแบบด่วน'
+            };
+            meals.unshift(newMeal);
+            if (typeof persistMeals === 'function') {
+                persistMeals();
+            } else {
+                localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
+                renderHomeDashboard();
+                if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistoryView();
+            }
+            if (nameEl) nameEl.value = '';
+            if (calEl) calEl.value = '';
+            if (pEl) pEl.value = '';
+            if (cEl) cEl.value = '';
+            if (fEl) fEl.value = '';
+            closeMealBuilderModal();
+            showToast(`บันทึก "${name}" (${cal.toLocaleString()} kcal) เรียบร้อย`, [], 3500);
+        }
+
         function switchBuilderMode(mode) {
-            const normalBtn = document.getElementById('modeBtn-normal');
-            const advanceBtn = document.getElementById('modeBtn-advance');
-            const textBtn = document.getElementById('modeBtn-text');
-            const barcodeBtn = document.getElementById('modeBtn-barcode');
+            const safeMode = mode === 'text' ? 'quick' : (BUILDER_MODE_TITLES[mode] ? mode : 'normal');
+            const titleEl = document.getElementById('builderModalTitle');
+            if (titleEl) titleEl.textContent = BUILDER_MODE_TITLES[safeMode];
 
             const normalSection = document.getElementById('builderNormalSection');
             const advanceSection = document.getElementById('builderAdvanceSection');
             const textSection = document.getElementById('builderTextSection');
             const barcodeSection = document.getElementById('builderBarcodeSection');
 
-            // If leaving barcode or text mode, stop active hardware listeners
-            if (mode !== 'barcode') {
-                stopBarcodeScanner();
-            }
-            if (mode !== 'text') {
-                stopVoiceFoodInput();
-            }
+            if (safeMode !== 'barcode') stopBarcodeScanner();
+            if (safeMode !== 'quick') stopVoiceFoodInput();
 
-            // Reset all tab button styles
-            [normalBtn, advanceBtn, textBtn, barcodeBtn].forEach(btn => {
-                if (btn) btn.className = 'py-2 text-[11px] font-medium rounded-xl transition text-slate-400 hover:text-white flex items-center justify-center gap-1';
-            });
-
-            // Hide all sections
             [normalSection, advanceSection, textSection, barcodeSection].forEach(sec => {
                 if (sec) sec.classList.add('hidden');
             });
 
-            if (mode === 'normal') {
-                if (normalBtn) normalBtn.className = 'py-2 text-[11px] font-medium rounded-xl transition bg-brand-500 text-zinc-950 flex items-center justify-center gap-1 shadow-md';
+            if (safeMode === 'normal') {
                 if (normalSection) normalSection.classList.remove('hidden');
-            } else if (mode === 'advance') {
-                if (advanceBtn) advanceBtn.className = 'py-2 text-[11px] font-medium rounded-xl transition bg-emerald-500 text-zinc-950 flex items-center justify-center gap-1 shadow-md';
+            } else if (safeMode === 'advance') {
                 if (advanceSection) advanceSection.classList.remove('hidden');
                 renderMealBuilderSlots();
-            } else if (mode === 'text') {
-                if (textBtn) textBtn.className = 'py-2 text-[11px] font-medium rounded-xl transition bg-amber-400 text-zinc-950 flex items-center justify-center gap-1 shadow-md';
+            } else if (safeMode === 'quick') {
                 if (textSection) {
                     textSection.classList.remove('hidden');
-                    const textInput = document.getElementById('builderTextInput');
-                    if (textInput) setTimeout(() => textInput.focus(), 100);
+                    switchQuickSubMode('ai');
                 }
-            } else if (mode === 'barcode') {
-                if (barcodeBtn) barcodeBtn.className = 'py-2 text-[11px] font-medium rounded-xl transition bg-cyan-500 text-zinc-950 flex items-center justify-center gap-1 shadow-md';
+            } else if (safeMode === 'barcode') {
                 if (barcodeSection) {
                     barcodeSection.classList.remove('hidden');
                     startBarcodeScanner();
@@ -9801,7 +9944,7 @@ ${lines.join('\n')}
                 if (loadingModal) loadingModal.classList.add('hidden');
                 if (loadingLabel) loadingLabel.innerText = 'กำลังวิเคราะห์อาหาร…';
                 showToast('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message, [
-                    { label: 'ลองใหม่', run: () => { openMealBuilderModal(builderMealType, getPendingMealDate()); switchBuilderMode('text'); } }
+                    { label: 'ลองใหม่', run: () => { openMealBuilderModal(builderMealType, getPendingMealDate(), 'quick'); } }
                 ], 6000);
             }
         }
@@ -10150,7 +10293,7 @@ ${lines.join('\n')}
             if (addBtn) {
                 addBtn.onclick = () => {
                     closeMealTargetModal();
-                    openMealBuilderModal(mealType);
+                    openQuickAddSheet(mealType);
                 };
             }
 
