@@ -31,6 +31,8 @@
     <script src="/js/onboarding.js"></script>
     <script src="/js/account-switcher.js"></script>
     <script src="/js/sync-merge.js"></script>
+    <script src="/js/workout-nutrition.js"></script>
+    <script src="/js/body-progress.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -963,6 +965,42 @@
                 </div>
             </div>
 
+            <!-- ZONE 2B: Workout ↔ Nutrition Auto-Link Card (แสดงอัตโนมัติในวันที่มีบันทึกเวท) -->
+            <div id="workoutNutritionCard" class="hidden p-4 rounded-2xl bg-zinc-900/80 border border-brand-500/30 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-lg flex-shrink-0">
+                            <i class="ph-bold ph-barbell"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-white">โหมดวันเล่นเวท · เติมพลังหลังฝึก</div>
+                            <div id="workoutNutritionMeta" class="text-[11px] text-slate-400 truncate tabular-nums">เล่นเวทวันนี้</div>
+                        </div>
+                    </div>
+                    <span id="workoutNutritionPrBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-semibold flex-shrink-0">PR ใหม่</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <div class="text-[10px] text-slate-400">เบิร์นเพิ่ม</div>
+                        <div id="wnBurnVal" class="text-sm font-semibold text-brand-400 mt-0.5 tabular-nums">+0 kcal</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <div class="text-[10px] text-slate-400">โปรตีนหลังเวท</div>
+                        <div id="wnProteinVal" class="text-sm font-semibold text-white mt-0.5 tabular-nums">~25g</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <div class="text-[10px] text-slate-400">คาร์บเติมแรง</div>
+                        <div id="wnCarbsVal" class="text-sm font-semibold text-amber-400 mt-0.5 tabular-nums">~35g</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <span id="wnHintText" class="text-[11px] text-slate-400 leading-snug">งบสุทธิวันนี้ปรับตามการออกกำลังกายแล้ว</span>
+                    <button type="button" onclick="askAiPostWorkoutMeal()" class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-[11px] font-semibold whitespace-nowrap flex-shrink-0">
+                        ให้ AI จัดมื้อหลังเวท
+                    </button>
+                </div>
+            </div>
+
             <!-- ZONE 3: มื้ออาหารวันนี้ + เป้ารายมื้อ (รวมเป็นชุดเดียว) -->
             <div class="space-y-2.5">
                 <div class="flex justify-between items-center gap-2 px-1">
@@ -1380,6 +1418,122 @@
                 <button type="button" id="applyAdaptiveGoalBtn" onclick="applyAdaptiveGoal()" class="hidden w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold">
                     อัปเดตเป้าแคลอรี่ตาม Weekly Check-in
                 </button>
+            </div>
+
+            <!-- Body Recomp: Workout Volume ↔ Weight (7 วันล่าสุด) -->
+            <div id="bodyRecompCard" class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-base">
+                            <i class="ph-bold ph-barbell"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-medium text-white">ฝึกเวท & Body Recomp (7 วัน)</div>
+                            <div class="text-[10px] text-slate-400">Volume การยกคู่กับการเปลี่ยนแปลงน้ำหนัก</div>
+                        </div>
+                    </div>
+                    <span id="recompDeltaBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-slate-400 tabular-nums">--</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <div class="text-[10px] text-slate-400">เวท 7 วัน</div>
+                        <div id="recompSessionsVal" class="text-sm font-semibold text-white mt-0.5 tabular-nums">0 วัน</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <div class="text-[10px] text-slate-400">Volume รวม</div>
+                        <div id="recompVolumeVal" class="text-sm font-semibold text-brand-400 mt-0.5 tabular-nums">0 kg</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <div class="text-[10px] text-slate-400">เผาผลาญเวท</div>
+                        <div id="recompBurnVal" class="text-sm font-semibold text-amber-400 mt-0.5 tabular-nums">0 kcal</div>
+                    </div>
+                </div>
+                <div id="recompVolumeChart" class="w-full"></div>
+                <p id="recompVerdictText" class="text-[11px] text-slate-400 leading-relaxed"></p>
+            </div>
+
+            <!-- Private Body Progress Photos & Waist Tracker -->
+            <div id="bodyProgressCard" class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center text-base flex-shrink-0">
+                            <i class="ph-bold ph-ruler"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-medium text-white">สัดส่วน & รูปพัฒนาการ</div>
+                            <div class="text-[10px] text-slate-400">เปรียบเทียบก่อน-หลังคู่กับรอบเอว</div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-medium inline-flex items-center gap-1 flex-shrink-0">
+                        <i class="ph-bold ph-lock"></i> ส่วนตัวในเครื่อง
+                    </span>
+                </div>
+
+                <!-- Waist Form -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-300 font-medium">รอบเอว (ซม.)</span>
+                        <span id="waistSummary" class="text-[11px] text-slate-400 tabular-nums">ยังไม่มีข้อมูล</span>
+                    </div>
+                    <form onsubmit="saveWaistEntry(event)" class="grid grid-cols-[1fr_5.5rem_auto] gap-2 items-end">
+                        <div>
+                            <label for="waistDate" class="text-[10px] text-slate-400 block mb-0.5">วันที่วัด</label>
+                            <input id="waistDate" type="date" required class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-xs outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label for="waistCm" class="text-[10px] text-slate-400 block mb-0.5">รอบเอว (cm)</label>
+                            <input id="waistCm" type="number" inputmode="decimal" autocomplete="off" step="0.1" min="40" max="200" required placeholder="cm" class="w-full h-10 px-2 bg-zinc-950 rounded-xl border border-zinc-800 text-white text-sm outline-none focus:border-brand-500 tabular-nums">
+                        </div>
+                        <button type="submit" class="h-10 px-3.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold">บันทึก</button>
+                    </form>
+                    <div id="waistList" class="divide-y divide-zinc-800/80"></div>
+                </div>
+
+                <!-- Private Progress Photos -->
+                <div class="space-y-3 pt-3 border-t border-zinc-800/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-slate-300">รูปพัฒนาการ (ไม่ซิงก์ขึ้น Cloud)</span>
+                        <button type="button" id="togglePhotoBlurBtn" onclick="toggleProgressPhotoBlur()" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-slate-300 inline-flex items-center gap-1">
+                            <i class="ph-bold ph-eye"></i><span>แสดงรูป</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="progressPhotoPose" class="sr-only">มุมถ่าย</label>
+                        <select id="progressPhotoPose" class="h-10 px-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white outline-none focus:border-brand-500">
+                            <option value="front">หน้าตรง</option>
+                            <option value="side">ด้านข้าง</option>
+                            <option value="back">ด้านหลัง</option>
+                        </select>
+                        <input id="progressPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProgressPhotoSelected(event)">
+                        <button type="button" onclick="document.getElementById('progressPhotoInput').click()" class="flex-1 h-10 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-camera"></i><span>เพิ่มรูปพัฒนาการ</span>
+                        </button>
+                    </div>
+
+                    <!-- Before / After Slider -->
+                    <div id="progressCompareBox" class="hidden space-y-2">
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div>
+                                <label for="compareBeforeSelect" class="text-[10px] text-slate-400 block mb-0.5">ก่อน (Before)</label>
+                                <select id="compareBeforeSelect" onchange="updateProgressCompareView()" class="w-full p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-[11px] outline-none"></select>
+                            </div>
+                            <div>
+                                <label for="compareAfterSelect" class="text-[10px] text-slate-400 block mb-0.5">หลัง (After)</label>
+                                <select id="compareAfterSelect" onchange="updateProgressCompareView()" class="w-full p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-[11px] outline-none"></select>
+                            </div>
+                        </div>
+                        <div id="progressCompareStage" class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 select-none" style="--split: 50%;">
+                            <img id="compareAfterImg" alt="รูปหลัง" width="320" height="427" class="w-full h-full object-cover absolute inset-0">
+                            <img id="compareBeforeImg" alt="รูปก่อน" width="320" height="427" class="w-full h-full object-cover absolute inset-0" style="clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);">
+                            <div id="compareDivider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-md pointer-events-none" style="left: var(--split, 50%);"></div>
+                            <span id="compareBeforeCaption" class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-medium text-white pointer-events-none">ก่อน</span>
+                            <span id="compareAfterCaption" class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-medium text-brand-400 pointer-events-none">หลัง</span>
+                            <input id="progressCompareRange" type="range" min="0" max="100" value="50" oninput="onProgressCompareSlide(this.value)" aria-label="เลื่อนเปรียบเทียบก่อนและหลัง" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">
+                        </div>
+                    </div>
+
+                    <div id="progressPhotoGrid" class="grid grid-cols-3 gap-2"></div>
+                </div>
             </div>
 
             <!-- Macro Distribution & Nutrition Ratio -->
@@ -2287,6 +2441,12 @@
             </div>
 
             <!-- List of Analyzed Items -->
+            <div class="flex items-center justify-between gap-2 px-0.5">
+                <span class="text-[11px] text-slate-400">แยกแต่ละรายการเพื่อให้แก้หรือลบได้อิสระ</span>
+                <button type="button" id="btnMergeMultiToSingle" onclick="switchMultiToSingleReview()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-slate-200 text-[11px] font-medium">
+                    รวมเป็น 1 รายการ
+                </button>
+            </div>
             <div id="multiReviewItemsList" class="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar min-h-[180px]">
                 <!-- Dynamic Items -->
             </div>
@@ -4894,6 +5054,61 @@
 
             // อัปเดตการแสดงผลกระปุกออมแคลอรี่
             renderCalorieBank();
+
+            // เชื่อมข้อมูลการเล่นเวทวันนี้เข้ากับหน้าหลัก
+            try { renderWorkoutNutritionCard({ calories: totalCal, protein: totalP, carbs: totalC, fat: totalF }); } catch (e) { console.warn('workout nutrition', e); }
+        }
+
+        function renderWorkoutNutritionCard(todayTotals) {
+            const card = document.getElementById('workoutNutritionCard');
+            if (!card || !window.PanHoonWorkoutNutrition) return;
+            let workouts = [];
+            try { workouts = JSON.parse(localStorage.getItem('calsnap_v1_workouts') || '[]'); } catch (e) {}
+            const prof = loadProfileSafe();
+            const info = window.PanHoonWorkoutNutrition.computeTodayWorkoutNutrition(workouts, getLocalDateString(), prof, todayTotals, config.goal);
+            if (!info) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+            const metaEl = document.getElementById('workoutNutritionMeta');
+            if (metaEl) metaEl.innerText = `${info.names.join(', ')} · Volume ${info.totalVolume.toLocaleString()} kg · ${info.durationMin} นาที`;
+            const prBadge = document.getElementById('workoutNutritionPrBadge');
+            if (prBadge) {
+                prBadge.classList.toggle('hidden', info.prCount <= 0);
+                prBadge.innerText = `PR ใหม่ ${info.prCount} ท่า`;
+            }
+            const burnEl = document.getElementById('wnBurnVal');
+            if (burnEl) burnEl.innerText = `+${info.estBurnKcal} kcal`;
+            const proEl = document.getElementById('wnProteinVal');
+            if (proEl) proEl.innerText = `~${info.postProteinG}g`;
+            const carbEl = document.getElementById('wnCarbsVal');
+            if (carbEl) carbEl.innerText = `~${info.postCarbsG}g`;
+            const hintEl = document.getElementById('wnHintText');
+            if (hintEl) {
+                hintEl.innerText = info.dailyProteinGap > 0
+                    ? `งบสุทธิวันนี้ ~${info.netBudgetKcal.toLocaleString()} kcal · เหลือโปรตีนอีก ~${info.dailyProteinGap}g`
+                    : `งบสุทธิวันนี้ ~${info.netBudgetKcal.toLocaleString()} kcal · โปรตีนครบเป้าแล้ว!`;
+            }
+            window.__lastWorkoutNutrition = info;
+        }
+
+        function askAiPostWorkoutMeal() {
+            const info = window.__lastWorkoutNutrition;
+            switchTab('chat');
+            const input = document.getElementById('chatInputText');
+            if (input) {
+                if (info) {
+                    input.value = `วันนี้เล่นเวท (${info.names.join(', ')}) เผาผลาญเพิ่มประมาณ ${info.estBurnKcal} kcal แนะนำมื้อหลังเวทหาซื้อง่ายๆ ที่ได้โปรตีน ~${info.postProteinG}g และคาร์บ ~${info.postCarbsG}g หน่อยครับ`;
+                } else {
+                    input.value = 'แนะนำมื้อหลังเล่นเวทหาซื้อง่ายๆ ใน 7-11 หรือร้านตามสั่งหน่อยครับ';
+                }
+                input.focus();
+            }
+        }
+
+        function loadProfileSafe() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}') || {}; } catch (e) { return {}; }
         }
 
         // ==========================================
@@ -5366,7 +5581,269 @@
             try { renderTrendChart(); } catch (e) { console.warn('trend chart', e); }
             try { renderWeightCard(); } catch (e) { console.warn('weight card', e); }
             try { renderAdaptiveTdeeCard(); } catch (e) { console.warn('adaptive tdee', e); }
+            try { renderBodyRecompCard(); } catch (e) { console.warn('body recomp', e); }
+            try { renderBodyProgressCard(); } catch (e) { console.warn('body progress', e); }
             try { renderWeeklySummary(); } catch (e) { console.warn('weekly summary', e); }
+        }
+
+        function renderBodyRecompCard() {
+            if (!window.PanHoonWorkoutNutrition) return;
+            let workouts = [];
+            try { workouts = JSON.parse(localStorage.getItem('calsnap_v1_workouts') || '[]'); } catch (e) {}
+            const weights = typeof loadWeights === 'function' ? loadWeights() : [];
+            const summary = window.PanHoonWorkoutNutrition.computeWeeklyRecompSummary(workouts, weights, getLocalDateString());
+
+            const sessEl = document.getElementById('recompSessionsVal');
+            if (sessEl) sessEl.innerText = `${summary.thisWeekSessions} วัน`;
+            const volEl = document.getElementById('recompVolumeVal');
+            if (volEl) volEl.innerText = `${summary.thisWeekVolume.toLocaleString()} kg`;
+            const burnEl = document.getElementById('recompBurnVal');
+            if (burnEl) burnEl.innerText = `${summary.thisWeekBurnKcal.toLocaleString()} kcal`;
+            const badge = document.getElementById('recompDeltaBadge');
+            if (badge) {
+                if (summary.volumeDeltaPct !== null) {
+                    const sign = summary.volumeDeltaPct >= 0 ? '+' : '';
+                    badge.innerText = `Volume ${sign}${summary.volumeDeltaPct}%`;
+                    badge.className = `px-2 py-0.5 rounded-full text-[10px] font-medium tabular-nums ${summary.volumeDeltaPct >= 0 ? 'bg-brand-500/15 text-brand-400' : 'bg-zinc-800 text-slate-400'}`;
+                } else {
+                    badge.innerText = summary.thisWeekSessions > 0 ? 'สัปดาห์แรก' : 'เริ่มบันทึก';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-slate-400 tabular-nums';
+                }
+            }
+            const verdictEl = document.getElementById('recompVerdictText');
+            if (verdictEl) verdictEl.innerText = summary.verdict;
+
+            const box = document.getElementById('recompVolumeChart');
+            if (box) {
+                const maxV = Math.max(100, ...summary.dailyBars.map(b => b.volume));
+                const W = 320, H = 96, padB = 18, padT = 8;
+                const slot = W / 7;
+                const barW = Math.min(28, slot * 0.56);
+                let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="กราฟ Volume การฝึกเวท 7 วันล่าสุด">`;
+                summary.dailyBars.forEach((b, i) => {
+                    const barH = b.volume > 0 ? Math.max(6, ((H - padB - padT) * b.volume) / maxV) : 3;
+                    const x = i * slot + (slot - barW) / 2;
+                    const y = H - padB - barH;
+                    svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${b.volume > 0 ? '#a3e635' : '#27272a'}" />`;
+                    svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#94a3b8">${b.label}</text>`;
+                });
+                svg += '</svg>';
+                box.innerHTML = svg;
+            }
+        }
+
+        // ---------- สัดส่วนรอบเอว & รูปพัฒนาการแบบส่วนตัว (IndexedDB ในเครื่องเท่านั้น) ----------
+        const STORAGE_WAIST = 'calsnap_v1_waist';
+        let progressPhotosCache = [];
+        let progressPhotosBlurred = true;
+        const POSE_LABELS = { front: 'หน้าตรง', side: 'ด้านข้าง', back: 'ด้านหลัง' };
+
+        function loadWaistEntries() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(STORAGE_WAIST) || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function saveWaistEntry(event) {
+            event.preventDefault();
+            if (!window.PanHoonBodyProgress) return;
+            const dateEl = document.getElementById('waistDate');
+            const cmEl = document.getElementById('waistCm');
+            try {
+                const next = window.PanHoonBodyProgress.upsertWaistEntry(loadWaistEntries(), { date: dateEl?.value, cm: cmEl?.value });
+                localStorage.setItem(STORAGE_WAIST, JSON.stringify(next));
+                if (cmEl) cmEl.value = '';
+                renderWaistSection();
+                showToast('บันทึกรอบเอวเรียบร้อยแล้ว', [], 3000);
+            } catch (err) {
+                showToast(err.message, [], 4000);
+            }
+        }
+
+        function deleteWaistEntry(date) {
+            if (!window.PanHoonBodyProgress) return;
+            const next = window.PanHoonBodyProgress.removeWaistEntry(loadWaistEntries(), date);
+            localStorage.setItem(STORAGE_WAIST, JSON.stringify(next));
+            renderWaistSection();
+        }
+
+        function renderWaistSection() {
+            const dateEl = document.getElementById('waistDate');
+            if (dateEl && !dateEl.value) dateEl.value = getLocalDateString();
+            if (!window.PanHoonBodyProgress) return;
+            const list = loadWaistEntries();
+            const sum = window.PanHoonBodyProgress.summarizeWaist(list);
+            const sumEl = document.getElementById('waistSummary');
+            if (sumEl) {
+                if (!sum.latest) {
+                    sumEl.innerText = 'ยังไม่มีข้อมูล';
+                } else {
+                    const delta = sum.deltaCm !== null ? ` (${sum.deltaCm > 0 ? '+' : ''}${sum.deltaCm} cm)` : '';
+                    sumEl.innerText = `ล่าสุด ${sum.latest.cm} cm${delta}`;
+                }
+            }
+            const listEl = document.getElementById('waistList');
+            if (!listEl) return;
+            const recent = [...list].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+            listEl.innerHTML = recent.map(item => `
+                <div class="flex items-center justify-between py-2 text-xs">
+                    <span class="text-slate-400 tabular-nums">${item.date}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-white tabular-nums">${item.cm} cm</span>
+                        <button type="button" onclick="deleteWaistEntry('${item.date}')" aria-label="ลบรอบเอว ${item.date}" class="hit-expand text-slate-500 hover:text-rose-400 p-1">
+                            <i class="ph-bold ph-trash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleProgressPhotoBlur() {
+            progressPhotosBlurred = !progressPhotosBlurred;
+            applyProgressPhotoBlur();
+        }
+
+        function applyProgressPhotoBlur() {
+            const btn = document.getElementById('togglePhotoBlurBtn');
+            if (btn) {
+                btn.innerHTML = progressPhotosBlurred
+                    ? '<i class="ph-bold ph-eye"></i><span>แสดงรูป</span>'
+                    : '<i class="ph-bold ph-eye-slash"></i><span>ซ่อนรูป</span>';
+            }
+            const blurVal = progressPhotosBlurred ? 'blur(16px)' : 'none';
+            document.querySelectorAll('.progress-photo-img').forEach(img => { img.style.filter = blurVal; });
+            const bi = document.getElementById('compareBeforeImg');
+            const ai = document.getElementById('compareAfterImg');
+            if (bi) bi.style.filter = blurVal;
+            if (ai) ai.style.filter = blurVal;
+        }
+
+        async function handleProgressPhotoSelected(event) {
+            const file = event.target.files?.[0];
+            if (!file || !window.PanHoonBodyProgress) return;
+            try {
+                const compressed = await compressImage(file, 960, 0.78);
+                const dataUrl = `data:${compressed.mimeType || 'image/jpeg'};base64,${compressed.data || compressed.base64}`;
+                const pose = document.getElementById('progressPhotoPose')?.value || 'front';
+                const today = getLocalDateString();
+                const weights = typeof loadWeights === 'function' ? loadWeights() : [];
+                const latestWeight = weights.length ? weights[weights.length - 1].kg : null;
+                const waistList = loadWaistEntries();
+                const latestWaist = waistList.length ? waistList[waistList.length - 1].cm : null;
+
+                await window.PanHoonBodyProgress.savePhoto({
+                    id: 'pp_' + Date.now(),
+                    date: today,
+                    pose,
+                    dataUrl,
+                    weightKg: latestWeight,
+                    waistCm: latestWaist,
+                    createdAt: Date.now()
+                });
+                showToast('บันทึกรูปพัฒนาการไว้ในเครื่องเรียบร้อยแล้ว', [], 3000);
+                await renderProgressPhotosSection();
+            } catch (err) {
+                showToast('บันทึกรูปไม่สำเร็จ: ' + err.message, [], 4000);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        async function deleteProgressPhoto(id) {
+            if (!window.PanHoonBodyProgress) return;
+            try {
+                await window.PanHoonBodyProgress.deletePhoto(id);
+                await renderProgressPhotosSection();
+                showToast('ลบรูปพัฒนาการแล้ว', [], 3000);
+            } catch (err) {
+                showToast('ลบรูปไม่สำเร็จ: ' + err.message, [], 4000);
+            }
+        }
+
+        function onProgressCompareSlide(val) {
+            const stage = document.getElementById('progressCompareStage');
+            if (stage) stage.style.setProperty('--split', `${Number(val) || 50}%`);
+        }
+
+        function updateProgressCompareView() {
+            const bSel = document.getElementById('compareBeforeSelect');
+            const aSel = document.getElementById('compareAfterSelect');
+            const before = progressPhotosCache.find(p => p.id === bSel?.value);
+            const after = progressPhotosCache.find(p => p.id === aSel?.value);
+            if (!before || !after) return;
+
+            const fmt = (p, fallback) => {
+                const parts = [p.date || fallback];
+                if (p.weightKg) parts.push(`${p.weightKg}kg`);
+                if (p.waistCm) parts.push(`เอว ${p.waistCm}cm`);
+                return parts.join(' · ');
+            };
+            const bi = document.getElementById('compareBeforeImg');
+            const ai = document.getElementById('compareAfterImg');
+            if (bi) bi.src = before.dataUrl;
+            if (ai) ai.src = after.dataUrl;
+            const bc = document.getElementById('compareBeforeCaption');
+            const ac = document.getElementById('compareAfterCaption');
+            if (bc) bc.innerText = `ก่อน: ${fmt(before, '')}`;
+            if (ac) ac.innerText = `หลัง: ${fmt(after, '')}`;
+            applyProgressPhotoBlur();
+        }
+
+        async function renderProgressPhotosSection() {
+            const grid = document.getElementById('progressPhotoGrid');
+            const compareBox = document.getElementById('progressCompareBox');
+            if (!grid || !window.PanHoonBodyProgress) return;
+            try {
+                progressPhotosCache = await window.PanHoonBodyProgress.listPhotos();
+            } catch (e) {
+                grid.innerHTML = `<div class="col-span-3 text-center text-[11px] text-slate-500 py-3">ไม่สามารถเข้าถึงพื้นที่เก็บรูปในเครื่องได้</div>`;
+                return;
+            }
+
+            if (progressPhotosCache.length === 0) {
+                if (compareBox) compareBox.classList.add('hidden');
+                grid.innerHTML = `<div class="col-span-3 p-4 rounded-xl bg-zinc-950 border border-dashed border-zinc-800 text-center text-[11px] text-slate-500">ยังไม่มีรูปพัฒนาการ — เพิ่มอย่างน้อย 2 รูปเพื่อเทียบก่อน-หลัง</div>`;
+                return;
+            }
+
+            if (compareBox && progressPhotosCache.length >= 2) {
+                compareBox.classList.remove('hidden');
+                const bSel = document.getElementById('compareBeforeSelect');
+                const aSel = document.getElementById('compareAfterSelect');
+                const optsHtml = progressPhotosCache.map(p => `<option value="${p.id}">${p.date} (${POSE_LABELS[p.pose] || p.pose})</option>`).join('');
+                if (bSel) {
+                    const prevB = bSel.value;
+                    bSel.innerHTML = optsHtml;
+                    bSel.value = progressPhotosCache.some(p => p.id === prevB) ? prevB : progressPhotosCache[0].id;
+                }
+                if (aSel) {
+                    const prevA = aSel.value;
+                    aSel.innerHTML = optsHtml;
+                    aSel.value = progressPhotosCache.some(p => p.id === prevA) ? prevA : progressPhotosCache[progressPhotosCache.length - 1].id;
+                }
+                updateProgressCompareView();
+            } else if (compareBox) {
+                compareBox.classList.add('hidden');
+            }
+
+            const blurStyle = progressPhotosBlurred ? 'filter: blur(16px);' : '';
+            grid.innerHTML = [...progressPhotosCache].reverse().map(p => `
+                <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800">
+                    <img src="${p.dataUrl}" alt="รูปพัฒนาการ ${p.date}" width="120" height="160" style="${blurStyle}" class="progress-photo-img w-full h-full object-cover transition">
+                    <button type="button" onclick="deleteProgressPhoto('${p.id}')" aria-label="ลบรูปพัฒนาการ ${p.date}" class="hit-expand absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white hover:text-rose-400 flex items-center justify-center text-xs">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                    <div class="absolute bottom-0 inset-x-0 bg-black/70 px-1.5 py-1 text-[10px] text-white leading-tight truncate">
+                        ${p.date} · ${POSE_LABELS[p.pose] || ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBodyProgressCard() {
+            renderWaistSection();
+            renderProgressPhotosSection();
         }
 
         // ---------- สรุปรายสัปดาห์: 7 วันล่าสุดถึงเมื่อวาน (วันนี้ยังกินไม่ครบ) ----------
@@ -6500,7 +6977,7 @@ ${lines.join('\n')}
         }
 
         // สำรองข้อมูลทั้งหมด (มื้ออาหาร, โปรไฟล์, ตั้งค่า, ธนาคารแคลอรี่, แชต AI)
-        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights', 'calsnap_v1_workouts', 'calsnap_v1_routines', 'calsnap_v1_custom_exercises'];
+        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights', 'calsnap_v1_waist', 'calsnap_v1_workouts', 'calsnap_v1_routines', 'calsnap_v1_custom_exercises'];
 
         async function backupJsonData() {
             const data = {};
@@ -7489,6 +7966,7 @@ ${lines.join('\n')}
         let builderMealType = 'lunch';
         let activeSlotIndex = 0;
         let multiAnalyzedResults = [];
+        let pendingSplitCombined = null;
 
         let activeSlotTag = 'product';
         let currentNormalPhoto = null;
@@ -7938,7 +8416,25 @@ ${lines.join('\n')}
         }
 
         function closeMultiReviewModal() {
+            pendingSplitCombined = null;
+            document.getElementById('btnMergeMultiToSingle')?.classList.add('hidden');
             document.getElementById('multiReviewModal').classList.add('hidden');
+        }
+
+        function switchMultiToSingleReview() {
+            const data = pendingSplitCombined;
+            if (!data) return;
+            closeMultiReviewModal();
+            openSingleReviewFromAnalyzeData(data, data.name || 'อาหาร');
+        }
+
+        function removeMultiReviewItem(idx) {
+            multiAnalyzedResults.splice(idx, 1);
+            if (multiAnalyzedResults.length === 0) {
+                closeMultiReviewModal();
+                return;
+            }
+            renderMultiReviewItems();
         }
 
         function renderMultiReviewItems() {
@@ -7947,15 +8443,18 @@ ${lines.join('\n')}
 
             listEl.innerHTML = multiAnalyzedResults.map((item, idx) => `
                 <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-1.5 flex-1 mr-2">
-                            <input type="text" value="${item.name}" oninput="updateMultiItemProp(${idx}, 'name', this.value)" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-white font-medium focus:outline-none focus:border-brand-500">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                            <input type="text" value="${String(item.name || '').replace(/"/g, '&quot;')}" oninput="updateMultiItemProp(${idx}, 'name', this.value)" aria-label="ชื่ออาหารรายการที่ ${idx + 1}" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-white font-medium focus:outline-none focus:border-brand-500">
                         </div>
                         ${item.is_official ? `
                             <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-medium flex items-center gap-1 flex-shrink-0">
                                 <i class="ph-bold ph-seal-check"></i> ทางการ
                             </span>
                         ` : ''}
+                        <button type="button" onclick="removeMultiReviewItem(${idx})" aria-label="ลบรายการนี้" class="hit-expand w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-rose-400 flex items-center justify-center flex-shrink-0">
+                            <i class="ph-bold ph-x text-xs"></i>
+                        </button>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2">
@@ -8038,6 +8537,7 @@ ${lines.join('\n')}
                     fat_g: Number(item.fat_g) || 0,
                     sugar_g: Number(item.sugar_g) || 0,
                     sodium_mg: Number(item.sodium_mg) || 0,
+                    fiber_g: Number(item.fiber_g) || 0,
                     is_official: !!item.is_official,
                     source: item.source || ''
                 };
@@ -8054,9 +8554,13 @@ ${lines.join('\n')}
                 }
             });
 
-            localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
-            renderHomeDashboard();
-            if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistoryView();
+            if (typeof persistMeals === 'function') {
+                persistMeals();
+            } else {
+                localStorage.setItem(STORAGE_MEALS, JSON.stringify(meals));
+                renderHomeDashboard();
+                if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistoryView();
+            }
             closeMultiReviewModal();
 
             // รีเซ็ตตัวสร้างมื้ออาหาร
@@ -8292,44 +8796,21 @@ ${lines.join('\n')}
                 if (loadingModal) loadingModal.classList.add('hidden');
                 if (loadingLabel) loadingLabel.innerText = 'กำลังวิเคราะห์อาหาร…';
 
-                // รีเซ็ตสถานะแก้ไขเดิม กันบันทึกทับมื้อที่เคยเปิดแก้ไขไว้ก่อนหน้า
-                currentEditingMealId = null;
-
-                // นำเข้าสู่หน้าต่าง Review เพื่อตรวจสอบและยืนยัน
-                document.getElementById('editMealDate').value = getPendingMealDate();
-                document.getElementById('editMealTime').value = getLocalTimeString();
-                document.getElementById('editName').value = data.name || text;
-                document.getElementById('editMealType').value = data.meal_type || builderMealType;
-                updateReviewMealTargetHint();
-                document.getElementById('editCal').value = Number(data.calories) || 0;
-                document.getElementById('editP').value = Number(data.protein_g) || 0;
-                document.getElementById('editC').value = Number(data.carbs_g) || 0;
-                document.getElementById('editF').value = Number(data.fat_g) || 0;
-                document.getElementById('editSugar').value = Number(data.sugar_g) || 0;
-                document.getElementById('editSodium').value = Number(data.sodium_mg) || 0;
-                const fiberEl = document.getElementById('editFiber');
-                if (fiberEl) fiberEl.value = Number(data.fiber_g) || 0;
-                initReviewModifiers({
-                    cal: data.calories, p: data.protein_g, c: data.carbs_g, f: data.fat_g,
-                    sugar: data.sugar_g, sodium: data.sodium_mg, fiber: data.fiber_g,
-                    items: data.items
-                });
-
-                currentScanMeta = {
-                    is_official: !!data.is_official,
-                    source: data.source || 'ประเมินจากข้อความ'
-                };
-
-                const officialBadge = document.getElementById('officialBadge');
-                const sourceText = document.getElementById('sourceText');
-                if (currentScanMeta.is_official) {
-                    sourceText.innerText = currentScanMeta.source;
-                    officialBadge.classList.remove('hidden');
-                } else {
-                    officialBadge.classList.add('hidden');
+                // Multi-Item Split: หากพบอาหาร 2 อย่างขึ้นไปแยกกันชัดเจน ให้เปิดหน้า Multi Review เพื่อให้แก้/ลบ/บันทึกแยกรายการได้ทันที
+                if (Array.isArray(data.split_items) && data.split_items.length >= 2) {
+                    pendingSplitCombined = data;
+                    multiAnalyzedResults = data.split_items.map(it => ({
+                        ...it,
+                        meal_type: it.meal_type || builderMealType
+                    }));
+                    document.getElementById('btnMergeMultiToSingle')?.classList.remove('hidden');
+                    document.getElementById('builderTextInput').value = '';
+                    openMultiReviewModal();
+                    return;
                 }
 
-                document.getElementById('reviewModal').classList.remove('hidden');
+                pendingSplitCombined = null;
+                openSingleReviewFromAnalyzeData(data, text);
                 document.getElementById('builderTextInput').value = '';
             } catch (err) {
                 if (loadingModal) loadingModal.classList.add('hidden');
@@ -8338,6 +8819,44 @@ ${lines.join('\n')}
                     { label: 'ลองใหม่', run: () => { openMealBuilderModal(builderMealType, getPendingMealDate()); switchBuilderMode('text'); } }
                 ], 6000);
             }
+        }
+
+        function openSingleReviewFromAnalyzeData(data, fallbackName) {
+            currentEditingMealId = null;
+            document.getElementById('editMealDate').value = getPendingMealDate();
+            document.getElementById('editMealTime').value = getLocalTimeString();
+            document.getElementById('editName').value = data.name || fallbackName || 'อาหาร';
+            document.getElementById('editMealType').value = data.meal_type || builderMealType;
+            updateReviewMealTargetHint();
+            document.getElementById('editCal').value = Number(data.calories) || 0;
+            document.getElementById('editP').value = Number(data.protein_g) || 0;
+            document.getElementById('editC').value = Number(data.carbs_g) || 0;
+            document.getElementById('editF').value = Number(data.fat_g) || 0;
+            document.getElementById('editSugar').value = Number(data.sugar_g) || 0;
+            document.getElementById('editSodium').value = Number(data.sodium_mg) || 0;
+            const fiberEl = document.getElementById('editFiber');
+            if (fiberEl) fiberEl.value = Number(data.fiber_g) || 0;
+            initReviewModifiers({
+                cal: data.calories, p: data.protein_g, c: data.carbs_g, f: data.fat_g,
+                sugar: data.sugar_g, sodium: data.sodium_mg, fiber: data.fiber_g,
+                items: data.items
+            });
+
+            currentScanMeta = {
+                is_official: !!data.is_official,
+                source: data.source || 'ประเมินจากข้อความ'
+            };
+
+            const officialBadge = document.getElementById('officialBadge');
+            const sourceText = document.getElementById('sourceText');
+            if (currentScanMeta.is_official) {
+                sourceText.innerText = currentScanMeta.source;
+                officialBadge.classList.remove('hidden');
+            } else {
+                officialBadge.classList.add('hidden');
+            }
+
+            document.getElementById('reviewModal').classList.remove('hidden');
         }
 
         // ==========================================

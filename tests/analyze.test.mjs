@@ -29,7 +29,7 @@ test('parseAnalyzeJson handles markdown fences and surrounding prose', () => {
   assert.throws(() => parseAnalyzeJson('ไม่ใช่ JSON เลย'));
 });
 
-test('normalizeMealResult merges multi-item array into one combined meal', () => {
+test('normalizeMealResult merges multi-item array into one combined meal and preserves split_items', () => {
   const arr = [
     { name: 'ข้าวกะเพราไก่ไข่ดาว', meal_type: 'lunch', portion: '1 จาน', calories: 580, protein_g: 28.4, carbs_g: 62.2, fat_g: 22.1, sugar_g: 4.5, sodium_mg: 980, fiber_g: 2.5 },
     { name: 'น้ำส้ม', meal_type: 'snack', portion: '1 แก้ว', calories: 110, protein_g: 1.2, carbs_g: 26.3, fat_g: 0.2, sugar_g: 22, sodium_mg: 10, fiber_g: 0.5 }
@@ -45,7 +45,25 @@ test('normalizeMealResult merges multi-item array into one combined meal', () =>
   assert.equal(merged.sodium_mg, 990);
   assert.equal(merged.fiber_g, 3);
   assert.equal(merged.items.length, 2);
+  assert.equal(merged.split_items.length, 2);
+  assert.equal(merged.split_items[0].name, 'ข้าวกะเพราไก่ไข่ดาว');
+  assert.equal(merged.split_items[1].calories, 110);
   assert.equal(merged.is_official, false);
+});
+
+test('normalizeMealResult preserves and sanitizes explicit split_items array', () => {
+  const res = normalizeMealResult({
+    name: 'อกไก่นุ่ม + ไข่ต้ม 2 ฟอง',
+    calories: 240,
+    split_items: [
+      { name: 'อกไก่นุ่ม', calories: 100, protein_g: 20, meal_type: 'invalid' },
+      { name: 'ไข่ต้ม 2 ฟอง', calories: -140, protein_g: 12.6 }
+    ]
+  }, 'fallback', 'lunch');
+  assert.equal(res.split_items.length, 2);
+  assert.equal(res.split_items[0].meal_type, 'lunch');
+  assert.equal(res.split_items[1].calories, 0);
+  assert.equal(res.split_items[1].protein_g, 12.6);
 });
 
 test('normalizeMealResult unwraps 1-item array and rejects invalid payloads', () => {

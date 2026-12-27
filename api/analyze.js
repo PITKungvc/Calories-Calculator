@@ -92,6 +92,20 @@ export function normalizeMealResult(parsed, fallbackName = '', fallbackMealType 
         sodium_mg: valid.reduce((s, it) => s + nonNegNum(it.sodium_mg), 0),
         fiber_g: nonNegNum(valid.reduce((s, it) => s + nonNegNum(it.fiber_g, 1), 0), 1),
         items: subItems,
+        split_items: valid.map(it => ({
+          name: String(it.name || 'อาหาร').trim() || 'อาหาร',
+          meal_type: VALID_MEAL_TYPES.includes(it.meal_type) ? it.meal_type : safeFallbackType,
+          portion: String(it.portion || '1 หน่วย').trim(),
+          calories: nonNegNum(it.calories),
+          protein_g: nonNegNum(it.protein_g, 1),
+          carbs_g: nonNegNum(it.carbs_g, 1),
+          fat_g: nonNegNum(it.fat_g, 1),
+          sugar_g: nonNegNum(it.sugar_g, 1),
+          sodium_mg: nonNegNum(it.sodium_mg),
+          fiber_g: nonNegNum(it.fiber_g, 1),
+          is_official: !!it.is_official,
+          source: typeof it.source === 'string' && it.source.trim() ? it.source.trim() : 'ประมาณการโดย AI จากข้อความ'
+        })),
         is_official: false,
         source: 'ประมาณการโดย AI จากข้อความ'
       };
@@ -101,6 +115,24 @@ export function normalizeMealResult(parsed, fallbackName = '', fallbackMealType 
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
     throw new Error('Invalid meal JSON');
   }
+
+  const rawSplit = Array.isArray(obj.split_items) ? obj.split_items.filter(it => it && typeof it === 'object' && !Array.isArray(it)) : [];
+  const normalizedSplit = rawSplit.length >= 2
+    ? rawSplit.map(it => ({
+        name: String(it.name || 'อาหาร').trim() || 'อาหาร',
+        meal_type: VALID_MEAL_TYPES.includes(it.meal_type) ? it.meal_type : safeFallbackType,
+        portion: String(it.portion || '1 หน่วย').trim(),
+        calories: nonNegNum(it.calories),
+        protein_g: nonNegNum(it.protein_g, 1),
+        carbs_g: nonNegNum(it.carbs_g, 1),
+        fat_g: nonNegNum(it.fat_g, 1),
+        sugar_g: nonNegNum(it.sugar_g, 1),
+        sodium_mg: nonNegNum(it.sodium_mg),
+        fiber_g: nonNegNum(it.fiber_g, 1),
+        is_official: !!it.is_official,
+        source: typeof it.source === 'string' && it.source.trim() ? it.source.trim() : 'ประมาณการโดย AI จากข้อความ'
+      }))
+    : [];
 
   return {
     ...obj,
@@ -113,6 +145,7 @@ export function normalizeMealResult(parsed, fallbackName = '', fallbackMealType 
     sugar_g: nonNegNum(obj.sugar_g, 1),
     sodium_mg: nonNegNum(obj.sodium_mg),
     fiber_g: nonNegNum(obj.fiber_g, 1),
+    ...(normalizedSplit.length >= 2 ? { split_items: normalizedSplit } : {}),
     is_official: !!obj.is_official,
     source: typeof obj.source === 'string' && obj.source.trim() ? obj.source.trim() : 'ประมาณการโดย AI'
   };
@@ -222,6 +255,9 @@ ${trimmedText ? `- ความต้องการเพิ่มเติม�
 3. หากเป็นอาหารปรุงสด / อาหารตามสั่ง / สตรีทฟู้ด (เช่น ข้าวกะเพราไก่ไข่ดาว, ข้าวมันไก่, ส้มตำไทย, สเต๊ก):
    - คำนวณปริมาณแคลอรี่ Macro (โปรตีน คาร์บ ไขมัน น้ำตาล โซเดียม) ตามสูตรมาตรฐานอาหารไทย
    - กำหนดค่า is_official: false และระบุ source: "ประมาณการโดย AI จากข้อความ"
+4. หากผู้ใช้ระบุ "อาหารหรือเครื่องดื่มตั้งแต่ 2 อย่างขึ้นไปแยกกันชัดเจน" (เช่น "อกไก่นุ่ม 1 ซอง + ไข่ต้ม 2 ฟอง + กาแฟดำ" หรือ "ข้าวกะเพราไก่ กับ น้ำส้ม"):
+   - ให้ใส่แต่ละรายการลงใน array "split_items" พร้อมค่าแคลอรี่/สารอาหารครบทุกช่องของแต่ละรายการ และใส่ผลรวมไว้ที่ฟิลด์ระดับบนสุด
+   - หากมีเพียง 1 เมนูเดียว ให้เว้น "split_items" เป็น []
 
 ตอบกลับเป็นรูปแบบ JSON เดียวนี้เท่านั้น:
 {
@@ -239,6 +275,7 @@ ${trimmedText ? `- ความต้องการเพิ่มเติม�
     { "name": "ข้าวสวย", "portion": "180g", "calories": 230 },
     { "name": "กะเพราหมูสับ+น้ำมันผัด", "portion": "120g", "calories": 220 }
   ],
+  "split_items": [],
   "is_official": false,
   "source": "ประมาณการโดย AI จากข้อความ"
 }`
@@ -355,8 +392,48 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
 
           parsed = normalizeMealResult(parsed, trimmedText, meal_type);
 
+          // ตรวจสอบกับฐานข้อมูลสินค้าทางการสำหรับแต่ละรายการใน split_items (ถ้ามี)
+          if (Array.isArray(parsed.split_items) && parsed.split_items.length >= 2) {
+            let anySplitMatched = false;
+            parsed.split_items = parsed.split_items.map(it => {
+              const hit = matchOfficialProduct(it.name);
+              if (!hit) return it;
+              anySplitMatched = true;
+              return {
+                ...it,
+                name: hit.name,
+                calories: hit.calories,
+                protein_g: hit.protein_g,
+                carbs_g: hit.carbs_g,
+                fat_g: hit.fat_g,
+                sugar_g: hit.sugar_g !== undefined ? hit.sugar_g : it.sugar_g,
+                sodium_mg: hit.sodium_mg !== undefined ? hit.sodium_mg : it.sodium_mg,
+                portion: hit.portion || it.portion,
+                is_official: true,
+                source: hit.source
+              };
+            });
+            if (anySplitMatched) {
+              parsed.name = parsed.split_items.map(it => it.name).join(' + ');
+              parsed.calories = parsed.split_items.reduce((s, it) => s + nonNegNum(it.calories), 0);
+              parsed.protein_g = nonNegNum(parsed.split_items.reduce((s, it) => s + nonNegNum(it.protein_g, 1), 0), 1);
+              parsed.carbs_g = nonNegNum(parsed.split_items.reduce((s, it) => s + nonNegNum(it.carbs_g, 1), 0), 1);
+              parsed.fat_g = nonNegNum(parsed.split_items.reduce((s, it) => s + nonNegNum(it.fat_g, 1), 0), 1);
+              parsed.sugar_g = nonNegNum(parsed.split_items.reduce((s, it) => s + nonNegNum(it.sugar_g, 1), 0), 1);
+              parsed.sodium_mg = parsed.split_items.reduce((s, it) => s + nonNegNum(it.sodium_mg), 0);
+              parsed.fiber_g = nonNegNum(parsed.split_items.reduce((s, it) => s + nonNegNum(it.fiber_g, 1), 0), 1);
+              parsed.items = parsed.split_items.map(it => ({
+                name: it.name,
+                portion: it.portion,
+                calories: it.calories
+              }));
+            }
+          }
+
           // ตรวจสอบกับฐานข้อมูลสินค้าทางการในระบบเพื่อความแม่นยำ 100%
-          const matchedOfficial = typeof parsed.name === 'string' && parsed.name ? matchOfficialProduct(parsed.name) : null;
+          const matchedOfficial = (!Array.isArray(parsed.split_items) || parsed.split_items.length < 2) && typeof parsed.name === 'string' && parsed.name
+            ? matchOfficialProduct(parsed.name)
+            : null;
           if (matchedOfficial) {
             const scannedSodium = Number(parsed.sodium_mg) || 0;
             const scannedSugar = Number(parsed.sugar_g) || 0;

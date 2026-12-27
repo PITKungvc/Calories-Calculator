@@ -388,6 +388,7 @@
     clearInterval(elapsedInterval);
     saveActive(null);
     renderWorkoutView();
+    if (typeof root.renderHomeDashboard === 'function') root.renderHomeDashboard();
     toast(`จบการฝึก! Volume ${record.totalVolume.toLocaleString()} kg · ${totalSets} เซต${prCount > 0 ? ` · New PR ${prCount} ท่า!` : ''}`);
   }
 
