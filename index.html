@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="PanHoon">
     <meta name="theme-color" content="#0b0c0e">
     <meta name="msapplication-navbutton-color" content="#0b0c0e">
-    <link rel="icon" type="image/png" href="/icon-192.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="/icon-192.png?v=55">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=55">
     <link rel="manifest" href="/manifest.json">
 
     <title>PanHoon (ปั้นหุ่น) - AI โภชนาการและปั้นหุ่น</title>
@@ -416,6 +416,21 @@
             animation: aiBearWavePaw 0.72s ease-in-out 4;
             transform: rotate(6deg) translate(0, 0);
         }
+        .ai-mascot-avatar {
+            transform-origin: 55% 85%;
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ai-peek-fab.is-waving .ai-mascot-avatar,
+        .ai-peek-fab:hover .ai-mascot-avatar {
+            animation: aiMascotWiggle 0.72s ease-in-out 4;
+        }
+        @keyframes aiMascotWiggle {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            55% { transform: rotate(8deg); }
+            80% { transform: rotate(-6deg); }
+            100% { transform: rotate(0deg); }
+        }
         @keyframes aiBearWavePaw {
             0% { transform: rotate(6deg); }
             25% { transform: rotate(-22deg); }
@@ -760,25 +775,8 @@
         <div class="w-full max-w-sm space-y-4">
             <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-3xl p-6 space-y-5 text-center shadow-2xl">
                 <div class="space-y-3">
-                    <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-500/15 border border-brand-500/35 flex items-center justify-center shadow-sm">
-                        <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
-                            <circle cx="16" cy="18" r="8" fill="#84cc16"/>
-                            <circle cx="16" cy="18" r="4" fill="#18181b"/>
-                            <circle cx="48" cy="18" r="8" fill="#84cc16"/>
-                            <circle cx="48" cy="18" r="4" fill="#18181b"/>
-                            <circle cx="32" cy="34" r="20" fill="#a3e635"/>
-                            <path d="M13 27 Q32 22 51 27 L50 32 Q32 27 14 32 Z" fill="#18181b"/>
-                            <rect x="27" y="25" width="10" height="3" rx="1.5" fill="#bef264"/>
-                            <circle cx="24" cy="37" r="3" fill="#09090b"/>
-                            <circle cx="40" cy="37" r="3" fill="#09090b"/>
-                            <circle cx="25" cy="36" r="1" fill="#ffffff"/>
-                            <circle cx="41" cy="36" r="1" fill="#ffffff"/>
-                            <circle cx="18" cy="41" r="2.5" fill="#f43f5e" opacity="0.45"/>
-                            <circle cx="46" cy="41" r="2.5" fill="#f43f5e" opacity="0.45"/>
-                            <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill="#ecfccb"/>
-                            <circle cx="32" cy="41" r="1.8" fill="#09090b"/>
-                            <path d="M29 44.5 Q32 47 35 44.5" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linecap="round"/>
-                        </svg>
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-[#0b0c0e] border border-brand-500/40 overflow-hidden flex items-center justify-center shadow-lg">
+                        <img src="/assets/mascot/panhoon-logo.png" alt="โลโก้ PanHoon ปั้นหุ่น" class="w-full h-full object-cover">
                     </div>
                     <div>
                         <h1 class="text-2xl font-bold tracking-tight text-white">PanHoon <span class="text-brand-500 font-semibold text-lg">ปั้นหุ่น</span></h1>
@@ -1238,7 +1236,7 @@
         <header id="appHeader" class="relative z-40 flex justify-between items-center gap-2 py-2">
             <div class="min-w-0">
                 <h1 onclick="switchTab('home')" class="cursor-pointer text-xl font-semibold text-white flex items-center gap-1.5 whitespace-nowrap">
-                    <span class="text-brand-500 flex items-center justify-center flex-shrink-0"><i class="ph-bold ph-barbell"></i></span>
+                    <img src="/assets/mascot/panhoon-logo.png" alt="" aria-hidden="true" class="w-7 h-7 rounded-lg object-cover border border-brand-500/40 flex-shrink-0">
                     <span>PanHoon</span>
                     <span class="text-[11px] font-medium text-brand-400/90">ปั้นหุ่น</span>
                 </h1>
@@ -1956,23 +1954,8 @@
 
             <!-- Gemini-Style AI Welcome Home (แสดงเมื่อเปิดแชทใหม่/ยังไม่มีข้อความ แชทเก่าเก็บในปุ่มประวัติ ☰) -->
             <div id="chatWelcomeHero" class="hidden flex-1 py-8 px-4 flex flex-col items-center justify-center text-center space-y-5">
-                <div class="w-20 h-20 rounded-3xl bg-zinc-900 border border-brand-500/40 flex items-center justify-center">
-                    <svg viewBox="0 0 64 64" class="w-16 h-16" aria-hidden="true">
-                        <circle cx="16" cy="18" r="8" fill="#84cc16"/>
-                        <circle cx="16" cy="18" r="4" fill="#18181b"/>
-                        <circle cx="48" cy="18" r="8" fill="#84cc16"/>
-                        <circle cx="48" cy="18" r="4" fill="#18181b"/>
-                        <circle cx="32" cy="34" r="20" fill="#a3e635"/>
-                        <path d="M13 27 Q32 22 51 27 L50 32 Q32 27 14 32 Z" fill="#18181b"/>
-                        <rect x="27" y="25" width="10" height="3" rx="1.5" fill="#bef264"/>
-                        <circle cx="24" cy="37" r="3" fill="#09090b"/>
-                        <circle cx="40" cy="37" r="3" fill="#09090b"/>
-                        <circle cx="25" cy="36" r="1" fill="#ffffff"/>
-                        <circle cx="41" cy="36" r="1" fill="#ffffff"/>
-                        <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill="#ecfccb"/>
-                        <circle cx="32" cy="41" r="1.8" fill="#09090b"/>
-                        <path d="M29 44.5 Q32 47 35 44.5" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linecap="round"/>
-                    </svg>
+                <div class="w-20 h-20 rounded-3xl bg-[#0b0c0e] border border-brand-500/40 overflow-hidden flex items-center justify-center">
+                    <img src="/assets/mascot/panhoon-logo.png" alt="PanHoon AI Coach" class="w-full h-full object-cover">
                 </div>
                 <div class="space-y-1">
                     <h2 class="text-lg font-semibold text-white">PanHoon AI Coach</h2>
@@ -2771,43 +2754,10 @@
     <button type="button" id="aiMascotFab" onclick="openAiCoachHome()" aria-label="ถาม AI โค้ชโภชนาการ" title="ถาม AI โค้ชโภชนาการ"
             class="ai-peek-fab group">
         <span id="aiMascotBubble" class="ai-peek-bubble" aria-hidden="true">ถาม AI ได้นะ!</span>
-        <svg viewBox="0 0 74 84" class="w-[58px] h-[66px] block" aria-hidden="true">
-            <!-- Motion wave arcs beside waving paw -->
-            <g class="ai-wave-lines" fill="none" stroke-width="2" stroke-linecap="round">
-                <path d="M9 36 Q6 42 9 48"/>
-                <path d="M4.5 39 Q2.5 42.5 4.5 46"/>
-            </g>
-            <!-- Left ear peeking out -->
-            <circle cx="44" cy="17" r="8.5" fill="#84cc16" stroke="#18181b" stroke-width="1.8"/>
-            <circle cx="44" cy="17.5" r="4.2" fill="#18181b"/>
-            <!-- Head peeking from the right wall -->
-            <circle cx="58" cy="39" r="24" fill="#a3e635" stroke="#18181b" stroke-width="1.8"/>
-            <!-- Sweatband -->
-            <path d="M35 28 Q52 22.5 74 26 L74 32.5 Q52 29 34.5 34.5 Z" fill="#18181b"/>
-            <rect x="46" y="27" width="11" height="3.2" rx="1.6" fill="#bef264" transform="rotate(-6 51 28.5)"/>
-            <!-- Expressive eyes looking left -->
-            <circle cx="44" cy="38" r="3.4" fill="#09090b"/>
-            <circle cx="57.5" cy="38" r="3.4" fill="#09090b"/>
-            <circle cx="42.8" cy="36.8" r="1.2" fill="#ffffff"/>
-            <circle cx="56.3" cy="36.8" r="1.2" fill="#ffffff"/>
-            <!-- Cute blush cheek -->
-            <circle cx="39.5" cy="45" r="3" fill="#f43f5e" opacity="0.5"/>
-            <!-- Snout & cheerful smile -->
-            <ellipse cx="52" cy="46.5" rx="7.6" ry="5.2" fill="#ecfccb"/>
-            <circle cx="50" cy="44.8" r="2" fill="#09090b"/>
-            <path d="M46.5 48.2 Q50.5 51.2 55 48.2" fill="none" stroke="#09090b" stroke-width="1.7" stroke-linecap="round"/>
-            <!-- Animated waving arm & paw -->
-            <g class="ai-wave-paw">
-                <path d="M36 56 Q27 52 20 44" fill="none" stroke="#18181b" stroke-width="11" stroke-linecap="round"/>
-                <path d="M36 56 Q27 52 20 44" fill="none" stroke="#a3e635" stroke-width="7.4" stroke-linecap="round"/>
-                <circle cx="19.5" cy="42.5" r="7" fill="#a3e635" stroke="#18181b" stroke-width="1.8"/>
-                <ellipse cx="19.8" cy="44" rx="2.7" ry="2.2" fill="#ecfccb"/>
-                <circle cx="16.4" cy="40.6" r="1.25" fill="#ecfccb"/>
-                <circle cx="19.4" cy="39.2" r="1.25" fill="#ecfccb"/>
-                <circle cx="22.4" cy="40.4" r="1.25" fill="#ecfccb"/>
-            </g>
-        </svg>
-        <span class="-mt-2 pl-3 pr-4 py-1 rounded-l-full bg-brand-500 text-zinc-950 text-[11px] font-bold leading-none shadow-md tracking-tight whitespace-nowrap">ถาม AI</span>
+        <div class="ai-mascot-avatar w-[56px] h-[56px] mr-1.5 rounded-2xl overflow-hidden border-2 border-brand-500/70 bg-[#0b0c0e] shadow-lg">
+            <img src="/assets/mascot/panhoon-logo.png" alt="" aria-hidden="true" class="w-full h-full object-cover">
+        </div>
+        <span class="-mt-1.5 pl-3 pr-4 py-1 rounded-l-full bg-brand-500 text-zinc-950 text-[11px] font-bold leading-none shadow-md tracking-tight whitespace-nowrap">ถาม AI</span>
     </button>
     <!-- Hidden File Inputs: Camera vs Device Gallery -->
     <input id="cameraInput" type="file" accept="image/*" capture="environment" aria-label="ถ่ายรูปอาหารด้วยกล้อง" class="hidden" onchange="handleFoodScan(event)">
@@ -2835,26 +2785,9 @@
 
             <!-- Layer 1: Ask PanHoon AI Banner -->
             <button type="button" onclick="launchQuickAdd('ai_chat')" class="quick-add-ai-banner relative w-full h-24 rounded-2xl overflow-hidden px-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition">
-                <div class="relative flex-shrink-0 flex items-end h-full pt-2">
-                    <span class="absolute top-3 -left-0.5 px-1.5 py-0.5 rounded-md bg-zinc-950 text-white text-[10px] font-bold leading-none shadow">AI</span>
-                    <svg viewBox="0 0 64 64" class="w-20 h-20 -mb-2" aria-hidden="true">
-                        <circle cx="16" cy="18" r="8" fill="#84cc16" stroke="#18181b" stroke-width="1.6"/>
-                        <circle cx="16" cy="18" r="4" fill="#18181b"/>
-                        <circle cx="48" cy="18" r="8" fill="#84cc16" stroke="#18181b" stroke-width="1.6"/>
-                        <circle cx="48" cy="18" r="4" fill="#18181b"/>
-                        <circle cx="32" cy="34" r="20" fill="#a3e635" stroke="#18181b" stroke-width="1.6"/>
-                        <path d="M13 27 Q32 22 51 27 L50 32 Q32 27 14 32 Z" fill="#18181b"/>
-                        <rect x="27" y="25" width="10" height="3" rx="1.5" fill="#bef264"/>
-                        <circle cx="24" cy="37" r="3" fill="#09090b"/>
-                        <circle cx="40" cy="37" r="3" fill="#09090b"/>
-                        <circle cx="25" cy="36" r="1" fill="#ffffff"/>
-                        <circle cx="41" cy="36" r="1" fill="#ffffff"/>
-                        <circle cx="18" cy="41" r="2.5" fill="#f43f5e" opacity="0.45"/>
-                        <circle cx="46" cy="41" r="2.5" fill="#f43f5e" opacity="0.45"/>
-                        <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill="#ecfccb"/>
-                        <circle cx="32" cy="41" r="1.8" fill="#09090b"/>
-                        <path d="M29 44.5 Q32 47 35 44.5" fill="none" stroke="#09090b" stroke-width="1.6" stroke-linecap="round"/>
-                    </svg>
+                <div class="relative flex-shrink-0 flex items-center h-full">
+                    <span class="absolute top-2 -left-1 z-10 px-1.5 py-0.5 rounded-md bg-zinc-950 text-white text-[10px] font-bold leading-none shadow">AI</span>
+                    <img src="/assets/mascot/panhoon-logo.png" alt="" aria-hidden="true" class="w-16 h-16 rounded-2xl object-cover border border-brand-500/50 bg-[#0b0c0e] shadow-md">
                 </div>
                 <div class="flex-1 flex flex-col items-end sm:items-center justify-center gap-1.5 min-w-0">
                     <div class="quick-add-ai-title text-base font-bold text-white tracking-tight flex items-center gap-1">
