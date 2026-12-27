@@ -8255,8 +8255,9 @@ ${lines.join('\n')}
 
             closeMealBuilderModal();
             const loadingModal = document.getElementById('loadingModal');
-            loadingModal.classList.remove('hidden');
-            loadingModal.querySelector('.font-medium').innerText = 'AI กำลังวิเคราะห์อาหารจากข้อความ...';
+            const loadingLabel = loadingModal?.querySelector('.font-medium');
+            if (loadingModal) loadingModal.classList.remove('hidden');
+            if (loadingLabel) loadingLabel.innerText = 'AI กำลังวิเคราะห์อาหารจากข้อความ…';
 
             try {
                 const res = await apiFetch('/api/analyze', {
@@ -8277,18 +8278,28 @@ ${lines.join('\n')}
                     const textErr = await res.text().catch(() => '');
                     throw new Error(textErr || `Server HTTP ${res.status}`);
                 }
+                if (res.status === 401) {
+                    if (loadingModal) loadingModal.classList.add('hidden');
+                    if (loadingLabel) loadingLabel.innerText = 'กำลังวิเคราะห์อาหาร…';
+                    showLoginScreen(data?.error || 'การเข้าสู่ระบบหมดอายุ กรุณาเข้าใหม่');
+                    return;
+                }
                 if (!res.ok) {
                     throw new Error(data?.error || `Server HTTP ${res.status}`);
                 }
 
-                loadingModal.classList.add('hidden');
-                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร…';
+                if (loadingModal) loadingModal.classList.add('hidden');
+                if (loadingLabel) loadingLabel.innerText = 'กำลังวิเคราะห์อาหาร…';
+
+                // รีเซ็ตสถานะแก้ไขเดิม กันบันทึกทับมื้อที่เคยเปิดแก้ไขไว้ก่อนหน้า
+                currentEditingMealId = null;
 
                 // นำเข้าสู่หน้าต่าง Review เพื่อตรวจสอบและยืนยัน
                 document.getElementById('editMealDate').value = getPendingMealDate();
                 document.getElementById('editMealTime').value = getLocalTimeString();
                 document.getElementById('editName').value = data.name || text;
                 document.getElementById('editMealType').value = data.meal_type || builderMealType;
+                updateReviewMealTargetHint();
                 document.getElementById('editCal').value = Number(data.calories) || 0;
                 document.getElementById('editP').value = Number(data.protein_g) || 0;
                 document.getElementById('editC').value = Number(data.carbs_g) || 0;
@@ -8320,9 +8331,11 @@ ${lines.join('\n')}
                 document.getElementById('reviewModal').classList.remove('hidden');
                 document.getElementById('builderTextInput').value = '';
             } catch (err) {
-                loadingModal.classList.add('hidden');
-                loadingModal.querySelector('.font-medium').innerText = 'กำลังวิเคราะห์อาหาร…';
-                showToast('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message, [], 4000);
+                if (loadingModal) loadingModal.classList.add('hidden');
+                if (loadingLabel) loadingLabel.innerText = 'กำลังวิเคราะห์อาหาร…';
+                showToast('เกิดข้อผิดพลาดในการวิเคราะห์: ' + err.message, [
+                    { label: 'ลองใหม่', run: () => { openMealBuilderModal(builderMealType, getPendingMealDate()); switchBuilderMode('text'); } }
+                ], 6000);
             }
         }
 

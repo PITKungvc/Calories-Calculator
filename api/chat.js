@@ -167,7 +167,7 @@ ${mealSummaryText}
           continue;
         }
 
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const reply = (data.candidates?.[0]?.content?.parts || []).filter(p => !p?.thought).map(p => p?.text || '').join('');
         if (reply) {
           return res.status(200).json({ reply: reply.trim() });
         }

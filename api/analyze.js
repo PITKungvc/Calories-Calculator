@@ -7,6 +7,117 @@ export const config = {
   maxDuration: 30
 };
 
+const VALID_MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'];
+const nonNegNum = (v, decimals = 0) => {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return decimals > 0 ? Math.round(n * Math.pow(10, decimals)) / Math.pow(10, decimals) : Math.round(n);
+};
+
+// ข้ามส่วนที่เป็น chain-of-thought ของโมเดล Gemini 3/4 เพื่อดึงเฉพาะ JSON คำตอบจริง
+export function extractGeminiText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter(p => !p?.thought && typeof p?.text === 'string')
+    .map(p => p.text)
+    .join('')
+    .trim();
+}
+
+// แปลงข้อความเป็น JSON โดยรองรับ markdown code fence และข้อความเกริ่นนำ/ปิดท้าย
+export function parseAnalyzeJson(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    throw new Error('Empty AI response');
+  }
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    const objStart = cleaned.indexOf('{');
+    const arrStart = cleaned.indexOf('[');
+    let start = -1;
+    let end = -1;
+    if (objStart !== -1 && (arrStart === -1 || objStart < arrStart)) {
+      start = objStart;
+      end = cleaned.lastIndexOf('}');
+    } else if (arrStart !== -1) {
+      start = arrStart;
+      end = cleaned.lastIndexOf(']');
+    }
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Invalid JSON from AI response');
+  }
+}
+
+// รวมผลลัพธ์กรณี AI ส่งมาเป็น array และบังคับให้ค่าที่จำเป็นถูกต้องเสมอ
+export function normalizeMealResult(parsed, fallbackName = '', fallbackMealType = 'lunch') {
+  const safeFallbackType = VALID_MEAL_TYPES.includes(fallbackMealType) ? fallbackMealType : 'lunch';
+  let obj = parsed;
+
+  if (Array.isArray(parsed)) {
+    const valid = parsed.filter(item => item && typeof item === 'object' && !Array.isArray(item));
+    if (valid.length === 0) throw new Error('Empty meal array');
+    if (valid.length === 1) {
+      obj = valid[0];
+    } else {
+      const names = valid.map(it => String(it.name || '').trim()).filter(Boolean);
+      const subItems = [];
+      for (const it of valid) {
+        if (Array.isArray(it.items) && it.items.length > 0) {
+          subItems.push(...it.items);
+        } else if (it.name) {
+          subItems.push({
+            name: String(it.name).trim(),
+            portion: String(it.portion || '1 หน่วย').trim(),
+            calories: nonNegNum(it.calories)
+          });
+        }
+      }
+      obj = {
+        name: names.join(' + ') || fallbackName || 'อาหาร',
+        meal_type: VALID_MEAL_TYPES.includes(valid[0].meal_type) ? valid[0].meal_type : safeFallbackType,
+        portion: `${valid.length} รายการ`,
+        calories: valid.reduce((s, it) => s + nonNegNum(it.calories), 0),
+        protein_g: nonNegNum(valid.reduce((s, it) => s + nonNegNum(it.protein_g, 1), 0), 1),
+        carbs_g: nonNegNum(valid.reduce((s, it) => s + nonNegNum(it.carbs_g, 1), 0), 1),
+        fat_g: nonNegNum(valid.reduce((s, it) => s + nonNegNum(it.fat_g, 1), 0), 1),
+        sugar_g: nonNegNum(valid.reduce((s, it) => s + nonNegNum(it.sugar_g, 1), 0), 1),
+        sodium_mg: valid.reduce((s, it) => s + nonNegNum(it.sodium_mg), 0),
+        fiber_g: nonNegNum(valid.reduce((s, it) => s + nonNegNum(it.fiber_g, 1), 0), 1),
+        items: subItems,
+        is_official: false,
+        source: 'ประมาณการโดย AI จากข้อความ'
+      };
+    }
+  }
+
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    throw new Error('Invalid meal JSON');
+  }
+
+  return {
+    ...obj,
+    name: String(obj.name || fallbackName || 'อาหาร').trim() || 'อาหาร',
+    meal_type: VALID_MEAL_TYPES.includes(obj.meal_type) ? obj.meal_type : safeFallbackType,
+    calories: nonNegNum(obj.calories),
+    protein_g: nonNegNum(obj.protein_g, 1),
+    carbs_g: nonNegNum(obj.carbs_g, 1),
+    fat_g: nonNegNum(obj.fat_g, 1),
+    sugar_g: nonNegNum(obj.sugar_g, 1),
+    sodium_mg: nonNegNum(obj.sodium_mg),
+    fiber_g: nonNegNum(obj.fiber_g, 1),
+    is_official: !!obj.is_official,
+    source: typeof obj.source === 'string' && obj.source.trim() ? obj.source.trim() : 'ประมาณการโดย AI'
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -25,14 +136,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model = 'gemini-4-hydrogen', text = '', meal_type = 'lunch', mode = 'food', remaining = null } = req.body;
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const { model = 'gemini-4-hydrogen', text = '', meal_type = 'lunch', mode = 'food', remaining = null } = body;
 
     // รองรับทั้งภาพเดี่ยว (image, mimeType), หลายภาพต่อสินค้า (images) และโหมดข้อความ (text)
     let inputImages = [];
-    if (Array.isArray(req.body.images) && req.body.images.length > 0) {
-      inputImages = req.body.images;
-    } else if (req.body.image) {
-      inputImages = [{ data: req.body.image, mimeType: req.body.mimeType || 'image/jpeg' }];
+    if (Array.isArray(body.images) && body.images.length > 0) {
+      inputImages = body.images;
+    } else if (body.image) {
+      inputImages = [{ data: body.image, mimeType: body.mimeType || 'image/jpeg' }];
     }
 
     // ทำความสะอาดและตรวจสอบข้อมูล base64 ของรูปภาพป้องกัน undefined
@@ -207,16 +319,18 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
 
         clearTimeout(timeoutId);
 
-        const data = await response.json();
+        const rawResp = await response.text();
+        let data = {};
+        try { data = JSON.parse(rawResp); } catch {}
         if (!response.ok) {
           lastError = data.error?.message || `HTTP ${response.status}`;
           console.warn(`[Gemini API] ${currentModel} error (${response.status}): ${lastError}. Trying fallback model...`);
           continue;
         }
 
-        const textContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const textContent = extractGeminiText(data);
         if (textContent) {
-          let parsed = JSON.parse(textContent);
+          let parsed = parseAnalyzeJson(textContent);
 
           if (isMenuScan) {
             const recs = Array.isArray(parsed.recommendations) ? parsed.recommendations.slice(0, 3) : [];
@@ -239,8 +353,10 @@ ${trimmedText ? `หมายเหตุ/รายละเอียดเพ�
             });
           }
 
+          parsed = normalizeMealResult(parsed, trimmedText, meal_type);
+
           // ตรวจสอบกับฐานข้อมูลสินค้าทางการในระบบเพื่อความแม่นยำ 100%
-          const matchedOfficial = matchOfficialProduct(parsed.name);
+          const matchedOfficial = typeof parsed.name === 'string' && parsed.name ? matchOfficialProduct(parsed.name) : null;
           if (matchedOfficial) {
             const scannedSodium = Number(parsed.sodium_mg) || 0;
             const scannedSugar = Number(parsed.sugar_g) || 0;
