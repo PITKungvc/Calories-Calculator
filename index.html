@@ -482,11 +482,15 @@
             border-color: #cbd5e1 !important;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
         }
+        html.theme-light .profile-hero-glow {
+            opacity: 0.35;
+        }
         @media (prefers-reduced-motion: reduce) {
             .ai-peek-fab,
             .ai-wave-paw,
             .ai-wave-lines,
-            .ai-peek-bubble {
+            .ai-peek-bubble,
+            .profile-switch-btn i {
                 transition: none !important;
                 animation: none !important;
                 transform: none !important;
@@ -2123,10 +2127,68 @@
         <div id="viewProfile" class="tab-view hidden space-y-4">
             <!-- Hub View: แสดงเมื่อกดแท็บ "บัญชี" ด้านล่าง -->
             <div id="settingsHubView" class="space-y-3">
-                <div class="px-1">
-                    <h2 class="text-base font-semibold text-white">บัญชี & ตั้งค่า</h2>
-                    <p class="text-[11px] text-slate-400">จัดการโปรไฟล์ เป้าหมาย ธีม และการตั้งค่าทั้งหมด</p>
-                </div>
+                <!-- Profile Hero Card -->
+                <section id="profileHeroCard" aria-labelledby="profileHeroName" class="relative overflow-hidden rounded-3xl bg-zinc-900/90 border border-zinc-800/80 p-5 space-y-4">
+                    <div aria-hidden="true" class="profile-hero-glow pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-brand-500/15 blur-2xl"></div>
+                    <!-- Top-right Circular Two-Arrow Account Switch Button -->
+                    <button type="button" id="profileSwitchAccountBtn" onclick="switchGoogleAccount()" aria-label="สลับบัญชี Google" title="สลับบัญชี Google"
+                            class="profile-switch-btn group absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-zinc-950/90 border border-zinc-800 hover:border-brand-500/50 text-brand-400 flex items-center justify-center active:scale-95 transition">
+                        <i class="ph-bold ph-arrows-clockwise text-lg transition-transform duration-300 group-hover:rotate-180" aria-hidden="true"></i>
+                    </button>
+
+                    <!-- Identity Row -->
+                    <div class="relative flex items-center gap-3.5 pr-12">
+                        <div class="w-16 h-16 rounded-full ring-2 ring-brand-500/40 bg-brand-500/15 overflow-hidden flex items-center justify-center flex-shrink-0">
+                            <img id="profileHeroAvatarImg" alt="รูปโปรไฟล์" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('profileHeroAvatarFallback')?.classList.remove('hidden');">
+                            <span id="profileHeroAvatarFallback" class="text-xl font-bold text-brand-400 select-none"><i class="ph-bold ph-user" aria-hidden="true"></i></span>
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <h2 id="profileHeroName" class="text-base font-bold text-white leading-tight truncate">บัญชีผู้ใช้</h2>
+                            <div id="accountEmail" class="text-xs text-slate-400 truncate">ยังไม่ได้เข้าสู่ระบบ</div>
+                            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                                <span id="profileHeroRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-semibold">สมาชิก PanHoon</span>
+                                <span id="profileHeroSyncBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>ซิงค์คลาวด์</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3-Column Live Profile Snapshot Strip -->
+                    <button type="button" onclick="openSettingsSection('health')" class="relative w-full grid grid-cols-3 gap-2 text-center active:scale-[0.99] transition">
+                        <div class="p-2.5 rounded-xl bg-zinc-950/75 border border-zinc-800/75 hover:border-brand-500/40 transition">
+                            <div class="text-[10px] text-slate-400">เป้าแคล/วัน</div>
+                            <div id="profileHeroGoalVal" class="text-sm font-semibold text-brand-400 mt-0.5 tabular-nums">2,000</div>
+                            <div class="text-[10px] text-slate-500">kcal</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-zinc-950/75 border border-zinc-800/75 hover:border-brand-500/40 transition">
+                            <div class="text-[10px] text-slate-400">น้ำหนัก</div>
+                            <div id="profileHeroWeightVal" class="text-sm font-semibold text-white mt-0.5 tabular-nums">--</div>
+                            <div id="profileHeroTargetWeightVal" class="text-[10px] text-slate-500 tabular-nums truncate">เป้า -- กก.</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-zinc-950/75 border border-zinc-800/75 hover:border-brand-500/40 transition">
+                            <div class="text-[10px] text-slate-400">ต่อเนื่อง</div>
+                            <div id="profileHeroStreakVal" class="text-sm font-semibold text-amber-400 mt-0.5 tabular-nums">0 วัน</div>
+                            <div id="profileHeroLevelVal" class="text-[10px] text-slate-500">Lv.1</div>
+                        </div>
+                    </button>
+
+                    <!-- Auth Footer Row -->
+                    <div class="relative pt-0.5">
+                        <button type="button" id="accountSignIn" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="ph-bold ph-google-logo text-sm" aria-hidden="true"></i>
+                            <span>เข้าสู่ระบบด้วย Google</span>
+                        </button>
+                        <div id="profileSignedInActions" class="hidden flex items-center gap-2">
+                            <button type="button" onclick="openSettingsSection('health')" class="flex-1 py-2 px-3 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-brand-500/40 text-slate-200 hover:text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="ph-bold ph-pencil-simple text-brand-400" aria-hidden="true"></i>
+                                <span>แก้ไขโปรไฟล์สุขภาพ</span>
+                            </button>
+                            <button type="button" id="accountSignOut" onclick="signOutAndWipe()" class="py-2 px-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-400 text-xs font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="ph-bold ph-sign-out text-sm" aria-hidden="true"></i>
+                                <span>ออก</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
 
                 <!-- Animated Day/Night Theme Switcher -->
                 <div class="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 flex items-center justify-between gap-2.5">
@@ -2153,17 +2215,6 @@
 
                 <!-- Main Settings Menu Card -->
                 <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800/80 p-2 space-y-1">
-                    <button type="button" data-settings-item="account" onclick="openSettingsSection('account')" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-slate-300 text-base flex-shrink-0"><i class="ph-bold ph-user-circle"></i></span>
-                            <div class="min-w-0">
-                                <div class="text-xs font-semibold text-white">บัญชีผู้ใช้</div>
-                                <div id="accountEmailPreview" class="text-[11px] text-slate-400 truncate">จัดการการเข้าสู่ระบบ</div>
-                            </div>
-                        </div>
-                        <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
-                    </button>
-
                     <button type="button" id="adminMenuBtn" hidden data-settings-item="admin" onclick="openSettingsSection('admin')" class="hidden settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-slate-300 text-base flex-shrink-0"><i class="ph-bold ph-shield-check"></i></span>
@@ -2233,18 +2284,6 @@
                         <i class="ph-bold ph-caret-right text-slate-500 text-xs flex-shrink-0" aria-hidden="true"></i>
                     </button>
 
-                    <hr aria-hidden="true" class="border-zinc-800/80 my-1">
-
-                    <button type="button" onclick="switchGoogleAccount()" class="settings-menu-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-zinc-800/70 text-left transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-slate-300 text-base flex-shrink-0"><i class="ph-bold ph-arrows-left-right"></i></span>
-                            <div class="min-w-0">
-                                <div class="text-xs font-semibold text-white">สลับบัญชี Google</div>
-                                <div class="text-[11px] text-slate-400 truncate">ซิงค์ข้อมูลก่อนแล้วเลือกบัญชีใหม่</div>
-                            </div>
-                        </div>
-                        <i class="ph-bold ph-google-logo text-slate-400 text-sm flex-shrink-0" aria-hidden="true"></i>
-                    </button>
                 </div>
             </div>
 
@@ -2257,31 +2296,6 @@
                 <h2 id="settingsPageTitle" class="text-sm font-semibold text-white truncate">ตั้งค่า</h2>
                 <span class="w-16"></span>
             </div>
-
-            <!-- 1. บัญชีผู้ใช้ -->
-            <section data-settings-page="account" class="hidden space-y-4">
-                <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
-                    <span class="text-xs font-medium text-slate-400">บัญชีผู้ใช้ที่เชื่อมต่อ</span>
-                    <div id="accountEmail" class="text-sm text-white break-all"></div>
-                    <button type="button" id="accountSignIn" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-medium">เข้าสู่ระบบด้วย Google</button>
-                    <button type="button" id="accountSwitchBtn" onclick="switchGoogleAccount()" class="w-full py-2.5 px-4 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
-                        <i class="ph-bold ph-arrows-left-right text-sm"></i>
-                        <span>สลับ / เพิ่มบัญชี Google อื่น</span>
-                    </button>
-                    <button type="button" id="accountSignOut" onclick="signOutAndWipe()" class="hidden w-full py-2.5 rounded-xl border border-zinc-800 text-slate-300 text-xs">ออกจากระบบ</button>
-                </div>
-
-                <!-- บัญชีที่เคยใช้บนเครื่องนี้ (เก็บเฉพาะในเครื่อง ไม่ซิงค์ขึ้น cloud) -->
-                <div id="deviceAccountsCard" class="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-3">
-                    <div class="space-y-0.5">
-                        <h3 class="text-xs font-semibold text-white">บัญชีที่เคยใช้บนเครื่องนี้</h3>
-                        <p class="text-[11px] text-slate-500">จำเฉพาะในเครื่องนี้เท่านั้น ไม่ผูกกับ IP และไม่ซิงค์ข้ามเครื่อง</p>
-                    </div>
-                    <div id="deviceAccountsList" class="space-y-2">
-                        <div class="text-xs text-slate-500">ยังไม่มีประวัติบัญชีบนเครื่องนี้</div>
-                    </div>
-                </div>
-            </section>
 
             <!-- 2. จัดการสิทธิ์ผู้ใช้ (Admin - เฉพาะเจ้าของแอปเท่านั้น) -->
             <section id="adminUsersCard" data-settings-page="admin" hidden aria-labelledby="adminUsersHeading" class="hidden bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-5 space-y-4">
@@ -3708,83 +3722,6 @@
             await signInWithGoogle(targetEmail);
         }
 
-        function forgetDeviceAccount(email) {
-            if (!window.PanHoonAccountSwitcher) return;
-            window.PanHoonAccountSwitcher.removeDeviceAccount(localStorage, email);
-            renderDeviceAccounts();
-        }
-
-        function renderDeviceAccounts() {
-            const listEl = document.getElementById('deviceAccountsList');
-            const api = window.PanHoonAccountSwitcher;
-            if (!listEl || !api) return;
-
-            const activeEmail = String(currentUser()?.email || '').trim().toLowerCase();
-            const accounts = api.readDeviceAccounts(localStorage);
-
-            if (!accounts.length) {
-                const empty = document.createElement('div');
-                empty.className = 'text-xs text-slate-500';
-                empty.textContent = 'ยังไม่มีประวัติบัญชีบนเครื่องนี้';
-                listEl.replaceChildren(empty);
-                return;
-            }
-
-            const rows = accounts.map(acc => {
-                const isCurrent = !!activeEmail && acc.email === activeEmail;
-                const row = document.createElement('div');
-                row.className = isCurrent
-                    ? 'flex items-center justify-between gap-2.5 p-3 rounded-xl bg-brand-500/10 border border-brand-500/30'
-                    : 'flex items-center justify-between gap-2.5 p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/80';
-
-                const info = document.createElement('div');
-                info.className = 'min-w-0 flex-1 space-y-0.5';
-
-                const title = document.createElement('div');
-                title.className = 'text-xs font-medium text-white truncate';
-                title.textContent = acc.name || acc.email;
-                info.appendChild(title);
-
-                if (acc.name) {
-                    const sub = document.createElement('div');
-                    sub.className = 'text-[11px] text-slate-400 truncate';
-                    sub.textContent = acc.email;
-                    info.appendChild(sub);
-                }
-
-                const actions = document.createElement('div');
-                actions.className = 'flex items-center gap-1.5 flex-shrink-0';
-
-                if (isCurrent) {
-                    const badge = document.createElement('span');
-                    badge.className = 'px-2 py-1 rounded-lg bg-brand-500/20 text-brand-400 text-[11px] font-semibold';
-                    badge.textContent = 'กำลังใช้งาน';
-                    actions.appendChild(badge);
-                } else {
-                    const switchBtn = document.createElement('button');
-                    switchBtn.type = 'button';
-                    switchBtn.className = 'px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-zinc-950 font-semibold text-xs active:scale-95 transition';
-                    switchBtn.textContent = 'สลับ';
-                    switchBtn.addEventListener('click', () => switchGoogleAccount(acc.email));
-
-                    const removeBtn = document.createElement('button');
-                    removeBtn.type = 'button';
-                    removeBtn.className = 'w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-rose-400 flex items-center justify-center active:scale-95 transition';
-                    removeBtn.setAttribute('aria-label', `ลบ ${acc.email} ออกจากเครื่องนี้`);
-                    removeBtn.title = 'ลบออกจากเครื่องนี้';
-                    removeBtn.textContent = '×';
-                    removeBtn.addEventListener('click', () => forgetDeviceAccount(acc.email));
-
-                    actions.append(switchBtn, removeBtn);
-                }
-
-                row.append(info, actions);
-                return row;
-            });
-
-            listEl.replaceChildren(...rows);
-        }
-
         function useAccessToken() {
             const value = (prompt('วาง Access Token (สำหรับเจ้าของแอป)') || '').trim();
             if (!value) return;
@@ -4110,27 +4047,87 @@
             }
         }
 
+        function renderProfileHeroStats() {
+            const goalEl = document.getElementById('profileHeroGoalVal');
+            if (goalEl) goalEl.textContent = (Number(config.goal) || 2000).toLocaleString();
+
+            const prof = typeof loadProfileSafe === 'function' ? loadProfileSafe() : {};
+            const weights = typeof loadWeights === 'function' ? loadWeights() : [];
+            const latestW = weights.length > 0 ? Number(weights[weights.length - 1].kg) : (Number(prof.weight) || 0);
+            const targetW = Number(prof.targetWeight) || 0;
+            const wEl = document.getElementById('profileHeroWeightVal');
+            if (wEl) wEl.textContent = latestW > 0 ? `${latestW} กก.` : '--';
+            const twEl = document.getElementById('profileHeroTargetWeightVal');
+            if (twEl) twEl.textContent = targetW > 0 ? `เป้า ${targetW} กก.` : 'แตะตั้งเป้า';
+
+            if (typeof calculateStreakStats === 'function') {
+                const stats = calculateStreakStats();
+                const sEl = document.getElementById('profileHeroStreakVal');
+                if (sEl) sEl.textContent = `${stats.currentStreak} วัน`;
+                const lvEl = document.getElementById('profileHeroLevelVal');
+                if (lvEl) lvEl.textContent = `Lv.${stats.level}`;
+            }
+        }
+
         function renderAccount() {
             const tag = localStorage.getItem(DATA_OWNER_KEY);
             const guest = !!tag && tag !== 'owner';
             const owner = isOwnerAccount();
             const user = currentUser();
-            const accountLabel = user ? user.email : (config.accessToken ? 'ใช้ Access Token' : 'ยังไม่ได้เข้าสู่ระบบ');
-            if (user?.email && window.PanHoonAccountSwitcher) {
-                const name = user.user_metadata?.full_name || user.user_metadata?.name || '';
-                window.PanHoonAccountSwitcher.rememberDeviceAccount(localStorage, { email: user.email, name });
-            }
-            if (user || config.accessToken) {
+            const signedIn = !!(user || config.accessToken);
+            const displayName = user?.user_metadata?.full_name
+                || user?.user_metadata?.name
+                || (user?.email ? user.email.split('@')[0] : (config.accessToken ? 'เจ้าของแอป' : 'ยังไม่ได้เข้าสู่ระบบ'));
+            const emailSub = user?.email || (config.accessToken ? 'เชื่อมต่อด้วย Access Token' : 'เข้าสู่ระบบเพื่อซิงค์ข้อมูลข้ามเครื่อง');
+            const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '';
+
+            if (signedIn) {
                 document.getElementById('loginScreen')?.classList.add('hidden');
                 maybePlayAiMascotWave();
             }
+
+            const heroNameEl = document.getElementById('profileHeroName');
+            if (heroNameEl) heroNameEl.textContent = displayName;
             const accountEmailEl = document.getElementById('accountEmail');
-            if (accountEmailEl) accountEmailEl.textContent = accountLabel;
-            const previewEl = document.getElementById('accountEmailPreview');
-            if (previewEl) previewEl.textContent = accountLabel;
-            document.getElementById('accountSignIn')?.classList.toggle('hidden', !!user);
-            document.getElementById('accountSignOut')?.classList.toggle('hidden', !user);
-            renderDeviceAccounts();
+            if (accountEmailEl) accountEmailEl.textContent = emailSub;
+
+            const avatarImg = document.getElementById('profileHeroAvatarImg');
+            const avatarFallback = document.getElementById('profileHeroAvatarFallback');
+            if (avatarImg && avatarFallback) {
+                if (avatarUrl) {
+                    avatarImg.src = avatarUrl;
+                    avatarImg.classList.remove('hidden');
+                    avatarFallback.classList.add('hidden');
+                } else {
+                    avatarImg.removeAttribute('src');
+                    avatarImg.classList.add('hidden');
+                    avatarFallback.classList.remove('hidden');
+                    if (signedIn) {
+                        avatarFallback.textContent = displayName.trim().charAt(0).toUpperCase();
+                    } else {
+                        avatarFallback.innerHTML = '<i class="ph-bold ph-user" aria-hidden="true"></i>';
+                    }
+                }
+            }
+
+            const roleBadge = document.getElementById('profileHeroRoleBadge');
+            if (roleBadge) {
+                if (owner) {
+                    roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/35 text-brand-400 text-[10px] font-semibold';
+                    roleBadge.innerHTML = '<i class="ph-bold ph-shield-check" aria-hidden="true"></i><span>ผู้ดูแลระบบ</span>';
+                } else if (signedIn) {
+                    roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-semibold';
+                    roleBadge.textContent = 'สมาชิก PanHoon';
+                } else {
+                    roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-slate-400 text-[10px] font-medium';
+                    roleBadge.textContent = 'ยังไม่เข้าสู่ระบบ';
+                }
+            }
+            document.getElementById('profileHeroSyncBadge')?.classList.toggle('hidden', !signedIn);
+            document.getElementById('accountSignIn')?.classList.toggle('hidden', signedIn);
+            document.getElementById('profileSignedInActions')?.classList.toggle('hidden', !signedIn);
+            renderProfileHeroStats();
+
             const widgetMenuBtn = document.getElementById('widgetMenuBtn');
             if (widgetMenuBtn) {
                 widgetMenuBtn.classList.toggle('hidden', guest);
@@ -4149,7 +4146,7 @@
                 }
                 updateAdminPendingBadges(0);
                 if (currentActiveTab === 'profile' && currentSettingsSection === 'admin') {
-                    openSettingsSection('account');
+                    showSettingsHub();
                 }
             }
             updateWorkoutHeaderBtn(currentActiveTab === 'workout');
@@ -4208,11 +4205,10 @@
         let currentActiveTab = 'home';
         let lastNonWorkoutTab = 'home';
         let lastNonProfileTab = 'home';
-        let currentSettingsSection = 'account';
+        let currentSettingsSection = null;
         let settingsClosing = false;
 
         const SETTINGS_SECTION_TITLES = {
-            account: 'บัญชีผู้ใช้',
             admin: 'จัดการสิทธิ์ผู้ใช้ (Admin)',
             health: 'เป้าหมายสุขภาพ & TDEE',
             app: 'ตั้งค่าแอป & เป้าหมาย',
@@ -4285,10 +4281,11 @@
         }
 
         function renderSettingsSection(sectionKey) {
-            if (!sectionKey) { showSettingsHub(); return; }
-            const safeKey = (sectionKey === 'admin' && !isOwnerAccount())
-                ? 'account'
-                : (SETTINGS_SECTION_TITLES[sectionKey] ? sectionKey : 'account');
+            if (!sectionKey || (sectionKey === 'admin' && !isOwnerAccount()) || !SETTINGS_SECTION_TITLES[sectionKey]) {
+                showSettingsHub();
+                return;
+            }
+            const safeKey = sectionKey;
             currentSettingsSection = safeKey;
 
             const hub = document.getElementById('settingsHubView');
@@ -4468,6 +4465,7 @@
                 activateTabBtn('insights', 'ph-chart-pie-slice');
                 renderInsightsView();
             } else if (tabName === 'profile') {
+                renderProfileHeroStats();
                 if (currentSettingsSection) renderSettingsSection(currentSettingsSection);
                 else showSettingsHub();
                 profileEl.classList.remove('hidden');
@@ -5544,6 +5542,7 @@
             // อัปเดตบล็อกน้ำหนัก กราฟ รอบเอว และรูปพัฒนาการ 3 มุมบนหน้าหลัก
             try { renderWeightCard(); } catch (e) { console.warn('home weight card', e); }
             try { renderBodyProgressCard(); } catch (e) { console.warn('home body progress', e); }
+            try { renderProfileHeroStats(); } catch (e) { console.warn('profile hero stats', e); }
         }
 
         function renderWorkoutNutritionCard(todayTotals) {
