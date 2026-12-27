@@ -34,6 +34,7 @@
     <script src="/js/sync-merge.js"></script>
     <script src="/js/workout-nutrition.js"></script>
     <script src="/js/body-progress.js"></script>
+    <script src="/js/food-camera.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -521,6 +522,97 @@
             background-color: #f8faf8 !important;
             border-color: #e2e8f0 !important;
         }
+        /* Full-Screen Food Scanner Camera: locked dark in both Dark & Light mode */
+        #foodCameraModal {
+            color-scheme: dark;
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+        html.theme-light #foodCameraModal .text-white { color: #ffffff !important; }
+        html.theme-light #foodCameraModal .text-white\/80 { color: rgba(255, 255, 255, 0.8) !important; }
+        html.theme-light #foodCameraModal .text-slate-300 { color: #cbd5e1 !important; }
+        html.theme-light #foodCameraModal .text-brand-300 { color: #bef264 !important; }
+        #foodCameraModal .cam-glass-btn {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        html.theme-light #foodCameraModal .cam-glass-btn {
+            background-color: rgba(255, 255, 255, 0.16) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
+        }
+        #foodCameraModal .cam-select {
+            background-color: rgba(24, 24, 27, 0.78) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.24) !important;
+        }
+        #foodCameraModal .cam-flash-on {
+            background-color: #facc15 !important;
+            color: #09090b !important;
+            border-color: #fde047 !important;
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+        }
+        html.theme-light #foodCameraModal .cam-flash-on {
+            background-color: #facc15 !important;
+            color: #09090b !important;
+            border-color: #fde047 !important;
+        }
+        #foodCameraModal .cam-zoom-pill {
+            color: rgba(255, 255, 255, 0.82) !important;
+        }
+        #foodCameraModal .cam-zoom-pill-active {
+            background-color: #a3e635 !important;
+            color: #09090b !important;
+            font-weight: 700;
+        }
+        #foodCameraModal .cam-fallback-card {
+            background-color: rgba(24, 24, 27, 0.92) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            color: #ffffff !important;
+        }
+        html.theme-light #foodCameraModal .cam-fallback-card {
+            background-color: rgba(24, 24, 27, 0.92) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            color: #ffffff !important;
+        }
+        #foodCameraZoomSlider {
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+            height: 22px;
+            cursor: pointer;
+        }
+        #foodCameraZoomSlider::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.28);
+        }
+        #foodCameraZoomSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            margin-top: -6px;
+            border-radius: 999px;
+            background: #a3e635;
+            border: 2px solid #09090b;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
+        #foodCameraZoomSlider::-moz-range-track {
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.28);
+        }
+        #foodCameraZoomSlider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #a3e635;
+            border: 2px solid #09090b;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        }
         @media (prefers-reduced-motion: reduce) {
             .ai-peek-fab,
             .ai-wave-paw,
@@ -530,6 +622,11 @@
                 transition: none !important;
                 animation: none !important;
                 transform: none !important;
+            }
+            #foodCameraShutterFx,
+            #foodCameraVideo {
+                transition: none !important;
+                animation: none !important;
             }
             .ai-peek-fab.is-waving .ai-peek-bubble { opacity: 1; }
         }
@@ -2779,6 +2876,121 @@
         </div>
     </div>
 
+    <!-- Full-Screen Live Food Scanner Camera Modal -->
+    <div id="foodCameraModal" role="dialog" aria-modal="true" aria-label="กล้องสแกนอาหาร" data-no-swipe class="hidden fixed inset-0 z-[55] h-[100dvh] bg-black flex flex-col overflow-hidden overscroll-contain select-none">
+        <!-- Live Camera Viewfinder -->
+        <div id="foodCameraViewport" class="relative flex-1 w-full overflow-hidden bg-black touch-none">
+            <video id="foodCameraVideo" autoplay playsinline muted class="w-full h-full object-cover origin-center"></video>
+            <div id="foodCameraShutterFx" aria-hidden="true" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-150"></div>
+
+            <!-- Subtle 4-Corner Framing Reticle -->
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center p-10">
+                <div class="relative w-full max-w-[280px] aspect-square">
+                    <span class="absolute top-0 left-0 w-9 h-9 border-t-[3px] border-l-[3px] border-white/80 rounded-tl-2xl"></span>
+                    <span class="absolute top-0 right-0 w-9 h-9 border-t-[3px] border-r-[3px] border-white/80 rounded-tr-2xl"></span>
+                    <span class="absolute bottom-0 left-0 w-9 h-9 border-b-[3px] border-l-[3px] border-white/80 rounded-bl-2xl"></span>
+                    <span class="absolute bottom-0 right-0 w-9 h-9 border-b-[3px] border-r-[3px] border-white/80 rounded-br-2xl"></span>
+                </div>
+            </div>
+
+            <!-- Top Floating Bar -->
+            <div class="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/80 via-black/35 to-transparent px-4 pt-[max(env(safe-area-inset-top),14px)] pb-6">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="closeFoodCamera()" aria-label="ปิดกล้องสแกนอาหาร" class="cam-glass-btn hit-expand w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition">
+                        <i class="ph-bold ph-x text-lg" aria-hidden="true"></i>
+                    </button>
+                    <select id="foodCameraMealSelect" aria-label="เลือกมื้ออาหารในกล้อง" onchange="setBuilderMealType(this.value)" class="cam-select h-9 px-3 rounded-full border text-xs font-semibold outline-none backdrop-blur-md">
+                        <option value="breakfast">มื้อเช้า</option>
+                        <option value="lunch" selected>มื้อเที่ยง</option>
+                        <option value="dinner">มื้อเย็น</option>
+                        <option value="snack">ของว่าง</option>
+                    </select>
+                    <button type="button" id="foodCameraZoomBadge" onclick="resetFoodCameraZoom()" aria-label="รีเซ็ตการซูมกล้อง" class="cam-glass-btn hit-expand min-w-[46px] h-9 px-2.5 rounded-full text-xs font-bold tabular-nums flex items-center justify-center active:scale-90 transition">1x</button>
+                </div>
+                <div id="foodCameraDateBadge" class="hidden mt-2 mx-auto w-fit px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/40 text-brand-300 text-[11px] font-medium backdrop-blur-md"></div>
+            </div>
+
+            <!-- Transient Zoom HUD -->
+            <div id="foodCameraZoomHud" aria-live="polite" class="pointer-events-none opacity-0 transition-opacity duration-150 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 px-4 py-1.5 rounded-full bg-black/70 border border-white/20 text-white text-lg font-bold tabular-nums backdrop-blur-md">1x</div>
+
+            <!-- Camera Opening Indicator -->
+            <div id="foodCameraLoading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/65 text-white">
+                <div class="w-9 h-9 rounded-full border-2 border-white/25 border-t-brand-400 animate-spin" aria-hidden="true"></div>
+                <span class="text-xs font-medium text-white/80">กำลังเปิดกล้อง...</span>
+            </div>
+
+            <!-- Graceful Camera Unavailable / Permission Denied Overlay -->
+            <div id="foodCameraFallback" class="hidden absolute inset-0 z-20 flex items-center justify-center p-5 bg-black/80">
+                <div class="cam-fallback-card w-full max-w-xs rounded-3xl border p-5 text-center space-y-4 shadow-2xl backdrop-blur-md">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-white text-2xl">
+                        <i class="ph-bold ph-camera-slash" aria-hidden="true"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 id="foodCameraFallbackTitle" class="text-sm font-semibold text-white">ไม่สามารถเปิดกล้องได้</h3>
+                        <p id="foodCameraFallbackMsg" class="text-xs text-slate-300 leading-relaxed">อนุญาตการใช้กล้อง หรือเลือกรูปอาหารจากเครื่องได้เลย</p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button type="button" onclick="startFoodCameraStream()" class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i class="ph-bold ph-arrow-clockwise text-sm" aria-hidden="true"></i>
+                            <span>ลองเปิดกล้องอีกครั้ง</span>
+                        </button>
+                        <button type="button" onclick="triggerNormalCamera()" class="cam-glass-btn w-full py-2.5 px-4 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i class="ph-bold ph-camera text-sm" aria-hidden="true"></i>
+                            <span>เปิดกล้องเครื่อง</span>
+                        </button>
+                        <button type="button" onclick="pickFoodPhotoFromGallery()" class="cam-glass-btn w-full py-2.5 px-4 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                            <i class="ph-bold ph-images text-sm" aria-hidden="true"></i>
+                            <span>เลือกรูปจากคลัง</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Zoom Controls -->
+            <div id="foodCameraZoomControls" class="absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-2 px-5">
+                <div class="flex items-center gap-1 p-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15">
+                    <button type="button" data-cam-zoom="1" onclick="setFoodCameraZoom(1)" class="cam-zoom-pill cam-zoom-pill-active px-3 py-1 rounded-full text-xs tabular-nums transition">1x</button>
+                    <button type="button" data-cam-zoom="1.5" onclick="setFoodCameraZoom(1.5)" class="cam-zoom-pill px-3 py-1 rounded-full text-xs tabular-nums transition">1.5x</button>
+                    <button type="button" data-cam-zoom="2" onclick="setFoodCameraZoom(2)" class="cam-zoom-pill px-3 py-1 rounded-full text-xs tabular-nums transition">2x</button>
+                    <button type="button" data-cam-zoom="3" onclick="setFoodCameraZoom(3)" class="cam-zoom-pill px-3 py-1 rounded-full text-xs tabular-nums transition">3x</button>
+                </div>
+                <div class="w-full max-w-[240px] flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/15 rounded-full px-3 py-1.5">
+                    <button type="button" onclick="stepFoodCameraZoom(-0.5)" aria-label="ซูมออก" class="hit-expand w-6 h-6 rounded-full flex items-center justify-center text-white text-sm font-bold active:scale-90 transition">−</button>
+                    <input id="foodCameraZoomSlider" type="range" min="1" max="4" step="0.1" value="1" aria-label="ระดับการซูมกล้อง" oninput="setFoodCameraZoom(parseFloat(this.value))" class="flex-1 min-w-0">
+                    <button type="button" onclick="stepFoodCameraZoom(0.5)" aria-label="ซูมเข้า" class="hit-expand w-6 h-6 rounded-full flex items-center justify-center text-white text-sm font-bold active:scale-90 transition">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Camera Control Dock: Gallery (Left) · Shutter (Center) · Flash (Right) -->
+        <div class="shrink-0 bg-black px-6 pt-4 pb-[max(env(safe-area-inset-bottom),24px)] border-t border-white/10">
+            <div class="grid grid-cols-3 items-center max-w-sm mx-auto w-full">
+                <!-- Bottom-Left: Gallery Picker -->
+                <div class="justify-self-start flex flex-col items-center gap-1.5">
+                    <button type="button" id="foodCameraGalleryBtn" onclick="pickFoodPhotoFromGallery()" aria-label="เลือกรูปจากคลังภาพ" class="cam-glass-btn w-[52px] h-[52px] rounded-2xl flex items-center justify-center active:scale-90 transition">
+                        <i class="ph-bold ph-images text-2xl" aria-hidden="true"></i>
+                    </button>
+                    <span class="text-[11px] text-white/80 font-medium leading-none">คลังภาพ</span>
+                </div>
+
+                <!-- Bottom-Center: Shutter Button -->
+                <div class="justify-self-center flex items-center justify-center">
+                    <button type="button" id="foodCameraShutterBtn" onclick="captureFoodCameraPhoto()" aria-label="ถ่ายรูปอาหาร" disabled class="w-[76px] h-[76px] rounded-full border-4 border-white p-1.5 flex items-center justify-center active:scale-90 transition disabled:opacity-40">
+                        <span class="w-full h-full rounded-full bg-white"></span>
+                    </button>
+                </div>
+
+                <!-- Bottom-Right: Flash / Torch Toggle -->
+                <div class="justify-self-end flex flex-col items-center gap-1.5">
+                    <button type="button" id="foodCameraFlashBtn" onclick="toggleFoodCameraFlash()" aria-label="เปิดหรือปิดแฟลช" aria-pressed="false" class="cam-glass-btn w-[52px] h-[52px] rounded-2xl flex items-center justify-center active:scale-90 transition">
+                        <i id="foodCameraFlashIcon" class="ph-bold ph-lightning-slash text-2xl" aria-hidden="true"></i>
+                    </button>
+                    <span id="foodCameraFlashLabel" class="text-[11px] text-white/80 font-medium leading-none">แฟลช</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Decluttered Meal Scanner & Quick-Entry Modal -->
     <div id="mealBuilderModal" role="dialog" aria-modal="true" aria-label="บันทึกมื้ออาหาร" data-no-swipe class="hidden fixed inset-0 bg-black/85 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 pt-[max(env(safe-area-inset-top),12px)] overscroll-contain">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl max-h-full flex flex-col">
@@ -2824,7 +3036,7 @@
                     </div>
                     <div class="text-sm font-medium text-white">ถ่ายรูปอาหาร</div>
                     <div class="flex items-center gap-2.5 w-full max-w-xs">
-                        <button type="button" onclick="triggerNormalCamera()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <button type="button" onclick="openFoodCamera()" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
                             <i class="ph-bold ph-camera text-base" aria-hidden="true"></i> ถ่ายรูป
                         </button>
                         <button type="button" onclick="triggerNormalGallery()" class="flex-1 py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
@@ -2837,7 +3049,7 @@
                 <div id="normalPreviewBox" class="hidden flex flex-col space-y-3">
                     <div class="relative w-full h-52 rounded-2xl overflow-hidden border border-zinc-800 bg-black">
                         <img id="normalPreviewImg" class="w-full h-full object-cover" alt="รูปอาหาร">
-                        <button type="button" onclick="resetNormalPhoto()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1 border border-white/20 active:scale-90 transition">
+                        <button type="button" onclick="retakeNormalPhoto()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1 border border-white/20 active:scale-90 transition">
                             <i class="ph-bold ph-arrows-counter-clockwise" aria-hidden="true"></i> ถ่ายใหม่
                         </button>
                     </div>
@@ -4252,6 +4464,7 @@
             initAdminPanel();
             initEscapeModalHandler();
             initNoZoomGuard();
+            initFoodCameraGestures();
             authReady = initAuth();
             authReady.then(pullSync);
 
@@ -4334,6 +4547,7 @@
                     ['officialSearchModal', () => closeOfficialSearchModal()],
                     ['photoSourceModal', () => closePhotoSourceModal()],
                     ['multiReviewModal', () => closeMultiReviewModal()],
+                    ['foodCameraModal', () => closeFoodCamera()],
                     ['mealBuilderModal', () => closeMealBuilderModal()],
                     ['quickAddSheet', () => closeQuickAddSheet()],
                     ['chatSidebar', () => closeChatSidebar()]
@@ -9081,6 +9295,7 @@ ${lines.join('\n')}
             const target = getPendingMealDate();
             const qaBanner = document.getElementById('quickAddDateBanner');
             const qaText = document.getElementById('quickAddDateText');
+            const camBadge = document.getElementById('foodCameraDateBadge');
             if (target && target !== todayStr) {
                 const dObj = new Date(target + 'T12:00:00');
                 const label = dObj.toLocaleDateString('th-TH-u-ca-gregory', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -9088,9 +9303,14 @@ ${lines.join('\n')}
                 banner.classList.remove('hidden');
                 if (qaText) qaText.innerText = `บันทึกให้วันที่ ${label}`;
                 if (qaBanner) qaBanner.classList.remove('hidden');
+                if (camBadge) {
+                    camBadge.innerText = `บันทึกให้วันที่ ${label}`;
+                    camBadge.classList.remove('hidden');
+                }
             } else {
                 banner.classList.add('hidden');
                 if (qaBanner) qaBanner.classList.add('hidden');
+                if (camBadge) camBadge.classList.add('hidden');
             }
         }
 
@@ -9122,7 +9342,9 @@ ${lines.join('\n')}
             closeQuickAddSheet();
             if (action === 'ai_chat') {
                 openAiCoachHome();
-            } else if (action === 'normal' || action === 'advance' || action === 'quick' || action === 'barcode') {
+            } else if (action === 'normal') {
+                openFoodCamera(builderMealType, pendingMealDate);
+            } else if (action === 'advance' || action === 'quick' || action === 'barcode') {
                 openMealBuilderModal(builderMealType, pendingMealDate, action);
             } else if (action === 'search') {
                 openOfficialSearchModal();
@@ -9163,14 +9385,518 @@ ${lines.join('\n')}
         }
 
         // ==========================================
-        // 1. NORMAL MODE (ถ่ายรูปมื้ออาหารทั่วไป 1 รูป)
+        // 1. LIVE FOOD CAMERA SCANNER (เปิดกล้องเต็มจอทันที)
         // ==========================================
+        const foodCameraState = {
+            stream: null,
+            track: null,
+            zoom: 1,
+            minZoom: 1,
+            maxZoom: 4,
+            hwCaps: null,
+            digitalZoom: 1,
+            torchSupported: false,
+            torchOn: false,
+            openToken: 0,
+            pinchStartDist: 0,
+            pinchStartZoom: 1,
+            zoomHudTimer: null,
+            capturing: false
+        };
+
+        function getFoodCameraMath() {
+            return window.FoodCameraMath || {
+                clampZoom: (z, min = 1, max = 4) => Math.min(max, Math.max(min, Number(z) || min)),
+                splitZoom: (z, _hw, maxD = 4) => {
+                    const c = Math.min(maxD, Math.max(1, Number(z) || 1));
+                    return { targetZoom: c, hwZoom: null, digitalZoom: c, minZoom: 1, maxZoom: maxD };
+                },
+                computePinchZoom: (sz, sd, cd, min = 1, max = 4) => (sd > 0 && cd > 0 ? Math.min(max, Math.max(min, sz * (cd / sd))) : sz),
+                computeCaptureRect: (vw, vh, _pw, _ph, dz = 1, maxDim = 1280) => {
+                    const z = Math.max(1, Number(dz) || 1);
+                    const sw = Math.max(1, Math.round(vw / z));
+                    const sh = Math.max(1, Math.round(vh / z));
+                    const scale = Math.min(1, maxDim / Math.max(sw, sh));
+                    return {
+                        sx: Math.max(0, Math.round((vw - sw) / 2)),
+                        sy: Math.max(0, Math.round((vh - sh) / 2)),
+                        sw,
+                        sh,
+                        dw: Math.max(1, Math.round(sw * scale)),
+                        dh: Math.max(1, Math.round(sh * scale))
+                    };
+                },
+                formatZoomLabel: (z) => `${Number((Number(z) || 1).toFixed(1))}x`
+            };
+        }
+
+        function setFoodCameraShutterEnabled(enabled) {
+            const btn = document.getElementById('foodCameraShutterBtn');
+            if (btn) btn.disabled = !enabled;
+        }
+
+        function showFoodCameraFallback(title, msg) {
+            const loading = document.getElementById('foodCameraLoading');
+            const fallback = document.getElementById('foodCameraFallback');
+            const titleEl = document.getElementById('foodCameraFallbackTitle');
+            const msgEl = document.getElementById('foodCameraFallbackMsg');
+            const zoomCtrls = document.getElementById('foodCameraZoomControls');
+            if (loading) loading.classList.add('hidden');
+            if (titleEl && title) titleEl.textContent = title;
+            if (msgEl && msg) msgEl.textContent = msg;
+            if (fallback) fallback.classList.remove('hidden');
+            if (zoomCtrls) zoomCtrls.classList.add('opacity-50');
+            setFoodCameraShutterEnabled(false);
+        }
+
+        function hideFoodCameraOverlays() {
+            document.getElementById('foodCameraLoading')?.classList.add('hidden');
+            document.getElementById('foodCameraFallback')?.classList.add('hidden');
+            document.getElementById('foodCameraZoomControls')?.classList.remove('opacity-50');
+        }
+
+        function updateFoodCameraFlashUI() {
+            const btn = document.getElementById('foodCameraFlashBtn');
+            const icon = document.getElementById('foodCameraFlashIcon');
+            const label = document.getElementById('foodCameraFlashLabel');
+            if (!btn || !icon || !label) return;
+            if (foodCameraState.torchOn) {
+                btn.classList.add('cam-flash-on');
+                btn.classList.remove('opacity-60');
+                btn.setAttribute('aria-pressed', 'true');
+                icon.className = 'ph-fill ph-lightning text-2xl';
+                label.textContent = 'แฟลชเปิด';
+            } else {
+                btn.classList.remove('cam-flash-on');
+                btn.classList.toggle('opacity-60', !foodCameraState.torchSupported && Boolean(foodCameraState.track));
+                btn.setAttribute('aria-pressed', 'false');
+                icon.className = 'ph-bold ph-lightning-slash text-2xl';
+                label.textContent = 'แฟลช';
+            }
+        }
+
+        function updateFoodCameraZoomUI(targetZoom, showHud = false) {
+            const math = getFoodCameraMath();
+            const text = math.formatZoomLabel(targetZoom);
+            const badge = document.getElementById('foodCameraZoomBadge');
+            const slider = document.getElementById('foodCameraZoomSlider');
+            const hud = document.getElementById('foodCameraZoomHud');
+
+            if (badge) badge.textContent = text;
+            if (slider) {
+                slider.min = String(foodCameraState.minZoom);
+                slider.max = String(foodCameraState.maxZoom);
+                slider.value = String(targetZoom);
+            }
+
+            const pills = document.querySelectorAll('#foodCameraZoomControls [data-cam-zoom]');
+            let nearest = null;
+            let bestDiff = Infinity;
+            pills.forEach(p => {
+                const v = parseFloat(p.dataset.camZoom);
+                const diff = Math.abs(v - targetZoom);
+                if (diff < bestDiff) {
+                    bestDiff = diff;
+                    nearest = p;
+                }
+            });
+            pills.forEach(p => {
+                p.classList.toggle('cam-zoom-pill-active', p === nearest && bestDiff < 0.25);
+            });
+
+            if (showHud && hud) {
+                hud.textContent = text;
+                hud.classList.remove('opacity-0');
+                hud.classList.add('opacity-100');
+                if (foodCameraState.zoomHudTimer) clearTimeout(foodCameraState.zoomHudTimer);
+                foodCameraState.zoomHudTimer = setTimeout(() => {
+                    hud.classList.remove('opacity-100');
+                    hud.classList.add('opacity-0');
+                }, 650);
+            }
+        }
+
+        async function setFoodCameraZoom(targetZoom, showHud = true) {
+            const math = getFoodCameraMath();
+            const split = math.splitZoom(targetZoom, foodCameraState.hwCaps, 4);
+            foodCameraState.minZoom = split.minZoom;
+            foodCameraState.maxZoom = split.maxZoom;
+            foodCameraState.zoom = split.targetZoom;
+            let digitalZoom = split.digitalZoom;
+
+            if (foodCameraState.track && split.hwZoom !== null) {
+                try {
+                    await foodCameraState.track.applyConstraints({ advanced: [{ zoom: split.hwZoom }] });
+                } catch (_) {
+                    // Gracefully degrade to pure digital zoom if driver rejects hardware zoom constraint
+                    foodCameraState.hwCaps = null;
+                    const fb = math.splitZoom(targetZoom, null, 4);
+                    foodCameraState.minZoom = fb.minZoom;
+                    foodCameraState.maxZoom = fb.maxZoom;
+                    foodCameraState.zoom = fb.targetZoom;
+                    digitalZoom = fb.digitalZoom;
+                }
+            }
+
+            foodCameraState.digitalZoom = digitalZoom;
+            const video = document.getElementById('foodCameraVideo');
+            if (video) {
+                video.style.transform = digitalZoom > 1 ? `scale(${digitalZoom})` : '';
+            }
+            updateFoodCameraZoomUI(foodCameraState.zoom, showHud);
+        }
+
+        function stepFoodCameraZoom(delta) {
+            setFoodCameraZoom(foodCameraState.zoom + delta, true);
+        }
+
+        function resetFoodCameraZoom() {
+            setFoodCameraZoom(1, true);
+        }
+
+        async function toggleFoodCameraFlash() {
+            const track = foodCameraState.track;
+            if (!track) {
+                showToast('กรุณาเปิดกล้องก่อนใช้แฟลช', [], 2500);
+                return;
+            }
+            if (!foodCameraState.torchSupported) {
+                showToast('กล้องหรือเบราว์เซอร์นี้ไม่รองรับการเปิดแฟลชในเว็บ', [], 3000);
+                return;
+            }
+            const next = !foodCameraState.torchOn;
+            try {
+                await track.applyConstraints({ advanced: [{ torch: next }] });
+                foodCameraState.torchOn = next;
+                updateFoodCameraFlashUI();
+            } catch (_) {
+                foodCameraState.torchSupported = false;
+                foodCameraState.torchOn = false;
+                updateFoodCameraFlashUI();
+                showToast('กล้องหรือเบราว์เซอร์นี้ไม่รองรับการเปิดแฟลชในเว็บ', [], 3000);
+            }
+        }
+
+        function stopFoodCameraStream() {
+            const track = foodCameraState.track;
+            if (track && foodCameraState.torchOn) {
+                try {
+                    track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+                } catch (_) {}
+            }
+            if (foodCameraState.stream) {
+                foodCameraState.stream.getTracks().forEach(t => {
+                    try { t.stop(); } catch (_) {}
+                });
+            }
+            foodCameraState.stream = null;
+            foodCameraState.track = null;
+            foodCameraState.torchOn = false;
+            foodCameraState.torchSupported = false;
+            foodCameraState.hwCaps = null;
+            foodCameraState.digitalZoom = 1;
+            const video = document.getElementById('foodCameraVideo');
+            if (video) {
+                video.srcObject = null;
+                video.style.transform = '';
+            }
+            setFoodCameraShutterEnabled(false);
+            updateFoodCameraFlashUI();
+        }
+
+        async function startFoodCameraStream() {
+            const token = ++foodCameraState.openToken;
+            stopFoodCameraStream();
+
+            const loading = document.getElementById('foodCameraLoading');
+            const fallback = document.getElementById('foodCameraFallback');
+            if (fallback) fallback.classList.add('hidden');
+            if (loading) loading.classList.remove('hidden');
+
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                showFoodCameraFallback('เบราว์เซอร์ไม่รองรับกล้องสด', 'กด "เปิดกล้องเครื่อง" หรือ "เลือกรูปจากคลัง" เพื่อสแกนอาหารได้เลย');
+                return;
+            }
+
+            let stream = null;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    },
+                    audio: false
+                });
+            } catch (err) {
+                const retryAllowed = err && (err.name === 'OverconstrainedError' || err.name === 'ConstraintNotSatisfiedError');
+                if (retryAllowed) {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    } catch (err2) {
+                        err = err2;
+                    }
+                }
+                if (!stream) {
+                    if (token !== foodCameraState.openToken) return;
+                    const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+                    const missing = err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError');
+                    if (denied) {
+                        showFoodCameraFallback('ยังไม่ได้อนุญาตการใช้กล้อง', 'เปิดสิทธิ์กล้องในเบราว์เซอร์ หรือกดเลือกรูปจากคลังด้านล่างซ้าย');
+                    } else if (missing) {
+                        showFoodCameraFallback('ไม่พบกล้องบนอุปกรณ์นี้', 'กด "เลือกรูปจากคลัง" ด้านล่างซ้ายเพื่อวิเคราะห์อาหารได้เลย');
+                    } else {
+                        showFoodCameraFallback('ไม่สามารถเปิดกล้องได้', 'ลองเปิดกล้องอีกครั้ง หรือใช้กล้องเครื่อง/คลังภาพแทน');
+                    }
+                    return;
+                }
+            }
+
+            if (token !== foodCameraState.openToken) {
+                stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+                return;
+            }
+
+            const video = document.getElementById('foodCameraVideo');
+            const track = stream.getVideoTracks()[0] || null;
+            foodCameraState.stream = stream;
+            foodCameraState.track = track;
+
+            if (track && typeof track.getCapabilities === 'function') {
+                try {
+                    const caps = track.getCapabilities() || {};
+                    foodCameraState.torchSupported = Boolean(caps.torch);
+                    if (caps.zoom && Number.isFinite(caps.zoom.min) && Number.isFinite(caps.zoom.max) && caps.zoom.max > caps.zoom.min) {
+                        foodCameraState.hwCaps = {
+                            supported: true,
+                            min: Number(caps.zoom.min),
+                            max: Number(caps.zoom.max),
+                            step: Number(caps.zoom.step) || 0.1
+                        };
+                    }
+                } catch (_) {
+                    foodCameraState.torchSupported = false;
+                    foodCameraState.hwCaps = null;
+                }
+            }
+
+            updateFoodCameraFlashUI();
+
+            if (video) {
+                video.srcObject = stream;
+                const onReady = () => {
+                    if (token !== foodCameraState.openToken) return;
+                    if (video.videoWidth > 0) {
+                        hideFoodCameraOverlays();
+                        setFoodCameraShutterEnabled(true);
+                        setFoodCameraZoom(1, false);
+                    }
+                };
+                video.onloadedmetadata = onReady;
+                video.onplaying = onReady;
+                try {
+                    await video.play();
+                    onReady();
+                } catch (_) {
+                    if (token !== foodCameraState.openToken) return;
+                    hideFoodCameraOverlays();
+                    setFoodCameraShutterEnabled(video.videoWidth > 0);
+                }
+            }
+        }
+
+        function openFoodCamera(preselectedMealType, targetDate) {
+            pendingMealDate = (typeof targetDate === 'string' && targetDate) ? targetDate : getLocalDateString();
+            updateBuilderDateBanner();
+            const autoMeal = (typeof preselectedMealType === 'string' && preselectedMealType) ? preselectedMealType : getAutoMealTypeByCurrentTime();
+            setBuilderMealType(autoMeal);
+
+            const modal = document.getElementById('foodCameraModal');
+            if (!modal) return;
+            foodCameraState.zoom = 1;
+            foodCameraState.digitalZoom = 1;
+            foodCameraState.minZoom = 1;
+            foodCameraState.maxZoom = 4;
+            foodCameraState.hwCaps = null;
+            foodCameraState.capturing = false;
+            updateFoodCameraZoomUI(1, false);
+            modal.classList.remove('hidden');
+            startFoodCameraStream();
+        }
+
+        function closeFoodCamera() {
+            foodCameraState.openToken++;
+            if (foodCameraState.zoomHudTimer) {
+                clearTimeout(foodCameraState.zoomHudTimer);
+                foodCameraState.zoomHudTimer = null;
+            }
+            stopFoodCameraStream();
+            const modal = document.getElementById('foodCameraModal');
+            if (modal) modal.classList.add('hidden');
+            const hud = document.getElementById('foodCameraZoomHud');
+            if (hud) {
+                hud.classList.remove('opacity-100');
+                hud.classList.add('opacity-0');
+            }
+        }
+
+        function pickFoodPhotoFromGallery() {
+            triggerNormalGallery();
+        }
+
         function triggerNormalCamera() {
             document.getElementById('normalCameraInput').click();
         }
 
         function triggerNormalGallery() {
             document.getElementById('normalGalleryInput').click();
+        }
+
+        function showNormalPhotoPreviewModal() {
+            if (!currentNormalPhoto) return;
+            const modal = document.getElementById('mealBuilderModal');
+            if (modal && modal.classList.contains('hidden')) {
+                openMealBuilderModal(builderMealType, pendingMealDate, 'normal');
+            } else {
+                switchBuilderMode('normal');
+            }
+
+            const previewImg = document.getElementById('normalPreviewImg');
+            if (previewImg) previewImg.src = currentNormalPhoto.previewUrl;
+
+            document.getElementById('normalEmptyBox')?.classList.add('hidden');
+            document.getElementById('normalPreviewBox')?.classList.remove('hidden');
+
+            const btn = document.getElementById('btnAnalyzeNormal');
+            if (btn) {
+                btn.removeAttribute('disabled');
+                btn.innerHTML = '<i class="ph-bold ph-scan text-lg" aria-hidden="true"></i><span>เริ่มวิเคราะห์อาหาร</span>';
+            }
+        }
+
+        function captureFoodCameraPhoto() {
+            if (foodCameraState.capturing) return;
+            const video = document.getElementById('foodCameraVideo');
+            const viewport = document.getElementById('foodCameraViewport');
+            if (!video || !video.videoWidth || !video.videoHeight) {
+                showToast('กล้องยังไม่พร้อม กรุณารอสักครู่', [], 2500);
+                return;
+            }
+            foodCameraState.capturing = true;
+
+            const shutterFx = document.getElementById('foodCameraShutterFx');
+            if (shutterFx && !prefersReducedMotion()) {
+                shutterFx.classList.remove('opacity-0');
+                shutterFx.classList.add('opacity-90');
+                setTimeout(() => {
+                    shutterFx.classList.remove('opacity-90');
+                    shutterFx.classList.add('opacity-0');
+                }, 120);
+            }
+
+            try {
+                const math = getFoodCameraMath();
+                const rect = math.computeCaptureRect(
+                    video.videoWidth,
+                    video.videoHeight,
+                    viewport ? viewport.clientWidth : 0,
+                    viewport ? viewport.clientHeight : 0,
+                    foodCameraState.digitalZoom,
+                    1280
+                );
+                if (!rect) throw new Error('ไม่สามารถอ่านขนาดภาพจากกล้องได้');
+
+                const canvas = document.createElement('canvas');
+                canvas.width = rect.dw;
+                canvas.height = rect.dh;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, rect.dw, rect.dh);
+
+                let mimeType = 'image/webp';
+                let dataUrl = canvas.toDataURL(mimeType, 0.82);
+                if (!dataUrl.startsWith('data:image/webp')) {
+                    mimeType = 'image/jpeg';
+                    dataUrl = canvas.toDataURL(mimeType, 0.82);
+                }
+
+                const rawB64 = dataUrl.split(',')[1];
+                currentNormalPhoto = {
+                    data: rawB64,
+                    base64: rawB64,
+                    mimeType: mimeType,
+                    previewUrl: dataUrl
+                };
+
+                closeFoodCamera();
+                showNormalPhotoPreviewModal();
+            } catch (err) {
+                showToast('ถ่ายรูปไม่สำเร็จ: ' + err.message, [], 3500);
+            } finally {
+                foodCameraState.capturing = false;
+            }
+        }
+
+        function initFoodCameraGestures() {
+            if (window.__foodCameraGesturesBound) return;
+            window.__foodCameraGesturesBound = true;
+
+            const viewport = document.getElementById('foodCameraViewport');
+            if (viewport) {
+                const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+                viewport.addEventListener('touchstart', (e) => {
+                    if (e.touches && e.touches.length === 2) {
+                        foodCameraState.pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+                        foodCameraState.pinchStartZoom = foodCameraState.zoom;
+                    }
+                }, { passive: true });
+
+                viewport.addEventListener('touchmove', (e) => {
+                    if (e.touches && e.touches.length === 2 && foodCameraState.pinchStartDist > 0) {
+                        e.preventDefault();
+                        const nextZoom = getFoodCameraMath().computePinchZoom(
+                            foodCameraState.pinchStartZoom,
+                            foodCameraState.pinchStartDist,
+                            touchDist(e.touches[0], e.touches[1]),
+                            foodCameraState.minZoom,
+                            foodCameraState.maxZoom
+                        );
+                        setFoodCameraZoom(nextZoom, true);
+                    }
+                }, { passive: false });
+
+                const endPinch = (e) => {
+                    if (!e.touches || e.touches.length < 2) {
+                        foodCameraState.pinchStartDist = 0;
+                    }
+                };
+                viewport.addEventListener('touchend', endPinch, { passive: true });
+                viewport.addEventListener('touchcancel', endPinch, { passive: true });
+
+                viewport.addEventListener('wheel', (e) => {
+                    const modal = document.getElementById('foodCameraModal');
+                    if (!modal || modal.classList.contains('hidden')) return;
+                    if (!foodCameraState.stream) return;
+                    e.preventDefault();
+                    stepFoodCameraZoom(e.deltaY < 0 ? 0.2 : -0.2);
+                }, { passive: false });
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                const modal = document.getElementById('foodCameraModal');
+                if (!modal || modal.classList.contains('hidden')) return;
+                if (document.hidden) {
+                    foodCameraState.openToken++;
+                    stopFoodCameraStream();
+                } else if (!foodCameraState.stream) {
+                    startFoodCameraStream();
+                }
+            });
+
+            window.addEventListener('pagehide', () => {
+                foodCameraState.openToken++;
+                stopFoodCameraStream();
+            });
         }
 
         async function handleNormalPhotoCaptured(event) {
@@ -9192,18 +9918,8 @@ ${lines.join('\n')}
                     previewUrl: previewUrl
                 };
 
-                const previewImg = document.getElementById('normalPreviewImg');
-                if (previewImg) previewImg.src = previewUrl;
-
-                document.getElementById('normalEmptyBox')?.classList.add('hidden');
-                document.getElementById('normalPreviewBox')?.classList.remove('hidden');
-
-                const btn = document.getElementById('btnAnalyzeNormal');
-                if (btn) {
-                    btn.removeAttribute('disabled');
-                    btn.innerHTML = '<i class="ph-bold ph-scan text-lg" aria-hidden="true"></i><span>เริ่มวิเคราะห์อาหาร</span>';
-                }
-
+                closeFoodCamera();
+                showNormalPhotoPreviewModal();
                 loadingModal.classList.add('hidden');
             } catch (err) {
                 loadingModal.classList.add('hidden');
@@ -9225,6 +9941,12 @@ ${lines.join('\n')}
                 btn.removeAttribute('disabled');
                 btn.innerHTML = '<i class="ph-bold ph-scan text-lg" aria-hidden="true"></i><span>เริ่มวิเคราะห์อาหาร</span>';
             }
+        }
+
+        function retakeNormalPhoto() {
+            resetNormalPhoto();
+            closeMealBuilderModal();
+            openFoodCamera(builderMealType, pendingMealDate);
         }
 
         function appendNormalNote(tag) {
@@ -9266,6 +9988,8 @@ ${lines.join('\n')}
             builderMealType = ['breakfast', 'lunch', 'dinner', 'snack'].includes(type) ? type : 'lunch';
             const sel = document.getElementById('builderMealSelect');
             if (sel) sel.value = builderMealType;
+            const camSel = document.getElementById('foodCameraMealSelect');
+            if (camSel) camSel.value = builderMealType;
         }
 
         function addMealBuilderSlot() {
