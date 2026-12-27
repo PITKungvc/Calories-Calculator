@@ -3224,7 +3224,6 @@
         }
 
         async function switchGoogleAccount(targetEmail = '') {
-            closeSettingsMenu();
             await authReady;
             if (!authClient) { showToast('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่', [], 4000); return; }
             if (syncEnabled() && localStorage.getItem(SYNC_DIRTY_KEY) === '1') {
@@ -3359,7 +3358,9 @@
             const pushed = await pushSync();
             if (!pushed && localStorage.getItem(SYNC_DIRTY_KEY) === '1' &&
                 !confirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าออกจากระบบตอนนี้จะหาย ออกเลยไหม?')) return;
+            const photoOwner = currentPhotoOwnerKey();
             try { await authClient?.auth.signOut({ scope: 'local' }); } catch (e) {}
+            try { await window.PanHoonBodyProgress?.clearPhotosForOwner(photoOwner); } catch (e) {}
             wipeLocalData(null);
             location.reload();
         }
@@ -3373,6 +3374,13 @@
             const tag = localStorage.getItem(DATA_OWNER_KEY);
             if (tag === 'owner') return true;
             return !tag && !currentUser() && !!config.accessToken;
+        }
+
+        function currentPhotoOwnerKey() {
+            const tag = localStorage.getItem(DATA_OWNER_KEY);
+            if (tag) return tag;
+            if (isOwnerAccount()) return 'owner';
+            return currentUser()?.id || '';
         }
 
         function formatThaiDateTime(iso) {
@@ -3650,7 +3658,6 @@
                 widgetMenuBtn.classList.toggle('hidden', guest);
                 widgetMenuBtn.hidden = guest;
             }
-            document.getElementById('accessTokenField')?.classList.toggle('hidden', guest);
             const adminMenuBtn = document.getElementById('adminMenuBtn');
             if (adminMenuBtn) {
                 adminMenuBtn.classList.toggle('hidden', !owner);
@@ -3681,10 +3688,8 @@
 
             const savedConfig = localStorage.getItem(STORAGE_CONFIG) || localStorage.getItem('kalguroo_v3_config');
             if (savedConfig) config = JSON.parse(savedConfig);
-            const tokenEl = document.getElementById('accessTokenInput');
-            if (tokenEl) tokenEl.value = config.accessToken || '';
             initAdminPanel();
-            initSettingsMenu();
+            initEscapeModalHandler();
             authReady = initAuth();
             authReady.then(pullSync);
 
@@ -3695,12 +3700,9 @@
                 localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
             }
 
-            initModelSelector();
             applyAppTheme(config.theme || localStorage.getItem('panhoon_theme') || 'dark', false);
             document.getElementById('calorieGoalInput').value = config.goal || 2000;
             document.getElementById('goalDisplay').innerText = config.goal || 2000;
-            const badge = document.getElementById('modelBadge');
-            if (badge) badge.innerText = config.model || 'gemini-4-hydrogen';
 
             const savedMeals = localStorage.getItem(STORAGE_MEALS) || localStorage.getItem('kalguroo_v3_meals');
             if (savedMeals) meals = JSON.parse(savedMeals);
@@ -3723,7 +3725,6 @@
         let lastNonWorkoutTab = 'home';
         let lastNonProfileTab = 'home';
         let currentSettingsSection = 'account';
-        let settingsMenuOpen = false;
         let settingsClosing = false;
 
         const SETTINGS_SECTION_TITLES = {
@@ -3740,102 +3741,11 @@
             return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
 
-        function updateSettingsHeaderBtn() {
-            const btn = document.getElementById('headerSettingsBtn');
-            if (!btn) return;
-            const active = settingsMenuOpen || currentActiveTab === 'profile';
-            btn.setAttribute('aria-expanded', settingsMenuOpen ? 'true' : 'false');
-            btn.className = active
-                ? 'relative p-2.5 rounded-2xl bg-brand-500/15 border border-brand-500/40 text-brand-400 active:scale-95 transition'
-                : 'relative p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-slate-300 hover:text-white active:scale-95 transition';
-        }
-
-        function updateSettingsMenuActiveState() {
-            document.querySelectorAll('#settingsDropdownMenu [data-settings-item]').forEach(btn => {
-                const isCurrent = currentActiveTab === 'profile' && btn.dataset.settingsItem === currentSettingsSection;
-                btn.classList.toggle('bg-zinc-800/80', isCurrent);
-                btn.classList.toggle('ring-1', isCurrent);
-                btn.classList.toggle('ring-brand-500/40', isCurrent);
-            });
-        }
-
-        function openSettingsMenu() {
-            const menu = document.getElementById('settingsDropdownMenu');
-            if (!menu || settingsMenuOpen) return;
-            settingsMenuOpen = true;
-            updateSettingsHeaderBtn();
-            updateSettingsMenuActiveState();
-            if (isOwnerAccount()) loadAdminUsers({ silent: true });
-
-            menu._anim?.cancel();
-            menu.hidden = false;
-            menu.classList.remove('hidden');
-
-            if (!prefersReducedMotion() && typeof menu.animate === 'function') {
-                const anim = menu.animate(
-                    [
-                        { opacity: 0, transform: 'translateY(-10px) scale(0.98)' },
-                        { opacity: 1, transform: 'translateY(0) scale(1)' }
-                    ],
-                    { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-                );
-                menu._anim = anim;
-                anim.onfinish = () => { menu._anim = null; };
-            }
-        }
-
-        function closeSettingsMenu({ restoreFocus = false } = {}) {
-            const menu = document.getElementById('settingsDropdownMenu');
-            if (!menu || !settingsMenuOpen) return;
-            settingsMenuOpen = false;
-            updateSettingsHeaderBtn();
-            menu._anim?.cancel();
-
-            const finish = () => {
-                menu.classList.add('hidden');
-                menu.hidden = true;
-                menu._anim = null;
-                if (restoreFocus) document.getElementById('headerSettingsBtn')?.focus();
-            };
-
-            if (prefersReducedMotion() || typeof menu.animate !== 'function') {
-                finish();
-                return;
-            }
-            const anim = menu.animate(
-                [
-                    { opacity: 1, transform: 'translateY(0) scale(1)' },
-                    { opacity: 0, transform: 'translateY(-10px) scale(0.98)' }
-                ],
-                { duration: 170, easing: 'cubic-bezier(0.4, 0, 1, 1)' }
-            );
-            menu._anim = anim;
-            anim.onfinish = finish;
-        }
-
-        function toggleSettingsMenu() {
-            if (settingsMenuOpen) closeSettingsMenu();
-            else openSettingsMenu();
-        }
-
-        function initSettingsMenu() {
-            if (window.__settingsMenuBound) return;
-            window.__settingsMenuBound = true;
-            document.addEventListener('pointerdown', (e) => {
-                if (!settingsMenuOpen) return;
-                const menu = document.getElementById('settingsDropdownMenu');
-                const trigger = document.getElementById('headerSettingsBtn');
-                if (menu?.contains(e.target) || trigger?.contains(e.target)) return;
-                if (e.target.closest?.('button[onclick="toggleSettingsMenu()"]')) return;
-                closeSettingsMenu();
-            });
+        function initEscapeModalHandler() {
+            if (window.__escapeModalHandlerBound) return;
+            window.__escapeModalHandlerBound = true;
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
-                if (settingsMenuOpen) {
-                    e.preventDefault();
-                    closeSettingsMenu({ restoreFocus: true });
-                    return;
-                }
                 const modalOrder = [
                     ['shareCardModal', () => closeShareCardModal()],
                     ['mealTargetModal', () => closeMealTargetModal()],
@@ -3898,7 +3808,6 @@
                 sec.classList.toggle('hidden', !show);
                 sec.hidden = !show;
             });
-            updateSettingsMenuActiveState();
             if (safeKey === 'admin' && isOwnerAccount()) {
                 loadAdminUsers({ silent: false });
             }
@@ -3906,10 +3815,8 @@
 
         function openSettingsSection(sectionKey) {
             if (sectionKey === 'admin' && !isOwnerAccount()) {
-                closeSettingsMenu();
                 return;
             }
-            closeSettingsMenu();
             renderSettingsSection(sectionKey);
             if (currentActiveTab === 'profile') {
                 const profileEl = document.getElementById('viewProfile');
@@ -3929,7 +3836,6 @@
         }
 
         function closeSettingsPage() {
-            closeSettingsMenu();
             if (currentActiveTab !== 'profile' || settingsClosing) return;
             const profileEl = document.getElementById('viewProfile');
             const targetTab = lastNonProfileTab || 'home';
@@ -3981,7 +3887,6 @@
         }
 
         function switchTab(tabName) {
-            closeSettingsMenu();
             const profileEl = document.getElementById('viewProfile');
             if (profileEl?._panelAnim) {
                 profileEl._panelAnim.cancel();
@@ -3993,8 +3898,6 @@
             if (tabName !== 'profile') lastNonProfileTab = tabName;
             currentActiveTab = tabName;
             updateWorkoutHeaderBtn(tabName === 'workout');
-            updateSettingsHeaderBtn();
-            updateSettingsMenuActiveState();
 
             // แสดง/ซ่อนตัวการ์ตูนถาม AI + เปิดโหมดเต็มจอเฉพาะหน้าแชต AI (ซ่อน Header บน & Bottom Nav)
             document.body.classList.toggle('in-chat-mode', tabName === 'chat');
@@ -4622,8 +4525,6 @@
             }
             const dnBadge = document.getElementById('dropdownThemeBadge');
             if (dnBadge) dnBadge.textContent = isLight ? 'โหมดสว่าง' : 'โหมดมืด';
-            const toggle = document.getElementById('lightThemeToggle');
-            if (toggle) toggle.checked = isLight;
             if (persist) {
                 config.theme = isLight ? 'light' : 'dark';
                 localStorage.setItem('panhoon_theme', config.theme);
@@ -5735,6 +5636,7 @@
 
                 await window.PanHoonBodyProgress.savePhoto({
                     id: 'pp_' + Date.now(),
+                    ownerKey: currentPhotoOwnerKey(),
                     date: today,
                     pose,
                     dataUrl,
@@ -5796,7 +5698,7 @@
             const compareBox = document.getElementById('progressCompareBox');
             if (!grid || !window.PanHoonBodyProgress) return;
             try {
-                progressPhotosCache = await window.PanHoonBodyProgress.listPhotos();
+                progressPhotosCache = await window.PanHoonBodyProgress.listPhotos(currentPhotoOwnerKey());
             } catch (e) {
                 grid.innerHTML = `<div class="col-span-3 text-center text-[11px] text-slate-500 py-3">ไม่สามารถเข้าถึงพื้นที่เก็บรูปในเครื่องได้</div>`;
                 return;
@@ -6877,54 +6779,10 @@ ${lines.join('\n')}
             showToast(`ตั้งเป้าหมายประจำวันตาม TDEE เป็น ${tdee} kcal เรียบร้อยแล้ว!`, [], 4000);
         }
 
-        function initModelSelector() {
-            const currentModel = config.model || 'gemini-4-hydrogen';
-            const modelSelect = document.getElementById('modelPresetSelect');
-            const customBox = document.getElementById('customModelBox');
-            const modelInput = document.getElementById('modelNameInput');
-            if (!modelSelect) return;
-
-            const knownOptions = ['gemini-4-hydrogen', 'gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-            if (knownOptions.includes(currentModel)) {
-                modelSelect.value = currentModel;
-                if (customBox) customBox.classList.add('hidden');
-                if (modelInput) modelInput.value = currentModel;
-            } else {
-                modelSelect.value = 'custom';
-                if (customBox) customBox.classList.remove('hidden');
-                if (modelInput) modelInput.value = currentModel;
-            }
-        }
-
-        function onModelPresetChange() {
-            const modelSelect = document.getElementById('modelPresetSelect');
-            const customBox = document.getElementById('customModelBox');
-            const modelInput = document.getElementById('modelNameInput');
-            if (!modelSelect) return;
-
-            if (modelSelect.value === 'custom') {
-                if (customBox) customBox.classList.remove('hidden');
-                if (modelInput) modelInput.focus();
-            } else {
-                if (customBox) customBox.classList.add('hidden');
-                if (modelInput) modelInput.value = modelSelect.value;
-            }
-        }
-
         function saveAppSettings() {
-            const modelSelect = document.getElementById('modelPresetSelect');
-            if (modelSelect) {
-                config.model = modelSelect.value === 'custom'
-                    ? (document.getElementById('modelNameInput')?.value.trim() || 'gemini-4-hydrogen')
-                    : modelSelect.value;
-            }
-            const tokenEl = document.getElementById('accessTokenInput');
-            if (tokenEl) config.accessToken = tokenEl.value.trim();
             config.goal = parseInt(document.getElementById('calorieGoalInput').value) || 2000;
             localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
             document.getElementById('goalDisplay').innerText = config.goal;
-            const badge = document.getElementById('modelBadge');
-            if (badge) badge.innerText = config.model;
             renderHomeDashboard();
             syncWidgetData();
             showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
@@ -9754,17 +9612,6 @@ Script.complete();`;
 
             const modalBalanceEl = document.getElementById('bankModalBalance');
             if (modalBalanceEl) modalBalanceEl.innerText = balance.toLocaleString();
-
-            const badgeEl = document.getElementById('bankCheatDayBadge');
-            if (badgeEl) {
-                const dayMap = {
-                    saturday: 'เสาร์นี้ 🍕',
-                    sunday: 'อาทิตย์นี้ 🍕',
-                    friday: 'ศุกร์นี้ 🍕',
-                    none: 'กระปุกออม'
-                };
-                badgeEl.innerText = dayMap[calorieBankData.cheatDay] || 'Cheat Day ';
-            }
 
             const toggleEl = document.getElementById('bankAutoSaveToggle');
             if (toggleEl) toggleEl.checked = !!calorieBankData.autoSave;

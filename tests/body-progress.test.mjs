@@ -39,3 +39,18 @@ test('sortProgressPhotos orders oldest to newest by date then createdAt', () => 
   ];
   assert.deepEqual(sortProgressPhotos(photos).map(p => p.id), ['b', 'a', 'c']);
 });
+
+test('filterPhotosForOwner isolates photos by ownerKey and scopes legacy photos only to owner', () => {
+  const { filterPhotosForOwner } = bp;
+  const photos = [
+    { id: 'legacy', date: '2026-12-20', createdAt: 1 },
+    { id: 'owner-1', ownerKey: 'owner', date: '2026-12-26', createdAt: 2 },
+    { id: 'user-a', ownerKey: 'uid-a', date: '2026-12-27', createdAt: 3 },
+    { id: 'user-b', ownerKey: 'uid-b', date: '2026-12-27', createdAt: 4 }
+  ];
+
+  assert.deepEqual(filterPhotosForOwner(photos, 'owner').map(p => p.id), ['legacy', 'owner-1']);
+  assert.deepEqual(filterPhotosForOwner(photos, 'uid-a').map(p => p.id), ['user-a']);
+  assert.deepEqual(filterPhotosForOwner(photos, 'uid-b').map(p => p.id), ['user-b']);
+  assert.deepEqual(filterPhotosForOwner(photos, '').map(p => p.id), []);
+});

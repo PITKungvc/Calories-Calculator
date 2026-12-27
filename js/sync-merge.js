@@ -93,7 +93,7 @@
         const m = mergeArrayByKey(cv, lv, x => String(x.id || ''), (a, b) => Number(b.id || 0) - Number(a.id || 0));
         out[k] = m.value;
         totalAdded += m.added;
-      } else if (k === 'calsnap_v1_weights') {
+      } else if (k === 'calsnap_v1_weights' || k === 'calsnap_v1_waist') {
         const m = mergeArrayByKey(cv, lv, x => String(x.date || ''), (a, b) => String(a.date || '').localeCompare(String(b.date || '')));
         out[k] = m.value;
         totalAdded += m.added;

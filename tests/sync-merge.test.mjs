@@ -62,3 +62,26 @@ test('mergeCloudAndLocal returns addedFromCloud=false when local already has all
   const res = mergeCloudAndLocal(data, data);
   assert.equal(res.addedFromCloud, false);
 });
+
+test('mergeCloudAndLocal unions calsnap_v1_waist by date sorted ascending and keeps local edit on same date', () => {
+  const cloudData = {
+    calsnap_v1_waist: JSON.stringify([
+      { date: '2026-12-25', cm: 83.5 },
+      { date: '2026-12-26', cm: 83.0 }
+    ])
+  };
+  const localData = {
+    calsnap_v1_waist: JSON.stringify([
+      { date: '2026-12-26', cm: 82.8 },
+      { date: '2026-12-27', cm: 82.5 }
+    ])
+  };
+
+  const res = mergeCloudAndLocal(cloudData, localData);
+  assert.equal(res.addedFromCloud, true);
+  assert.deepEqual(JSON.parse(res.data.calsnap_v1_waist), [
+    { date: '2026-12-25', cm: 83.5 },
+    { date: '2026-12-26', cm: 82.8 },
+    { date: '2026-12-27', cm: 82.5 }
+  ]);
+});

@@ -57,6 +57,19 @@
     });
   }
 
+  function filterPhotosForOwner(photos, ownerKey) {
+    const key = String(ownerKey || '').trim();
+    if (!key || !Array.isArray(photos)) return [];
+    return sortProgressPhotos(
+      photos.filter(p => {
+        if (!p || typeof p !== 'object') return false;
+        const pOwner = String(p.ownerKey || '').trim();
+        // รูปเก่าที่บันทึกก่อนมี ownerKey ให้ถือเป็นของเจ้าของเครื่องเดิม ('owner') เท่านั้น
+        return pOwner ? pOwner === key : key === 'owner';
+      })
+    );
+  }
+
   function openDb() {
     return new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
@@ -75,13 +88,16 @@
     });
   }
 
-  async function listPhotos() {
+  async function listPhotos(ownerKey) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
       const req = store.getAll();
-      req.onsuccess = () => resolve(sortProgressPhotos(req.result || []));
+      req.onsuccess = () => {
+        const all = req.result || [];
+        resolve(ownerKey !== undefined ? filterPhotosForOwner(all, ownerKey) : sortProgressPhotos(all));
+      };
       req.onerror = () => reject(req.error || new Error('อ่านรูปภาพไม่สำเร็จ'));
     });
   }
@@ -108,14 +124,31 @@
     });
   }
 
+  async function clearPhotosForOwner(ownerKey) {
+    const key = String(ownerKey || '').trim();
+    if (!key) return 0;
+    const owned = await listPhotos(key);
+    if (!owned.length) return 0;
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      owned.forEach(p => store.delete(p.id));
+      tx.oncomplete = () => resolve(owned.length);
+      tx.onerror = () => reject(tx.error || new Error('ล้างรูปภาพไม่สำเร็จ'));
+    });
+  }
+
   const api = {
     upsertWaistEntry,
     removeWaistEntry,
     summarizeWaist,
     sortProgressPhotos,
+    filterPhotosForOwner,
     listPhotos,
     savePhoto,
-    deletePhoto
+    deletePhoto,
+    clearPhotosForOwner
   };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
