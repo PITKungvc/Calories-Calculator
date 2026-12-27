@@ -23,11 +23,53 @@
 
   function goalOffsetFromMode(goalMode) {
     const mode = String(goalMode || 'maintain');
-    if (mode === 'lose_fast' || mode === 'lose_aggressive') return -500;
-    if (mode.startsWith('lose')) return -300;
-    if (mode === 'gain_fast') return 400;
-    if (mode.startsWith('gain')) return 250;
+    if (mode === 'lose_chill') return -250;
+    if (mode === 'lose_standard') return -500;
+    if (mode === 'lose_fast' || mode === 'lose_aggressive') return -750;
+    if (mode === 'maintain') return 0;
+    if (mode === 'gain_lean') return 300;
+    if (mode === 'gain_fast') return 500;
+    if (mode.startsWith('lose')) return -500;
+    if (mode.startsWith('gain')) return 300;
     return 0;
+  }
+
+  function normalizeGoalSource(raw) {
+    if (raw === 'adaptive') return 'adaptive';
+    if (raw === 'manual') return 'manual';
+    return 'formula';
+  }
+
+  function shouldFormulaAutoUpdateGoal(config) {
+    return !Number(config && config.goal) || normalizeGoalSource(config && config.goalSource) === 'formula';
+  }
+
+  function resolveActiveTdee(config, profile) {
+    const source = normalizeGoalSource(config && config.goalSource);
+    const adaptiveVal = Number(config && config.adaptiveTdee);
+    if (source === 'adaptive' && adaptiveVal >= 1000) {
+      return {
+        tdee: Math.round(adaptiveVal),
+        source: 'adaptive',
+        isAdaptive: true,
+        subLabel: 'Adaptive'
+      };
+    }
+    const staticVal = Number(profile && profile.tdee);
+    if (staticVal >= 1000) {
+      return {
+        tdee: Math.round(staticVal),
+        source,
+        isAdaptive: false,
+        subLabel: 'kcal / วัน'
+      };
+    }
+    return {
+      tdee: null,
+      source,
+      isAdaptive: false,
+      subLabel: 'kcal / วัน'
+    };
   }
 
   /**
@@ -38,8 +80,8 @@
    */
   function computeAdaptiveTDEE(weights, meals, opts) {
     const options = opts || {};
-    const staticTdee = Math.max(1200, Number(options.staticTdee) || Number(options.currentGoal) || 2000);
-    const currentGoal = Math.max(1200, Number(options.currentGoal) || staticTdee);
+    const staticTdee = Math.max(1100, Number(options.staticTdee) || Number(options.currentGoal) || 2000);
+    const currentGoal = Math.max(1100, Number(options.currentGoal) || staticTdee);
     const goalOffset = goalOffsetFromMode(options.goalMode);
 
     // 1. Clean & sort weights ascending (keep latest per date)
@@ -157,7 +199,7 @@
     const spanDays = Math.round((endMs - windowWeights[0].ms) / dayMs);
     const ready = windowWeights.length >= 5 && spanDays >= 6 && validCalDays >= 5;
     const roundedTdee = Math.round(adaptive / 10) * 10;
-    const recommendedGoal = Math.max(1200, Math.round((roundedTdee + goalOffset) / 10) * 10);
+    const recommendedGoal = Math.max(1100, Math.round((roundedTdee + goalOffset) / 10) * 10);
     const confidence = !ready ? 'low' : (windowWeights.length >= 14 && validCalDays >= 14 ? 'high' : 'medium');
 
     return {
@@ -178,7 +220,13 @@
     };
   }
 
-  const api = { computeAdaptiveTDEE };
+  const api = {
+    computeAdaptiveTDEE,
+    goalOffsetFromMode,
+    normalizeGoalSource,
+    shouldFormulaAutoUpdateGoal,
+    resolveActiveTdee
+  };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
