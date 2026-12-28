@@ -3,9 +3,10 @@
   "appName": "PanHoon",
   "webDir": "www",
   "server": {
-    "url": "https://kalguroo-ai.vercel.app",
+    "url": "https://panhoon.vercel.app",
     "cleartext": false,
     "allowNavigation": [
+      "panhoon.vercel.app",
       "kalguroo-ai.vercel.app",
       "*.supabase.co"
     ]
