@@ -2684,7 +2684,7 @@
         <i class="ph ph-list text-xl"></i>
     </button>
 
-    <div id="toastHost" role="status" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[70] max-w-md mx-auto space-y-2 pointer-events-none" aria-live="polite"></div>
+    <div id="toastHost" role="status" class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[120] max-w-md mx-auto space-y-2 pointer-events-none" aria-live="polite"></div>
 
     <!-- แถบรายการแชท (เลื่อนจากด้านซ้าย) -->
     <div id="chatSidebar" role="dialog" aria-modal="true" aria-label="ประวัติแชท" class="hidden fixed inset-0 z-[60] overscroll-contain">
@@ -3972,13 +3972,39 @@
         }
 
         async function signInWithGoogle(targetEmail = '') {
-            await authReady;
-            if (!authClient) { showToast('โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดแอปใหม่', [], 4000); return; }
-            const opts = window.PanHoonAccountSwitcher
-                ? window.PanHoonAccountSwitcher.buildSwitchOAuthOptions(location.origin, targetEmail)
-                : { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } };
-            const { error } = await authClient.auth.signInWithOAuth({ provider: 'google', options: opts });
-            if (error) showLoginScreen(error.message);
+            const msgEl = document.getElementById('loginMessage');
+            if (msgEl) msgEl.textContent = 'กำลังเชื่อมต่อ Google…';
+            try {
+                await authReady;
+                if (!authClient) {
+                    if (!window.supabase) await loadLib(LIB_SUPABASE);
+                    if (window.supabase) {
+                        authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { flowType: 'pkce' } });
+                        authClient.auth.onAuthStateChange((event, session) => {
+                            authSession = session || null;
+                            setTimeout(renderAccount, 0);
+                        });
+                    }
+                }
+                if (!authClient) {
+                    const failText = 'โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตหรือลองเปิดใน Safari/Chrome';
+                    if (msgEl) msgEl.textContent = failText;
+                    showToast(failText, [], 5000);
+                    return;
+                }
+                const opts = window.PanHoonAccountSwitcher
+                    ? window.PanHoonAccountSwitcher.buildSwitchOAuthOptions(location.origin, targetEmail)
+                    : { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } };
+                const { error } = await authClient.auth.signInWithOAuth({ provider: 'google', options: opts });
+                if (error) {
+                    showLoginScreen(error.message);
+                    showToast(error.message, [], 5000);
+                }
+            } catch (e) {
+                const errText = e?.message || 'เชื่อมต่อ Google ไม่สำเร็จ ลองกดใหม่อีกครั้ง';
+                showLoginScreen(errText);
+                showToast(errText, [], 5000);
+            }
         }
 
         async function switchGoogleAccount(targetEmail = '') {
