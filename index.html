@@ -2798,6 +2798,10 @@
                 <h3 id="panhoonConfirmTitle" class="text-base font-semibold text-white">ยืนยันการทำรายการ</h3>
                 <p id="panhoonConfirmMessage" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed"></p>
             </div>
+            <div id="panhoonConfirmPinWrap" class="hidden space-y-1.5 pt-1">
+                <label for="panhoonConfirmPinInput" class="block text-[11px] font-medium text-slate-400">กรอกรหัส PIN ตัวเลขเพื่อยืนยัน</label>
+                <input id="panhoonConfirmPinInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="••••" class="w-full h-11 px-3.5 rounded-xl bg-zinc-950 border border-zinc-700 text-center text-lg tracking-[0.4em] font-semibold text-white tabular-nums focus:outline-none focus:border-brand-500">
+            </div>
             <div class="grid grid-cols-2 gap-2.5 pt-1">
                 <button type="button" id="panhoonConfirmCancelBtn" onclick="resolvePanhoonConfirm(false)" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-slate-200 text-xs font-semibold active:scale-95 transition">ยกเลิก</button>
                 <button type="button" id="panhoonConfirmOkBtn" onclick="resolvePanhoonConfirm(true)" class="py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold active:scale-95 transition">ยืนยัน</button>
@@ -4180,7 +4184,7 @@
             }
         }
 
-        function createAdminRow({ title, subtitle, meta, buttonText, buttonClass, onClick }) {
+        function createAdminRow({ title, subtitle, meta, buttonText, buttonClass, onClick, secondaryButton }) {
             const row = document.createElement('div');
             row.className = 'flex items-center justify-between gap-2.5 p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/80';
 
@@ -4206,13 +4210,27 @@
                 info.appendChild(metaEl);
             }
 
+            const actionsWrap = document.createElement('div');
+            actionsWrap.className = 'flex items-center gap-1.5 flex-shrink-0';
+
+            if (secondaryButton && secondaryButton.text) {
+                const secBtn = document.createElement('button');
+                secBtn.type = 'button';
+                secBtn.className = secondaryButton.className;
+                secBtn.textContent = secondaryButton.text;
+                if (secondaryButton.title) secBtn.title = secondaryButton.title;
+                secBtn.addEventListener('click', () => secondaryButton.onClick(secBtn));
+                actionsWrap.appendChild(secBtn);
+            }
+
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = buttonClass;
             btn.textContent = buttonText;
             btn.addEventListener('click', () => onClick(btn));
+            actionsWrap.appendChild(btn);
 
-            row.append(info, btn);
+            row.append(info, actionsWrap);
             return row;
         }
 
@@ -4255,7 +4273,13 @@
                         meta: `AI วันนี้ ${u.usedToday || 0}/${limit} ครั้ง${u.lastSignInAt ? ' • ล่าสุด ' + formatThaiDateTime(u.lastSignInAt) : ' • ยังไม่เคยล็อกอิน'}`,
                         buttonText: 'ถอดสิทธิ์',
                         buttonClass: 'px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-medium whitespace-nowrap active:scale-95 transition',
-                        onClick: (btn) => adminRevokeEmail(u.email, btn)
+                        onClick: (btn) => adminRevokeEmail(u.email, btn),
+                        secondaryButton: u.id ? {
+                            text: 'รีเซต',
+                            title: `รีเซตข้อมูลของ ${u.email}`,
+                            className: 'px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-medium whitespace-nowrap active:scale-95 transition',
+                            onClick: (btn) => adminResetUserData(u.email, btn)
+                        } : null
                     }));
                     allowedList.replaceChildren(...nodes);
                 }
@@ -4348,6 +4372,38 @@
                 await loadAdminUsers({ silent: true });
             } catch (e) {
                 setAdminStatus('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', true);
+            } finally {
+                if (triggerBtn) triggerBtn.disabled = false;
+            }
+        }
+
+        async function adminResetUserData(email, triggerBtn) {
+            if (!email) return;
+            const pin = await panhoonConfirm(
+                `ต้องการรีเซตข้อมูลโปรไฟล์และมื้ออาหารบน Cloud ของ ${email} เพื่อเริ่มกรอกข้อมูลใหม่ทั้งหมด?\n(สิทธิ์เข้าใช้งานยังคงอยู่)`,
+                { title: 'รีเซตข้อมูลผู้ใช้', confirmText: 'ยืนยันรีเซต', danger: true, requirePin: true }
+            );
+            if (!pin) return;
+            if (triggerBtn) triggerBtn.disabled = true;
+            setAdminStatus('');
+            try {
+                const res = await apiFetch('/api/admin', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, pin })
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    const errMsg = body.error || 'รีเซตข้อมูลไม่สำเร็จ';
+                    setAdminStatus(errMsg, true);
+                    showToast(errMsg, [], 4500);
+                    return;
+                }
+                setAdminStatus(`รีเซตข้อมูล ${body.email || email} แล้ว (ให้ผู้ใช้ออกจากระบบแล้วล็อกอินใหม่)`);
+                showToast('รีเซตข้อมูลผู้ใช้เรียบร้อยแล้ว');
+            } catch (e) {
+                setAdminStatus('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', true);
+                showToast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', [], 4000);
             } finally {
                 if (triggerBtn) triggerBtn.disabled = false;
             }
@@ -5016,38 +5072,80 @@
         }
 
         let panhoonConfirmResolver = null;
+        let panhoonConfirmRequirePin = false;
 
-        function panhoonConfirm(message, { title = 'ยืนยันการทำรายการ', confirmText = 'ยืนยัน', cancelText = 'ยกเลิก', danger = true } = {}) {
+        function panhoonConfirm(message, { title = 'ยืนยันการทำรายการ', confirmText = 'ยืนยัน', cancelText = 'ยกเลิก', danger = true, requirePin = false } = {}) {
             const modal = document.getElementById('panhoonConfirmModal');
-            if (!modal) return Promise.resolve(false);
+            if (!modal) return Promise.resolve(requirePin ? null : false);
             if (panhoonConfirmResolver) {
-                panhoonConfirmResolver(false);
+                panhoonConfirmResolver(panhoonConfirmRequirePin ? null : false);
                 panhoonConfirmResolver = null;
             }
+            panhoonConfirmRequirePin = !!requirePin;
             const titleEl = document.getElementById('panhoonConfirmTitle');
             const msgEl = document.getElementById('panhoonConfirmMessage');
             const okBtn = document.getElementById('panhoonConfirmOkBtn');
             const cancelBtn = document.getElementById('panhoonConfirmCancelBtn');
+            const pinWrap = document.getElementById('panhoonConfirmPinWrap');
+            const pinInput = document.getElementById('panhoonConfirmPinInput');
             if (titleEl) titleEl.textContent = title;
             if (msgEl) msgEl.textContent = String(message || '');
             if (cancelBtn) cancelBtn.textContent = cancelText;
             if (okBtn) {
                 okBtn.textContent = confirmText;
                 okBtn.className = danger
-                    ? 'py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold active:scale-95 transition'
-                    : 'py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold active:scale-95 transition';
+                    ? 'py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed'
+                    : 'py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-zinc-950 text-xs font-semibold active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed';
+                okBtn.disabled = !!requirePin;
+            }
+            if (pinWrap && pinInput) {
+                pinWrap.classList.toggle('hidden', !requirePin);
+                if (requirePin) {
+                    pinInput.value = '';
+                    pinInput.oninput = () => {
+                        const digits = pinInput.value.replace(/\D/g, '');
+                        if (pinInput.value !== digits) pinInput.value = digits;
+                        if (okBtn) okBtn.disabled = digits.length < 4;
+                    };
+                    pinInput.onkeydown = (e) => {
+                        if (e.key === 'Enter' && pinInput.value.replace(/\D/g, '').length >= 4) {
+                            e.preventDefault();
+                            resolvePanhoonConfirm(true);
+                        }
+                    };
+                } else {
+                    pinInput.oninput = null;
+                    pinInput.onkeydown = null;
+                }
             }
             modal.classList.remove('hidden');
-            setTimeout(() => { try { okBtn?.focus({ preventScroll: true }); } catch (e) {} }, 20);
+            setTimeout(() => { try { (requirePin && pinInput ? pinInput : okBtn)?.focus({ preventScroll: true }); } catch (e) {} }, 20);
             return new Promise((resolve) => { panhoonConfirmResolver = resolve; });
         }
 
         function resolvePanhoonConfirm(result) {
+            const needPin = panhoonConfirmRequirePin;
+            const pinInput = document.getElementById('panhoonConfirmPinInput');
+            if (needPin && result) {
+                const digits = String(pinInput?.value || '').replace(/\D/g, '');
+                if (digits.length < 4) {
+                    pinInput?.focus({ preventScroll: true });
+                    return;
+                }
+            }
             const modal = document.getElementById('panhoonConfirmModal');
             if (modal) modal.classList.add('hidden');
             const resolver = panhoonConfirmResolver;
             panhoonConfirmResolver = null;
-            if (resolver) resolver(!!result);
+            panhoonConfirmRequirePin = false;
+            if (!resolver) return;
+            if (needPin) {
+                const digits = String(pinInput?.value || '').replace(/\D/g, '');
+                if (pinInput) pinInput.value = '';
+                resolver(result ? digits : null);
+            } else {
+                resolver(!!result);
+            }
         }
 
         async function deleteChatThread(id) {

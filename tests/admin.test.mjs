@@ -18,6 +18,7 @@ let calls = [];
 let authUsers = [];
 let allowedRows = [];
 let usageRows = [];
+let deletedBackupIds = [];
 let failNext = null;
 
 test.beforeEach(() => {
@@ -25,9 +26,11 @@ test.beforeEach(() => {
   process.env.SUPABASE_URL = 'https://x.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_test';
   process.env.OWNER_EMAIL = 'Owner@X.com';
+  process.env.ADMIN_RESET_PIN = '1234';
   delete process.env.DAILY_AI_LIMIT;
 
   calls = [];
+  deletedBackupIds = [];
   failNext = null;
   authUsers = [
     {
@@ -102,6 +105,11 @@ test.beforeEach(() => {
     }
     if (u.includes('/rest/v1/calsnap_usage')) {
       return json(usageRows);
+    }
+    if (u.includes('/rest/v1/calsnap_backup') && method === 'DELETE') {
+      const m = u.match(/id=eq\.([^&]+)/);
+      if (m) deletedBackupIds.push(decodeURIComponent(m[1]));
+      return new Response(null, { status: 204 });
     }
     throw new Error('unexpected ' + method + ' ' + u);
   };
@@ -193,4 +201,30 @@ test('admin returns 502 if Supabase Auth Admin API fails', async () => {
 
 test('admin returns 405 for unsupported HTTP methods', async () => {
   assert.equal((await call('PUT', owner, {})).code, 405);
+});
+
+test('admin PATCH rejects unauthenticated and non-owner requests', async () => {
+  assert.equal((await call('PATCH', {}, { email: 'friend@x.com', pin: '1234' })).code, 401);
+  assert.equal((await call('PATCH', friend, { email: 'friend@x.com', pin: '1234' })).code, 403);
+  assert.equal(deletedBackupIds.length, 0);
+});
+
+test('admin PATCH validates email, owner guard, env PIN, numeric format, PIN match, and user existence', async () => {
+  assert.equal((await call('PATCH', owner, { email: 'bad', pin: '1234' })).code, 400);
+  assert.equal((await call('PATCH', owner, { email: 'owner@x.com', pin: '1234' })).code, 400);
+  assert.equal((await call('PATCH', owner, { email: 'friend@x.com', pin: '' })).code, 400);
+  assert.equal((await call('PATCH', owner, { email: 'friend@x.com', pin: 'abcd' })).code, 400);
+  assert.equal((await call('PATCH', owner, { email: 'friend@x.com', pin: '9999' })).code, 403);
+  assert.equal((await call('PATCH', owner, { email: 'preapproved@x.com', pin: '1234' })).code, 404);
+  delete process.env.ADMIN_RESET_PIN;
+  assert.equal((await call('PATCH', owner, { email: 'friend@x.com', pin: '1234' })).code, 500);
+  assert.equal(deletedBackupIds.length, 0);
+});
+
+test('admin PATCH deletes only user backup and inbox rows while keeping calsnap_allowed', async () => {
+  const res = await call('PATCH', ownerGoogle, { email: 'FRIEND@x.com', pin: '1234' });
+  assert.equal(res.code, 200);
+  assert.deepEqual(res.body, { ok: true, email: 'friend@x.com', userId: 'u-allowed' });
+  assert.deepEqual(deletedBackupIds.sort(), ['inbox:u-allowed', 'u:u-allowed']);
+  assert.ok(allowedRows.some(r => r.email === 'friend@x.com'));
 });

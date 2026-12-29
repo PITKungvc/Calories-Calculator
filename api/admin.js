@@ -2,6 +2,8 @@
 // GET    /api/admin -> { dailyLimit, today, pending, allowed }
 // POST   /api/admin { email } -> เพิ่มอีเมลเข้า calsnap_allowed
 // DELETE /api/admin { email } -> ถอดอีเมลออกจาก calsnap_allowed
+// PATCH  /api/admin { email, pin } -> รีเซตข้อมูล calsnap_backup (u:<id>, inbox:<id>) โดยคงสิทธิ์ calsnap_allowed
+import { timingSafeEqual } from 'node:crypto';
 import { identify } from './_auth.js';
 import { storeConfig, bangkokNow } from './_store.js';
 
@@ -11,6 +13,13 @@ function normalizeEmail(raw) {
   const email = String(raw || '').trim().toLowerCase();
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) return null;
   return email;
+}
+
+function pinsMatch(input, expected) {
+  const a = Buffer.from(String(input || ''), 'utf8');
+  const b = Buffer.from(String(expected || ''), 'utf8');
+  if (!a.length || !b.length || a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 
 function userDisplayName(u) {
@@ -121,6 +130,47 @@ export default async function handler(req, res) {
       });
       if (!r.ok) return res.status(502).json({ error: 'ถอดสิทธิ์อีเมลไม่สำเร็จ' });
       return res.status(200).json({ ok: true, email });
+    }
+
+    if (req.method === 'PATCH') {
+      const email = normalizeEmail(req.body?.email);
+      if (!email) return res.status(400).json({ error: 'รูปแบบอีเมลไม่ถูกต้อง' });
+      if (ownerEmail && email === ownerEmail) {
+        return res.status(400).json({ error: 'ไม่สามารถรีเซตข้อมูลเจ้าของแอปได้' });
+      }
+
+      const expectedPin = String(process.env.ADMIN_RESET_PIN || '').trim();
+      if (!expectedPin) {
+        return res.status(500).json({ error: 'ยังไม่ได้ตั้งค่ารหัส PIN บนเซิร์ฟเวอร์' });
+      }
+
+      const pin = String(req.body?.pin ?? '').trim();
+      if (!/^\d{4,8}$/.test(pin)) {
+        return res.status(400).json({ error: 'กรุณากรอก PIN เป็นตัวเลข 4–8 หลัก' });
+      }
+      if (!pinsMatch(pin, expectedPin)) {
+        return res.status(403).json({ error: 'รหัส PIN ไม่ถูกต้อง' });
+      }
+
+      const uRes = await fetch(`${baseUrl}/auth/v1/admin/users?page=1&per_page=200`, { headers: cfg.headers });
+      if (!uRes.ok) return res.status(502).json({ error: 'โหลดข้อมูลผู้ใช้จาก Supabase ไม่สำเร็จ' });
+      const uPayload = await uRes.json();
+      const targetUser = (Array.isArray(uPayload?.users) ? uPayload.users : [])
+        .find(u => String(u.email || '').trim().toLowerCase() === email);
+      if (!targetUser?.id) {
+        return res.status(404).json({ error: 'ไม่พบบัญชีผู้ใช้นี้ในระบบ (อาจยังไม่เคยล็อกอิน)' });
+      }
+
+      const mainId = `u:${targetUser.id}`;
+      const inboxId = `inbox:${targetUser.id}`;
+      const [delMain, delInbox] = await Promise.all([
+        fetch(`${baseUrl}/rest/v1/calsnap_backup?id=eq.${encodeURIComponent(mainId)}`, { method: 'DELETE', headers: cfg.headers }),
+        fetch(`${baseUrl}/rest/v1/calsnap_backup?id=eq.${encodeURIComponent(inboxId)}`, { method: 'DELETE', headers: cfg.headers })
+      ]);
+      if (!delMain.ok || !delInbox.ok) {
+        return res.status(502).json({ error: 'รีเซตข้อมูลผู้ใช้ไม่สำเร็จ' });
+      }
+      return res.status(200).json({ ok: true, email, userId: targetUser.id });
     }
 
     return res.status(405).json({ error: 'Method Not Allowed' });
