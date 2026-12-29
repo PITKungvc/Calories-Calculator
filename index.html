@@ -3969,10 +3969,11 @@
         const DATA_OWNER_KEY = 'calsnap_data_owner';
         let authClient = null;
         let authSession = null;
+        let authGateBlocked = false;
         let authReady = Promise.resolve();
 
         function currentUser() {
-            return authSession ? { id: authSession.user.id, email: authSession.user.email } : null;
+            return authSession ? { id: authSession.user.id, email: authSession.user.email, user_metadata: authSession.user.user_metadata || {} } : null;
         }
 
         async function initAuth() {
@@ -4007,6 +4008,7 @@
         }
 
         function showLoginScreen(message) {
+            if (message) authGateBlocked = true;
             document.getElementById('loginMessage').textContent = message;
             document.getElementById('loginSwitch').classList.toggle('hidden', !authSession);
             document.getElementById('loginScreen').classList.remove('hidden');
@@ -4107,6 +4109,7 @@
             if (!pushed && localStorage.getItem(SYNC_DIRTY_KEY) === '1' &&
                 !(await panhoonConfirm('ข้อมูลล่าสุดยังไม่ขึ้น cloud ถ้าออกจากระบบตอนนี้ข้อมูลล่าสุดจะหาย', { title: 'ออกจากระบบ', confirmText: 'ออกเลย', danger: true }))) return;
             const photoOwner = currentPhotoOwnerKey();
+            authGateBlocked = false;
             try { await authClient?.auth.signOut({ scope: 'local' }); } catch (e) {}
             try { await window.PanHoonBodyProgress?.clearPhotosForOwner(photoOwner); } catch (e) {}
             wipeLocalData(null);
@@ -4114,6 +4117,7 @@
         }
 
         async function switchAccount() {
+            authGateBlocked = false;
             try { await authClient?.auth.signOut({ scope: 'local' }); } catch (e) {}
             location.reload();
         }
@@ -4420,7 +4424,7 @@
             const avatarUrl = customAvatar || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '';
             document.getElementById('profileAvatarRemoveBtn')?.classList.toggle('hidden', !customAvatar);
 
-            if (signedIn) {
+            if (signedIn && !authGateBlocked) {
                 document.getElementById('loginScreen')?.classList.add('hidden');
                 maybePlayAiMascotWave();
             }
@@ -8729,6 +8733,8 @@ ${lines.join('\n')}
                     return;
                 }
                 if (!res.ok) return;
+                authGateBlocked = false;
+                document.getElementById('loginScreen')?.classList.add('hidden');
                 const out = await res.json();
                 const isOwner = out.isOwner !== false;
                 if (!(await claimLocalData(isOwner))) return;
