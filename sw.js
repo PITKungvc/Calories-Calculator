@@ -1,5 +1,5 @@
 // CalSnap Service Worker - PWA standalone + ใช้งานออฟไลน์ (cache ก่อน อัปเดตเบื้องหลัง)
-const CACHE_NAME = 'calsnap-v60';
+const CACHE_NAME = 'calsnap-v61';
 const PRECACHE = ['/', '/manifest.json', '/js/adaptive-tdee.js', '/js/muscle-map.js', '/js/exercise-animator.js', '/js/exercises.js', '/js/workout.js', '/js/workout-nutrition.js', '/js/body-progress.js', '/js/food-camera.js', '/js/onboarding.js', '/js/mascot-coach.js', '/js/account-switcher.js', '/js/sync-merge.js', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/assets/nutrients/protein.jpg', '/assets/nutrients/carbs.jpg', '/assets/nutrients/fat.jpg', '/assets/nutrients/sugar.jpg', '/assets/nutrients/sodium.jpg', '/assets/nutrients/fiber.jpg', '/assets/mascot/panhoon-logo-nobg.png'];
 
 self.addEventListener('install', (event) => {
