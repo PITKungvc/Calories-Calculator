@@ -354,6 +354,8 @@
         #streakModal > div,
         #bankModal > div,
         #mealTargetModal > div,
+        #exercisePickerModal > div,
+        #workoutPlateModal > div,
         #chatSidebar > aside {
             background-color: rgba(22, 23, 27, 0.78) !important;
             border-color: rgba(255, 255, 255, 0.14) !important;
@@ -367,6 +369,8 @@
         html.theme-light #streakModal > div,
         html.theme-light #bankModal > div,
         html.theme-light #mealTargetModal > div,
+        html.theme-light #exercisePickerModal > div,
+        html.theme-light #workoutPlateModal > div,
         html.theme-light #chatSidebar > aside {
             background-color: rgba(255, 255, 255, 0.80) !important;
             border-color: rgba(255, 255, 255, 0.92) !important;
@@ -376,7 +380,8 @@
             #hubFoodBtn, #hubWorkoutBtn, #hubThemeBtn, #hubQuickStrip button,
             #appHeader, #bottomNavDock,
             #quickAddSheet > div, #panhoonConfirmModal > div, #shareCardModal > div,
-            #streakModal > div, #bankModal > div, #mealTargetModal > div, #chatSidebar > aside {
+            #streakModal > div, #bankModal > div, #mealTargetModal > div,
+            #exercisePickerModal > div, #workoutPlateModal > div, #chatSidebar > aside {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
             }
@@ -384,7 +389,8 @@
             #hubWorkoutBtn { background: linear-gradient(155deg, rgba(56, 189, 248, 0.22) 0%, #0e182a 100%); }
             #hubThemeBtn, #hubQuickStrip button, #appHeader, #bottomNavDock,
             #quickAddSheet > div, #panhoonConfirmModal > div, #shareCardModal > div,
-            #streakModal > div, #bankModal > div, #mealTargetModal > div, #chatSidebar > aside {
+            #streakModal > div, #bankModal > div, #mealTargetModal > div,
+            #exercisePickerModal > div, #workoutPlateModal > div, #chatSidebar > aside {
                 background-color: #18181b !important;
             }
             html.theme-light #hubThemeBtn, html.theme-light #hubQuickStrip button,
@@ -392,6 +398,7 @@
             html.theme-light #quickAddSheet > div, html.theme-light #panhoonConfirmModal > div,
             html.theme-light #shareCardModal > div, html.theme-light #streakModal > div,
             html.theme-light #bankModal > div, html.theme-light #mealTargetModal > div,
+            html.theme-light #exercisePickerModal > div, html.theme-light #workoutPlateModal > div,
             html.theme-light #chatSidebar > aside {
                 background-color: #ffffff !important;
             }
@@ -3636,20 +3643,20 @@
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-2xl max-h-[88vh] flex flex-col overscroll-contain">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
                 <div class="text-sm font-semibold text-white flex items-center gap-2">
-                    <i class="ph-bold ph-barbell text-brand-400"></i> เลือกท่าออกกำลังกาย
+                    <i class="ph-bold ph-barbell text-sky-400"></i> <span id="exercisePickerTitle">เลือกท่าออกกำลังกาย</span>
                 </div>
                 <button type="button" onclick="PanHoonWorkout.closePicker()" aria-label="ปิดหน้าต่างเลือกท่าออกกำลังกาย" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
                     <i class="ph-bold ph-x"></i>
                 </button>
             </div>
             <div id="workoutBodyModelBox"></div>
-            <input id="workoutExSearch" type="search" aria-label="ค้นหาชื่อท่าออกกำลังกาย" oninput="PanHoonWorkout.renderPicker()" placeholder="ค้นหาชื่อท่า เช่น Bench, อก, Squat, หลัง..." class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-slate-500 outline-none focus:border-brand-500">
+            <input id="workoutExSearch" type="search" aria-label="ค้นหาชื่อท่าออกกำลังกาย" oninput="PanHoonWorkout.renderPicker()" placeholder="ค้นหาชื่อท่า เช่น Bench, อก, Squat, หลัง..." class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500">
             <div id="workoutMuscleTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
             <div id="workoutExList" class="flex-1 overflow-y-auto space-y-2 min-h-[200px] pr-1"></div>
             <div class="pt-2 border-t border-zinc-800 space-y-1.5">
                 <div class="text-[11px] text-slate-400 font-medium">หรือเพิ่มท่าใหม่เอง</div>
                 <div class="flex gap-1.5">
-                    <input id="customExNameInput" type="text" aria-label="ชื่อท่าออกกำลังกายใหม่" placeholder="ชื่อท่าใหม่..." class="flex-1 min-w-0 p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-white outline-none focus:border-brand-500">
+                    <input id="customExNameInput" type="text" aria-label="ชื่อท่าออกกำลังกายใหม่" placeholder="ชื่อท่าใหม่..." class="flex-1 min-w-0 p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-white outline-none focus:border-sky-500">
                     <select id="customExMuscleSelect" aria-label="เลือกกลุ่มกล้ามเนื้อของท่าใหม่" class="p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-white outline-none">
                         <option value="chest">อก</option>
                         <option value="back">หลัง</option>
@@ -3659,9 +3666,24 @@
                         <option value="core">ท้อง</option>
                         <option value="cardio">คาร์ดิโอ</option>
                     </select>
-                    <button type="button" onclick="PanHoonWorkout.addCustomExercise()" class="px-3 py-2 rounded-lg bg-brand-500 text-zinc-950 text-xs font-semibold">เพิ่ม</button>
+                    <button type="button" onclick="PanHoonWorkout.addCustomExercise()" class="px-3 py-2 rounded-lg bg-sky-500 text-zinc-950 text-xs font-semibold">เพิ่ม</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal: Barbell Plate Calculator (คำนวณแผ่นน้ำหนักบาร์เบล) -->
+    <div id="workoutPlateModal" role="dialog" aria-modal="true" aria-label="คำนวณแผ่นน้ำหนักบาร์เบล" onclick="PanHoonWorkout.closePlateCalc()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 sm:p-4 overscroll-contain">
+        <div onclick="event.stopPropagation()" class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl overscroll-contain">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-800/80">
+                <div class="text-sm font-semibold text-white flex items-center gap-2">
+                    <i class="ph-bold ph-disc text-sky-400 text-lg"></i> คำนวณแผ่นเหล็กบาร์เบล
+                </div>
+                <button type="button" onclick="PanHoonWorkout.closePlateCalc()" aria-label="ปิดเครื่องคำนวณแผ่นเหล็ก" class="hit-expand w-8 h-8 rounded-full bg-zinc-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div id="workoutPlateBody"></div>
         </div>
     </div>
 
@@ -4989,6 +5011,7 @@
                     ['reviewModal', () => closeReviewModal()],
                     ['menuScanModal', () => closeMenuScanModal()],
                     ['combosModal', () => closeCombosModal()],
+                    ['workoutPlateModal', () => window.PanHoonWorkout?.closePlateCalc()],
                     ['exercisePickerModal', () => window.PanHoonWorkout?.closePicker()],
                     ['officialSearchModal', () => closeOfficialSearchModal()],
                     ['photoSourceModal', () => closePhotoSourceModal()],
@@ -5142,13 +5165,13 @@
             const showWorkoutBtn = (currentActiveTab === 'home' || currentActiveTab === 'workout');
             const locked = !isOwnerAccount();
             if (isWorkout) {
-                btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500 text-zinc-950 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
+                btn.className = 'h-9 px-2.5 rounded-xl bg-sky-500 text-zinc-950 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
                 btn.innerHTML = '<i class="ph-bold ph-arrow-left text-sm" aria-hidden="true"></i><span>กลับ</span>';
             } else if (locked) {
                 btn.className = 'h-9 px-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-slate-400 hover:text-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
                 btn.innerHTML = '<i class="ph-bold ph-lock-simple text-xs text-amber-400" aria-hidden="true"></i><span>เวท</span>';
             } else {
-                btn.className = 'h-9 px-2.5 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
+                btn.className = 'h-9 px-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-semibold flex items-center gap-1 whitespace-nowrap';
                 btn.innerHTML = '<i class="ph-bold ph-barbell text-sm" aria-hidden="true"></i><span>เวท</span>';
             }
             btn.classList.toggle('hidden', !showWorkoutBtn);
@@ -9154,7 +9177,7 @@ ${lines.join('\n')}
         }
 
         // สำรองข้อมูลทั้งหมด (มื้ออาหาร, โปรไฟล์, ตั้งค่า, ธนาคารแคลอรี่, แชต AI)
-        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights', 'calsnap_v1_waist', 'calsnap_v1_workouts', 'calsnap_v1_routines', 'calsnap_v1_custom_exercises'];
+        const BACKUP_KEYS = [STORAGE_MEALS, STORAGE_PROFILE, STORAGE_CONFIG, STORAGE_WATER, STORAGE_COMBOS, 'calsnap_calorie_bank', 'calsnap_v1_ai_chat', 'calsnap_v1_ai_threads', 'calsnap_v1_weights', 'calsnap_v1_waist', 'calsnap_v1_workouts', 'calsnap_v1_routines', 'calsnap_v1_custom_exercises', 'calsnap_v1_exercise_notes'];
 
         async function backupJsonData() {
             const data = {};

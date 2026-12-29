@@ -1,5 +1,7 @@
-// PanHoon (ปั้นหุ่น) — Built-in Workout Tracker (Hevy-Lite Phase 1)
-// รองรับ Routine, จด kg x reps, Previous Set, Rest Timer + Native iOS Notification, PR Detection และ Supabase Sync
+// PanHoon (ปั้นหุ่น) — Built-in Workout Tracker (Hevy-grade Phase 2 Set A)
+// รองรับ Routine, จด kg x reps, Set Types (W/1..N/D/F), 1-Tap Previous Fill, Swap ท่า,
+// โน้ตจำเครื่องต่อท่า, Tracking Modes (Weight/Bodyweight/Duration/Cardio), Plate Calculator,
+// Rest Timer + Native iOS Notification, PR Detection (ตัด Warmup ออก) และ Supabase Sync
 (function (root) {
   'use strict';
 
@@ -8,15 +10,31 @@
   const KEY_CUSTOM_EX = 'calsnap_v1_custom_exercises';
   const KEY_ACTIVE = 'calsnap_v1_active_workout';
   const KEY_REST_DEFAULT = 'calsnap_v1_rest_sec';
+  const KEY_EX_NOTES = 'calsnap_v1_exercise_notes';
+
+  const SET_TYPE_ORDER = ['normal', 'warmup', 'dropset', 'failure'];
+  const PLATE_SIZES_KG = [20, 15, 10, 5, 2.5, 1.25];
 
   let elapsedInterval = null;
   let restInterval = null;
   let demoAnimInterval = null;
   let restEndAt = 0;
-  let pickerMode = 'active'; // 'active' | 'routine'
+  let pickerMode = 'active'; // 'active' | 'routine' | 'swap'
+  let swapTargetIdx = -1;
   let pickerMuscle = 'all';
-  let editingRoutine = null; // draft routine object while editing
+  let editingRoutine = null;
   let expandedCueIds = {};
+  let expandedNoteIds = {};
+  let plateCalcState = { exIdx: -1, setIdx: -1, targetKg: 60, barKg: 20 };
+
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   function ensureDemoAnimator() {
     if (demoAnimInterval) return;
@@ -43,6 +61,13 @@
 
   function toast(msg) {
     if (typeof root.showToast === 'function') root.showToast(msg);
+  }
+
+  async function askConfirm(message, opts) {
+    if (typeof root.panhoonConfirm === 'function') {
+      return !!(await root.panhoonConfirm(message, opts));
+    }
+    return false;
   }
 
   function loadJSON(key, fallback) {
@@ -81,6 +106,30 @@
     return [...loadCustomExercises(), ...getLib().EXERCISES];
   }
 
+  function loadExerciseNotes() {
+    const obj = loadJSON(KEY_EX_NOTES, {});
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  }
+
+  function getExerciseNote(exId) {
+    if (!exId) return '';
+    return String(loadExerciseNotes()[exId] || '');
+  }
+
+  function setExerciseNote(exId, text) {
+    if (!exId) return;
+    const notes = loadExerciseNotes();
+    const cleaned = String(text || '');
+    if (cleaned.trim()) notes[exId] = cleaned;
+    else delete notes[exId];
+    localStorage.setItem(KEY_EX_NOTES, JSON.stringify(notes));
+  }
+
+  function toggleNote(exId) {
+    expandedNoteIds[exId] = !expandedNoteIds[exId];
+    renderWorkoutView();
+  }
+
   function loadActive() {
     return loadJSON(KEY_ACTIVE, null);
   }
@@ -99,6 +148,107 @@
     localStorage.setItem(KEY_REST_DEFAULT, String(sec));
   }
 
+  // Pure helper: แยกโหมดบันทึกตามประเภทท่า
+  function getTrackingMode(ex) {
+    if (!ex || typeof ex !== 'object') return 'weight_reps';
+    if (ex.id === 'plank' || /วินาที/.test(String(ex.name || '') + ' ' + String(ex.th || ''))) {
+      return 'duration_sec';
+    }
+    if (ex.muscle === 'cardio') return 'cardio_min';
+    if (ex.eq === 'Bodyweight') return 'bodyweight_reps';
+    return 'weight_reps';
+  }
+
+  function resolveFullExercise(ex) {
+    if (!ex) return null;
+    return getAllExercises().find((e) => e.id === ex.id) || ex;
+  }
+
+  function getTrackingModeFor(ex) {
+    const full = resolveFullExercise(ex);
+    return getTrackingMode(full || ex);
+  }
+
+  // Pure helpers: Set Type (normal / warmup / dropset / failure)
+  function cycleSetType(cur) {
+    const idx = SET_TYPE_ORDER.indexOf(cur || 'normal');
+    return SET_TYPE_ORDER[(idx + 1) % SET_TYPE_ORDER.length];
+  }
+
+  function formatSetBadge(type, workingNum) {
+    if (type === 'warmup') return 'W';
+    if (type === 'dropset') return 'D';
+    if (type === 'failure') return 'F';
+    return String(Math.max(1, Number(workingNum) || 1));
+  }
+
+  function setBadgeClass(type) {
+    if (type === 'warmup') return 'bg-amber-500/20 border border-amber-500/40 text-amber-300';
+    if (type === 'dropset') return 'bg-violet-500/20 border border-violet-500/40 text-violet-300';
+    if (type === 'failure') return 'bg-rose-500/20 border border-rose-500/40 text-rose-300';
+    return 'bg-zinc-950 border border-zinc-800 text-slate-300';
+  }
+
+  function setTypeTitle(type) {
+    if (type === 'warmup') return 'วอร์มอัพ (ไม่นับ PR)';
+    if (type === 'dropset') return 'ดรอปเซต';
+    if (type === 'failure') return 'หมดแรง (Failure)';
+    return 'เซตปกติ (แตะเปลี่ยน W/D/F)';
+  }
+
+  // Pure helper: คำนวณแผ่นเหล็กบาร์เบลต่อข้าง (Olympic plates)
+  function calcBarbellPlates(targetKg, barKg = 20) {
+    const bar = Math.max(0, Number(barKg) || 20);
+    const target = Math.max(0, Number(targetKg) || 0);
+    if (target <= bar) {
+      return {
+        targetKg: target,
+        barKg: bar,
+        perSideKg: 0,
+        plates: [],
+        achievedKg: bar,
+        remainderKg: 0
+      };
+    }
+    const perSideRaw = (target - bar) / 2;
+    let remaining = Math.round(perSideRaw * 1000) / 1000;
+    const plates = [];
+    for (const size of PLATE_SIZES_KG) {
+      if (remaining + 1e-6 >= size) {
+        const count = Math.floor((remaining + 1e-6) / size);
+        if (count > 0) {
+          plates.push({ kg: size, count });
+          remaining = Math.round((remaining - size * count) * 1000) / 1000;
+        }
+      }
+    }
+    const achievedSide = plates.reduce((s, p) => s + p.kg * p.count, 0);
+    const achievedKg = Math.round((bar + achievedSide * 2) * 100) / 100;
+    const remainderKg = Math.round(Math.max(0, target - achievedKg) * 100) / 100;
+    return {
+      targetKg: target,
+      barKg: bar,
+      perSideKg: Math.round(perSideRaw * 100) / 100,
+      plates,
+      achievedKg,
+      remainderKg
+    };
+  }
+
+  function formatPrevText(p, mode) {
+    if (!p) return '-';
+    if (mode === 'duration_sec') return `${p.reps || 0}s`;
+    if (mode === 'cardio_min') {
+      const dist = Number(p.kg) || 0;
+      return dist > 0 ? `${dist}km·${p.reps || 0}m` : `${p.reps || 0} นาที`;
+    }
+    if (mode === 'bodyweight_reps') {
+      const addKg = Number(p.kg) || 0;
+      return addKg > 0 ? `+${addKg}×${p.reps || 0}` : `${p.reps || 0} ครั้ง`;
+    }
+    return `${p.kg || 0}×${p.reps || 0}`;
+  }
+
   // Epley 1RM formula for PR detection
   function calcEpley1RM(kg, reps) {
     const w = Number(kg) || 0;
@@ -108,7 +258,6 @@
     return Math.round(w * (1 + r / 30) * 10) / 10;
   }
 
-  // Find previous sets for an exercise from the most recent completed workout
   function getPreviousSets(exerciseId) {
     const history = loadWorkouts();
     for (let i = 0; i < history.length; i++) {
@@ -120,7 +269,6 @@
     return [];
   }
 
-  // Find historical best 1RM for PR check
   function getHistoricalBest1RM(exerciseId) {
     const history = loadWorkouts();
     let best = 0;
@@ -128,7 +276,7 @@
       (w.exercises || []).forEach((ex) => {
         if (ex.id !== exerciseId) return;
         (ex.sets || []).forEach((s) => {
-          if (s.done !== false) {
+          if (s.done !== false && s.type !== 'warmup') {
             const rm = calcEpley1RM(s.kg, s.reps);
             if (rm > best) best = rm;
           }
@@ -251,7 +399,7 @@
           const sets = [];
           for (let i = 0; i < count; i++) {
             const p = prev[i] || prev[prev.length - 1];
-            sets.push({ kg: p ? p.kg : '', reps: p ? p.reps : '', done: false });
+            sets.push({ kg: p ? p.kg : '', reps: p ? p.reps : '', type: p?.type || 'normal', done: false });
           }
           return { id: ex.id, name: ex.name, muscle: ex.muscle || 'chest', sets };
         });
@@ -278,7 +426,7 @@
     if (!active || !active.exercises[exIdx]) return;
     const sets = active.exercises[exIdx].sets;
     const last = sets[sets.length - 1];
-    sets.push({ kg: last ? last.kg : '', reps: last ? last.reps : '', done: false });
+    sets.push({ kg: last ? last.kg : '', reps: last ? last.reps : '', type: 'normal', done: false });
     saveActive(active);
     renderWorkoutView();
   }
@@ -306,6 +454,54 @@
     saveActive(active);
   }
 
+  function cycleSetTypeAt(exIdx, setIdx) {
+    const active = loadActive();
+    if (!active || !active.exercises[exIdx]?.sets[setIdx]) return;
+    const s = active.exercises[exIdx].sets[setIdx];
+    s.type = cycleSetType(s.type);
+    saveActive(active);
+    try { root.Capacitor?.Plugins?.Haptics?.impact({ style: 'LIGHT' }); } catch (e) {}
+    renderWorkoutView();
+  }
+
+  function applyPreviousSet(exIdx, setIdx) {
+    const active = loadActive();
+    if (!active || !active.exercises[exIdx]?.sets[setIdx]) return;
+    const ex = active.exercises[exIdx];
+    const prev = getPreviousSets(ex.id);
+    const p = prev[setIdx];
+    if (!p) return;
+    ex.sets[setIdx].kg = p.kg !== undefined && p.kg !== null ? p.kg : '';
+    ex.sets[setIdx].reps = p.reps !== undefined && p.reps !== null ? p.reps : '';
+    if (p.type) ex.sets[setIdx].type = p.type;
+    saveActive(active);
+    try { root.Capacitor?.Plugins?.Haptics?.impact({ style: 'LIGHT' }); } catch (e) {}
+    renderWorkoutView();
+  }
+
+  function applyAllPreviousSets(exIdx) {
+    const active = loadActive();
+    if (!active || !active.exercises[exIdx]) return;
+    const ex = active.exercises[exIdx];
+    const prev = getPreviousSets(ex.id);
+    if (!prev.length) return;
+    let filled = 0;
+    ex.sets.forEach((s, i) => {
+      const p = prev[i] || prev[prev.length - 1];
+      if (!p) return;
+      if (s.done) return;
+      s.kg = p.kg !== undefined && p.kg !== null ? p.kg : '';
+      s.reps = p.reps !== undefined && p.reps !== null ? p.reps : '';
+      filled += 1;
+    });
+    if (filled > 0) {
+      saveActive(active);
+      try { root.Capacitor?.Plugins?.Haptics?.impact({ style: 'LIGHT' }); } catch (e) {}
+      toast(`กรอกค่าจากรอบก่อน ${filled} เซตแล้ว`);
+      renderWorkoutView();
+    }
+  }
+
   function toggleSetDone(exIdx, setIdx) {
     const active = loadActive();
     if (!active || !active.exercises[exIdx]?.sets[setIdx]) return;
@@ -319,8 +515,124 @@
     renderWorkoutView();
   }
 
-  function cancelWorkout() {
-    if (!confirm('ยกเลิกการฝึกครั้งนี้ใช่หรือไม่? ข้อมูลที่จดไว้จะไม่ถูกบันทึก')) return;
+  // Plate Calculator modal
+  function openPlateCalc(exIdx, setIdx, initialKg) {
+    const active = loadActive();
+    let kg = Number(initialKg);
+    if (!(kg > 0) && active?.exercises[exIdx]?.sets[setIdx]) {
+      kg = Number(active.exercises[exIdx].sets[setIdx].kg) || 0;
+    }
+    plateCalcState = {
+      exIdx: Number.isInteger(exIdx) ? exIdx : -1,
+      setIdx: Number.isInteger(setIdx) ? setIdx : -1,
+      targetKg: kg > 0 ? kg : 60,
+      barKg: plateCalcState.barKg || 20
+    };
+    renderPlateCalcModal();
+    document.getElementById('workoutPlateModal')?.classList.remove('hidden');
+  }
+
+  function closePlateCalc() {
+    document.getElementById('workoutPlateModal')?.classList.add('hidden');
+  }
+
+  function setPlateCalcTarget(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0) return;
+    plateCalcState.targetKg = Math.min(500, n);
+    renderPlateCalcModal();
+  }
+
+  function adjustPlateCalcTarget(delta) {
+    plateCalcState.targetKg = Math.max(0, Math.min(500, Math.round((plateCalcState.targetKg + delta) * 2) / 2));
+    renderPlateCalcModal();
+  }
+
+  function setPlateCalcBar(barKg) {
+    plateCalcState.barKg = Number(barKg) || 20;
+    renderPlateCalcModal();
+  }
+
+  function applyPlateCalcToSet() {
+    const active = loadActive();
+    const { exIdx, setIdx, targetKg, barKg } = plateCalcState;
+    const calc = calcBarbellPlates(targetKg, barKg);
+    if (active && active.exercises[exIdx]?.sets[setIdx]) {
+      active.exercises[exIdx].sets[setIdx].kg = calc.achievedKg;
+      saveActive(active);
+      renderWorkoutView();
+      toast(`ใส่น้ำหนัก ${calc.achievedKg} kg เรียบร้อยแล้ว`);
+    }
+    closePlateCalc();
+  }
+
+  function renderPlateCalcModal() {
+    const body = document.getElementById('workoutPlateBody');
+    if (!body) return;
+    const calc = calcBarbellPlates(plateCalcState.targetKg, plateCalcState.barKg);
+    const plateColor = (kg) => {
+      if (kg >= 20) return 'bg-sky-500 text-zinc-950';
+      if (kg >= 15) return 'bg-amber-400 text-zinc-950';
+      if (kg >= 10) return 'bg-emerald-400 text-zinc-950';
+      if (kg >= 5) return 'bg-zinc-200 text-zinc-950';
+      return 'bg-zinc-700 text-white';
+    };
+    const visualPlates = [];
+    calc.plates.forEach((p) => {
+      for (let i = 0; i < p.count; i++) visualPlates.push(p.kg);
+    });
+    const canApply = plateCalcState.exIdx >= 0 && plateCalcState.setIdx >= 0;
+    body.innerHTML = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">น้ำหนักคานบาร์เบล</span>
+          <div class="flex items-center gap-1.5">
+            ${[20, 15, 10].map((b) => `
+              <button type="button" onclick="PanHoonWorkout.setPlateCalcBar(${b})" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${plateCalcState.barKg === b ? 'bg-sky-500 text-zinc-950' : 'bg-zinc-950 border border-zinc-800 text-slate-300'}">${b} kg</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="plateTargetInput" class="text-[11px] text-slate-400 block">น้ำหนักรวมที่ต้องการ (kg)</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="PanHoonWorkout.adjustPlateCalcTarget(-2.5)" class="w-14 h-11 flex-shrink-0 rounded-xl bg-zinc-950 border border-zinc-800 text-slate-200 font-bold text-sm tabular-nums active:scale-95 transition">-2.5</button>
+            <input id="plateTargetInput" type="number" step="0.5" inputmode="decimal" value="${plateCalcState.targetKg}" onchange="PanHoonWorkout.setPlateCalcTarget(this.value)" class="flex-1 min-w-0 h-11 rounded-xl bg-zinc-950 border border-sky-500/40 text-center text-xl font-bold text-white tabular-nums outline-none focus:border-sky-400">
+            <button type="button" onclick="PanHoonWorkout.adjustPlateCalcTarget(2.5)" class="w-14 h-11 flex-shrink-0 rounded-xl bg-zinc-950 border border-zinc-800 text-slate-200 font-bold text-sm tabular-nums active:scale-95 transition">+2.5</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800 space-y-3 text-center">
+          <div class="text-xs text-slate-400">ใส่ข้างละ <span class="text-sky-400 font-bold text-base tabular-nums">${calc.perSideKg} kg</span></div>
+          ${visualPlates.length === 0
+            ? `<div class="text-xs text-slate-500 py-2">${plateCalcState.targetKg <= plateCalcState.barKg ? 'ใช้คานเปล่าได้เลย' : 'ไม่มีแผ่นที่พอดีกับน้ำหนักนี้'}</div>`
+            : `<div class="flex flex-wrap items-center justify-center gap-1.5">
+                ${calc.plates.map((p) => `
+                  <span class="px-2.5 py-1.5 rounded-xl text-xs font-bold tabular-nums ${plateColor(p.kg)}">${p.kg} kg × ${p.count}</span>
+                `).join('')}
+              </div>`
+          }
+          <div class="text-[11px] text-slate-400 tabular-nums">
+            รวมจริง <span class="text-white font-semibold">${calc.achievedKg} kg</span>
+            ${calc.remainderKg > 0 ? ` · <span class="text-amber-400">ขาดอีก ${calc.remainderKg} kg</span>` : ''}
+          </div>
+        </div>
+
+        ${canApply
+          ? `<button type="button" onclick="PanHoonWorkout.applyPlateCalcToSet()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs active:scale-[0.98] transition">ใส่น้ำหนัก ${calc.achievedKg} kg ลงเซตนี้</button>`
+          : `<button type="button" onclick="PanHoonWorkout.closePlateCalc()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs active:scale-[0.98] transition">ปิด</button>`
+        }
+      </div>
+    `;
+  }
+
+  async function cancelWorkout() {
+    if (!(await askConfirm('ยกเลิกการฝึกครั้งนี้ใช่หรือไม่? ข้อมูลที่จดไว้จะไม่ถูกบันทึก', {
+      title: 'ยกเลิกการฝึก',
+      confirmText: 'ยกเลิกการฝึก',
+      cancelText: 'ฝึกต่อ',
+      danger: true
+    }))) return;
     stopRestTimer();
     clearInterval(elapsedInterval);
     saveActive(null);
@@ -332,10 +644,15 @@
     if (!active) return;
 
     const cleanedExercises = (active.exercises || [])
-      .map((ex) => ({
-        ...ex,
-        sets: (ex.sets || []).filter((s) => s.done || (Number(s.kg) > 0 && Number(s.reps) > 0))
-      }))
+      .map((ex) => {
+        const mode = getTrackingModeFor(ex);
+        const validSets = (ex.sets || []).filter((s) => {
+          if (s.done) return true;
+          if (mode === 'weight_reps') return Number(s.kg) > 0 && Number(s.reps) > 0;
+          return Number(s.reps) > 0;
+        });
+        return { ...ex, mode, sets: validSets };
+      })
       .filter((ex) => ex.sets.length > 0);
 
     if (cleanedExercises.length === 0) {
@@ -346,26 +663,37 @@
     let totalVolume = 0;
     let totalSets = 0;
     let prCount = 0;
+    let cardioMinTotal = 0;
 
     cleanedExercises.forEach((ex) => {
-      const prevBest = getHistoricalBest1RM(ex.id);
+      const mode = ex.mode || getTrackingModeFor(ex);
+      const prevBest = mode === 'weight_reps' ? getHistoricalBest1RM(ex.id) : 0;
       let sessionBest = 0;
       ex.sets.forEach((s) => {
         const kg = Number(s.kg) || 0;
         const reps = Number(s.reps) || 0;
-        totalVolume += kg * reps;
+        if (mode === 'cardio_min') {
+          cardioMinTotal += reps;
+        } else if (mode === 'weight_reps') {
+          totalVolume += kg * reps;
+        } else if (mode === 'bodyweight_reps' && kg > 0) {
+          totalVolume += kg * reps;
+        }
         totalSets += 1;
-        const rm = calcEpley1RM(kg, reps);
-        if (rm > sessionBest) sessionBest = rm;
+        if (mode === 'weight_reps' && s.type !== 'warmup') {
+          const rm = calcEpley1RM(kg, reps);
+          if (rm > sessionBest) sessionBest = rm;
+        }
       });
-      if (prevBest > 0 && sessionBest > prevBest) {
+      if (mode === 'weight_reps' && prevBest > 0 && sessionBest > prevBest) {
         ex.isPR = true;
         prCount++;
       }
     });
 
     const durationSec = Math.max(60, Math.round((Date.now() - active.startedAt) / 1000));
-    const estBurnKcal = Math.round((durationSec / 60) * 5.2); // ~5.2 kcal/min strength training
+    const strengthMin = Math.max(0, (durationSec / 60) - cardioMinTotal);
+    const estBurnKcal = Math.round(strengthMin * 5.2 + cardioMinTotal * 8.0);
 
     const record = {
       id: active.id,
@@ -411,14 +739,22 @@
     toast(`บันทึกตาราง "${wk.name}" ไว้ใช้ซ้ำแล้ว`);
   }
 
-  function deleteWorkout(workoutId) {
-    if (!confirm('ลบประวัติการฝึกนี้ใช่หรือไม่?')) return;
+  async function deleteWorkout(workoutId) {
+    if (!(await askConfirm('ลบประวัติการฝึกนี้ใช่หรือไม่?', {
+      title: 'ลบประวัติการฝึก',
+      confirmText: 'ลบประวัติ',
+      danger: true
+    }))) return;
     saveWorkouts(loadWorkouts().filter((w) => w.id !== workoutId));
     renderWorkoutView();
   }
 
-  function deleteRoutine(routineId) {
-    if (!confirm('ลบตารางเวทนี้ใช่หรือไม่?')) return;
+  async function deleteRoutine(routineId) {
+    if (!(await askConfirm('ลบตารางเวทนี้ใช่หรือไม่?', {
+      title: 'ลบตารางเวท',
+      confirmText: 'ลบตาราง',
+      danger: true
+    }))) return;
     saveRoutines(loadRoutines().filter((r) => r.id !== routineId));
     renderWorkoutView();
   }
@@ -498,7 +834,24 @@
 
   function openExercisePicker(mode = 'active') {
     pickerMode = mode;
+    swapTargetIdx = -1;
     pickerMuscle = 'all';
+    const titleEl = document.getElementById('exercisePickerTitle');
+    if (titleEl) titleEl.textContent = mode === 'routine' ? 'เพิ่มท่าเข้าตารางเวท' : 'เลือกท่าออกกำลังกาย';
+    const search = document.getElementById('workoutExSearch');
+    if (search) search.value = '';
+    renderExercisePicker();
+    document.getElementById('exercisePickerModal')?.classList.remove('hidden');
+  }
+
+  function openSwapPicker(exIdx) {
+    const active = loadActive();
+    if (!active || !active.exercises[exIdx]) return;
+    pickerMode = 'swap';
+    swapTargetIdx = exIdx;
+    pickerMuscle = active.exercises[exIdx].muscle || 'all';
+    const titleEl = document.getElementById('exercisePickerTitle');
+    if (titleEl) titleEl.textContent = 'สลับท่า (กล้ามเนื้อเดียวกัน)';
     const search = document.getElementById('workoutExSearch');
     if (search) search.value = '';
     renderExercisePicker();
@@ -507,6 +860,10 @@
 
   function closeExercisePicker() {
     document.getElementById('exercisePickerModal')?.classList.add('hidden');
+    if (pickerMode === 'swap') {
+      pickerMode = 'active';
+      swapTargetIdx = -1;
+    }
   }
 
   function setPickerMuscle(m) {
@@ -525,7 +882,7 @@
     }
     if (tabsEl) {
       tabsEl.innerHTML = lib.MUSCLE_GROUPS.map((g) => `
-        <button type="button" onclick="PanHoonWorkout.setPickerMuscle('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap ${pickerMuscle === g.id ? 'bg-brand-500 text-zinc-950' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">${g.label}</button>
+        <button type="button" onclick="PanHoonWorkout.setPickerMuscle('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap ${pickerMuscle === g.id ? 'bg-sky-500 text-zinc-950 font-semibold' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">${g.label}</button>
       `).join('');
     }
     if (listEl) {
@@ -543,19 +900,19 @@
             return `
               <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
                 <div class="flex items-center justify-between gap-2.5">
-                  <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${ex.id}')" class="w-11 h-11 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex-shrink-0 flex items-center justify-center" title="แตะดูท่าสาธิต">
+                  <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${escHtml(ex.id)}')" class="w-11 h-11 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex-shrink-0 flex items-center justify-center" title="แตะดูท่าสาธิต">
                     ${imgs ? `<img src="${imgs.start}" alt="" loading="lazy" class="w-full h-full object-cover">` : `<i class="ph-bold ph-barbell text-slate-500"></i>`}
                   </button>
-                  <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="flex-1 min-w-0 text-left">
-                    <div class="text-xs font-medium text-white truncate">${ex.name}</div>
-                    <div class="text-[10px] text-slate-400">${ex.th || ''} · ${ex.eq || 'Custom'}</div>
+                  <button type="button" onclick="PanHoonWorkout.pickExercise('${escHtml(ex.id)}')" class="flex-1 min-w-0 text-left">
+                    <div class="text-xs font-medium text-white truncate">${escHtml(ex.name)}</div>
+                    <div class="text-[10px] text-slate-400">${escHtml(ex.th || '')} · ${escHtml(ex.eq || 'Custom')}</div>
                   </button>
                   <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${ex.id}')" title="ดูท่าสาธิตและวิธีเล่น" class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 ${showCue ? 'text-brand-400 border-brand-500/40' : 'text-slate-400'} text-xs flex items-center justify-center">
+                    <button type="button" onclick="PanHoonWorkout.toggleCue('pk_${escHtml(ex.id)}')" title="ดูท่าสาธิตและวิธีเล่น" class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 ${showCue ? 'text-sky-400 border-sky-500/40' : 'text-slate-400'} text-xs flex items-center justify-center">
                       <i class="ph-bold ph-play-circle"></i>
                     </button>
-                    <button type="button" onclick="PanHoonWorkout.pickExercise('${ex.id}')" class="w-7 h-7 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs flex items-center justify-center">
-                      <i class="ph-bold ph-plus"></i>
+                    <button type="button" onclick="PanHoonWorkout.pickExercise('${escHtml(ex.id)}')" class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs flex items-center justify-center">
+                      <i class="ph-bold ${pickerMode === 'swap' ? 'ph-arrows-left-right' : 'ph-plus'}"></i>
                     </button>
                   </div>
                 </div>
@@ -569,6 +926,28 @@
   function pickExercise(exId) {
     const ex = getAllExercises().find((e) => e.id === exId);
     if (!ex) return;
+
+    if (pickerMode === 'swap' && swapTargetIdx >= 0) {
+      const active = loadActive();
+      if (active && active.exercises[swapTargetIdx]) {
+        const oldEx = active.exercises[swapTargetIdx];
+        const count = Math.max(1, (oldEx.sets || []).length || 3);
+        const prev = getPreviousSets(ex.id);
+        const sets = [];
+        for (let i = 0; i < count; i++) {
+          const p = prev[i] || prev[prev.length - 1];
+          sets.push({ kg: p ? p.kg : '', reps: p ? p.reps : '', type: oldEx.sets?.[i]?.type || 'normal', done: false });
+        }
+        active.exercises[swapTargetIdx] = { id: ex.id, name: ex.name, muscle: ex.muscle || oldEx.muscle, sets };
+        saveActive(active);
+        toast(`สลับเป็น "${ex.name}" แล้ว`);
+      }
+      pickerMode = 'active';
+      swapTargetIdx = -1;
+      closeExercisePicker();
+      renderWorkoutView();
+      return;
+    }
 
     if (pickerMode === 'routine' && editingRoutine) {
       if (!editingRoutine.exercises.some((e) => e.id === ex.id)) {
@@ -591,8 +970,8 @@
     const cur = loadActive();
     const prev = getPreviousSets(ex.id);
     const sets = prev.length > 0
-      ? prev.map((p) => ({ kg: p.kg, reps: p.reps, done: false }))
-      : [{ kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }];
+      ? prev.map((p) => ({ kg: p.kg, reps: p.reps, type: p.type || 'normal', done: false }))
+      : [{ kg: '', reps: '', type: 'normal', done: false }, { kg: '', reps: '', type: 'normal', done: false }, { kg: '', reps: '', type: 'normal', done: false }];
     cur.exercises.push({ id: ex.id, name: ex.name, muscle: ex.muscle, sets });
     saveActive(cur);
     closeExercisePicker();
@@ -619,24 +998,24 @@
     const active = loadActive();
     clearInterval(elapsedInterval);
 
-    // Routine Editor Screen (แก้ตารางเวทก่อนเริ่มเล่น)
+    // Routine Editor Screen
     if (editingRoutine) {
       const lib = getLib();
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
+          <div class="p-4 rounded-2xl bg-zinc-900 border border-sky-500/30 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-brand-400 flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-sky-400 flex items-center gap-1.5">
                 <i class="ph-bold ph-pencil-simple"></i> แก้ไขตารางเวท
               </span>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="PanHoonWorkout.closeRoutineEditor()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 text-xs">ยกเลิก</button>
-                <button type="button" onclick="PanHoonWorkout.saveEditedRoutine()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-zinc-950 text-xs font-semibold">บันทึกตาราง</button>
+                <button type="button" onclick="PanHoonWorkout.saveEditedRoutine()" class="px-3 py-1.5 rounded-lg bg-sky-500 text-zinc-950 text-xs font-semibold">บันทึกตาราง</button>
               </div>
             </div>
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">ชื่อตารางเวท</label>
-              <input type="text" value="${editingRoutine.name.replace(/"/g, '&quot;')}" oninput="PanHoonWorkout.updateEditingRoutineName(this.value)" class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white font-medium outline-none focus:border-brand-500">
+              <input type="text" value="${escHtml(editingRoutine.name)}" oninput="PanHoonWorkout.updateEditingRoutineName(this.value)" class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white font-medium outline-none focus:border-sky-500">
             </div>
           </div>
 
@@ -645,28 +1024,27 @@
             ${editingRoutine.exercises.length === 0
               ? '<div class="p-5 rounded-2xl bg-zinc-900 border border-dashed border-zinc-800 text-center text-xs text-slate-500">ยังไม่มีท่าในตาราง กด "+ เพิ่มท่าจากโมเดล" ด้านล่างได้เลย</div>'
               : editingRoutine.exercises.map((ex, idx) => {
-                  const fullEx = getAllExercises().find((e) => e.id === ex.id) || ex;
-                  const cue = typeof lib.getCueForExercise === 'function' ? lib.getCueForExercise(fullEx) : '';
+                  const fullEx = resolveFullExercise(ex) || ex;
                   const showCue = !!expandedCueIds['rt_' + ex.id];
                   return `
                     <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2">
                       <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                          <div class="text-xs font-semibold text-white truncate">${idx + 1}. ${ex.name}</div>
-                          <div class="text-[10px] text-slate-400">${fullEx.th || ''}</div>
+                          <div class="text-xs font-semibold text-white truncate">${idx + 1}. ${escHtml(ex.name)}</div>
+                          <div class="text-[10px] text-slate-400">${escHtml(fullEx.th || '')}</div>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${ex.id}')" title="วิธีเล่นที่ถูกต้อง" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-brand-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-7 h-7 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('rt_${escHtml(ex.id)}')" title="วิธีเล่นที่ถูกต้อง" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 hover:text-sky-400 text-xs flex items-center justify-center"><i class="ph-bold ph-info"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-up"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.moveRoutineEx(${idx}, 1)" ${idx === editingRoutine.exercises.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-400 disabled:opacity-30 text-xs flex items-center justify-center"><i class="ph-bold ph-arrow-down"></i></button>
+                          <button type="button" onclick="PanHoonWorkout.removeRoutineEx(${idx})" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 text-xs flex items-center justify-center"><i class="ph-bold ph-trash"></i></button>
                         </div>
                       </div>
                       <div class="flex items-center justify-between text-[11px] pt-1 border-t border-zinc-800/60">
                         <span class="text-slate-400">จำนวนเซตเริ่มต้น</span>
                         <div class="flex items-center gap-2">
                           <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, -1)" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center font-bold">-</button>
-                          <span class="font-semibold text-white w-12 text-center">${ex.defaultSets || 3} เซต</span>
+                          <span class="font-semibold text-white w-12 text-center tabular-nums">${ex.defaultSets || 3} เซต</span>
                           <button type="button" onclick="PanHoonWorkout.adjustRoutineExSets(${idx}, 1)" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 flex items-center justify-center font-bold">+</button>
                         </div>
                       </div>
@@ -677,7 +1055,7 @@
             }
           </div>
 
-          <button type="button" onclick="PanHoonWorkout.openPicker('routine')" class="w-full py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-brand-400 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <button type="button" onclick="PanHoonWorkout.openPicker('routine')" class="w-full py-3 rounded-2xl bg-zinc-900 border border-sky-500/30 text-sky-400 text-xs font-semibold flex items-center justify-center gap-1.5">
             <i class="ph-bold ph-plus-circle text-base"></i> เพิ่มท่าจากโมเดลกล้ามเนื้อ
           </button>
         </div>
@@ -687,39 +1065,65 @@
 
     if (active) {
       const restSec = getDefaultRestSec();
+      let liveTotalSets = 0;
+      let liveDoneSets = 0;
+      let liveVolume = 0;
+      (active.exercises || []).forEach((ex) => {
+        const mode = getTrackingModeFor(ex);
+        (ex.sets || []).forEach((s) => {
+          liveTotalSets += 1;
+          if (s.done) {
+            liveDoneSets += 1;
+            if (mode === 'weight_reps' || (mode === 'bodyweight_reps' && Number(s.kg) > 0)) {
+              liveVolume += (Number(s.kg) || 0) * (Number(s.reps) || 0);
+            }
+          }
+        });
+      });
+      const pctDone = liveTotalSets > 0 ? Math.round((liveDoneSets / liveTotalSets) * 100) : 0;
+
       container.innerHTML = `
         <div class="space-y-4">
           <!-- Active Workout Header -->
-          <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
+          <div class="p-4 rounded-2xl bg-zinc-900 border border-sky-500/35 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <input type="text" value="${active.name.replace(/"/g, '&quot;')}" oninput="PanHoonWorkout.updateActiveName(this.value)" class="flex-1 min-w-0 bg-transparent text-base font-semibold text-white outline-none border-b border-transparent focus:border-brand-500">
-              <span id="activeWorkoutElapsed" class="px-2.5 py-1 rounded-lg bg-brand-500/15 text-brand-400 text-xs font-mono font-semibold">${formatDuration((Date.now() - active.startedAt) / 1000)}</span>
+              <input type="text" value="${escHtml(active.name)}" oninput="PanHoonWorkout.updateActiveName(this.value)" class="flex-1 min-w-0 bg-transparent text-base font-semibold text-white outline-none border-b border-transparent focus:border-sky-500">
+              <span id="activeWorkoutElapsed" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-mono font-semibold tabular-nums">${formatDuration((Date.now() - active.startedAt) / 1000)}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] tabular-nums">
+                <span class="text-slate-400">ความคืบหน้า <span class="text-white font-semibold">${liveDoneSets}/${liveTotalSets}</span> เซต</span>
+                <span class="text-sky-400 font-semibold">Volume ${Math.round(liveVolume).toLocaleString()} kg</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                <div class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width:${pctDone}%"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 flex-wrap">
               <div class="flex items-center gap-1.5">
-                <span>พักระหว่างเซต:</span>
+                <span>พัก:</span>
                 ${[60, 90, 120].map((s) => `
-                  <button type="button" onclick="PanHoonWorkout.setDefaultRest(${s})" class="px-2 py-0.5 rounded-md ${restSec === s ? 'bg-brand-500 text-zinc-950 font-semibold' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">${s}s</button>
+                  <button type="button" onclick="PanHoonWorkout.setDefaultRest(${s})" class="px-2 py-1 rounded-md tabular-nums ${restSec === s ? 'bg-sky-500 text-zinc-950 font-semibold' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">${s}s</button>
                 `).join('')}
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="PanHoonWorkout.cancelWorkout()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-rose-400 font-medium">ยกเลิก</button>
-                <button type="button" onclick="PanHoonWorkout.finishWorkout()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-zinc-950 font-semibold">จบการฝึก</button>
+                <button type="button" onclick="PanHoonWorkout.finishWorkout()" class="px-3 py-1.5 rounded-lg bg-sky-500 text-zinc-950 font-semibold">จบการฝึก</button>
               </div>
             </div>
           </div>
 
           <!-- Rest Timer Bar -->
-          <div id="workoutRestBar" class="${restEndAt ? '' : 'hidden'} p-3 rounded-2xl bg-brand-500/15 border border-brand-500/40 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-brand-400">
+          <div id="workoutRestBar" class="${restEndAt ? '' : 'hidden'} p-3 rounded-2xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sky-400">
               <i class="ph-bold ph-timer text-lg"></i>
               <span class="text-xs font-medium">เวลาพัก</span>
-              <span id="workoutRestText" class="text-base font-mono font-semibold">01:30</span>
+              <span id="workoutRestText" class="text-base font-mono font-semibold tabular-nums">01:30</span>
             </div>
             <div class="flex items-center gap-1.5 text-[11px]">
               <button type="button" onclick="PanHoonWorkout.adjustRest(-15)" class="px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300">-15s</button>
               <button type="button" onclick="PanHoonWorkout.adjustRest(15)" class="px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300">+15s</button>
-              <button type="button" onclick="PanHoonWorkout.stopRest()" class="px-2.5 py-1 rounded-lg bg-brand-500 text-zinc-950 font-semibold">ข้าม</button>
+              <button type="button" onclick="PanHoonWorkout.stopRest()" class="px-2.5 py-1 rounded-lg bg-sky-500 text-zinc-950 font-semibold">ข้าม</button>
             </div>
           </div>
 
@@ -728,43 +1132,86 @@
             ${active.exercises.length === 0
               ? '<div class="p-6 rounded-2xl bg-zinc-900 border border-dashed border-zinc-800 text-center text-xs text-slate-400">ยังไม่มีท่าออกกำลังกาย กด "+ เพิ่มท่า" ด้านล่างได้เลย</div>'
               : active.exercises.map((ex, exIdx) => {
+                  const fullEx = resolveFullExercise(ex) || ex;
+                  const mode = getTrackingMode(fullEx);
+                  const isBarbell = fullEx.eq === 'Barbell';
                   const prev = getPreviousSets(ex.id);
+                  const note = getExerciseNote(ex.id);
+                  const showNote = !!expandedNoteIds[ex.id] || !!note;
+                  const firstKg = Number(ex.sets?.[0]?.kg) || 0;
+
+                  const col3Label = mode === 'cardio_min' ? 'กม.' : (mode === 'bodyweight_reps' ? '+kg' : 'kg');
+                  const col4Label = mode === 'duration_sec' ? 'วินาที' : (mode === 'cardio_min' ? 'นาที' : 'ครั้ง');
+                  let workingNum = 0;
+
                   return `
                     <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5">
-                      <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                          ${(() => { const im = getLib().getExerciseImages?.(ex); return im ? `<button type="button" onclick="PanHoonWorkout.toggleCue('ac_${ex.id}')" class="w-9 h-9 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 flex-shrink-0"><img src="${im.start}" alt="" loading="lazy" class="w-full h-full object-cover"></button>` : ''; })()}
-                          <div class="text-sm font-semibold text-brand-400 truncate">${ex.name}</div>
+                      <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            ${(() => { const im = getLib().getExerciseImages?.(fullEx); return im ? `<button type="button" onclick="PanHoonWorkout.toggleCue('ac_${escHtml(ex.id)}')" class="w-10 h-10 rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex-shrink-0"><img src="${im.start}" alt="" loading="lazy" class="w-full h-full object-cover"></button>` : ''; })()}
+                            <div class="min-w-0">
+                              <div class="text-sm font-semibold text-sky-400 leading-snug">${escHtml(ex.name)}</div>
+                              ${mode !== 'weight_reps' ? `<div class="text-[11px] text-slate-400">${mode === 'duration_sec' ? 'จับเวลาเป็นวินาที' : (mode === 'cardio_min' ? 'คาร์ดิโอ (กม. / นาที)' : 'บอดี้เวท (+kg ถ่วงเสริมได้)')}</div>` : (fullEx.th ? `<div class="text-[11px] text-slate-400 truncate">${escHtml(fullEx.th)}</div>` : '')}
+                            </div>
+                          </div>
+                          <button type="button" onclick="PanHoonWorkout.removeExercise(${exIdx})" title="ลบท่า" aria-label="ลบท่า" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-500 hover:text-rose-400 text-sm flex items-center justify-center flex-shrink-0"><i class="ph-bold ph-trash"></i></button>
                         </div>
-                        <div class="flex items-center gap-1 flex-shrink-0">
-                          <button type="button" onclick="PanHoonWorkout.toggleCue('ac_${ex.id}')" title="ดูท่าสาธิตและวิธีเล่น" class="p-1.5 text-slate-400 hover:text-brand-400 text-sm"><i class="ph-bold ph-play-circle"></i></button>
-                          <button type="button" onclick="PanHoonWorkout.removeExercise(${exIdx})" class="p-1.5 text-slate-500 hover:text-rose-400 text-sm"><i class="ph-bold ph-trash"></i></button>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          ${isBarbell ? `<button type="button" onclick="PanHoonWorkout.openPlateCalc(${exIdx}, 0, ${firstKg})" class="h-7 px-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-sky-400 hover:border-sky-500/40 inline-flex items-center gap-1 active:scale-95 transition"><i class="ph-bold ph-disc text-sky-400"></i><span>แผ่นเหล็ก</span></button>` : ''}
+                          <button type="button" onclick="PanHoonWorkout.openSwapPicker(${exIdx})" class="h-7 px-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-medium text-slate-300 hover:text-sky-400 hover:border-sky-500/40 inline-flex items-center gap-1 active:scale-95 transition"><i class="ph-bold ph-arrows-left-right text-sky-400"></i><span>สลับท่า</span></button>
+                          <button type="button" onclick="PanHoonWorkout.toggleNote('${escHtml(ex.id)}')" class="h-7 px-2.5 rounded-lg bg-zinc-950 border ${showNote ? 'text-sky-400 border-sky-500/45' : 'text-slate-300 border-zinc-800'} text-[11px] font-medium inline-flex items-center gap-1 active:scale-95 transition"><i class="ph-bold ph-note-pencil"></i><span>โน้ต</span></button>
+                          <button type="button" onclick="PanHoonWorkout.toggleCue('ac_${escHtml(ex.id)}')" class="h-7 px-2.5 rounded-lg bg-zinc-950 border ${expandedCueIds['ac_' + ex.id] ? 'text-sky-400 border-sky-500/45' : 'text-slate-300 border-zinc-800'} text-[11px] font-medium inline-flex items-center gap-1 active:scale-95 transition"><i class="ph-bold ph-play-circle"></i><span>สาธิต</span></button>
                         </div>
                       </div>
-                      ${expandedCueIds['ac_' + ex.id] ? getLib().renderExerciseDemoBox(getAllExercises().find(e => e.id === ex.id) || ex) : ''}
+
+                      ${showNote ? `
+                        <input type="text" value="${escHtml(note)}" onchange="PanHoonWorkout.setExerciseNote('${escHtml(ex.id)}', this.value)" placeholder="โน้ตจำเครื่อง เช่น เบาะรูที่ 3 · จับกว้าง..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-sky-500">
+                      ` : ''}
+
+                      ${expandedCueIds['ac_' + ex.id] && typeof getLib().renderExerciseDemoBox === 'function' ? getLib().renderExerciseDemoBox(fullEx) : ''}
+
                       <div class="grid grid-cols-12 gap-1.5 text-[10px] text-slate-500 text-center font-medium px-1">
-                        <div class="col-span-1">เซต</div>
-                        <div class="col-span-3">รอบก่อน</div>
-                        <div class="col-span-3">kg</div>
-                        <div class="col-span-3">ครั้ง</div>
+                        <div class="col-span-2">เซต</div>
+                        <div class="col-span-2">ก่อน</div>
+                        ${mode === 'duration_sec'
+                          ? `<div class="col-span-6">${col4Label}</div>`
+                          : `<div class="col-span-3">${col3Label}</div><div class="col-span-3">${col4Label}</div>`
+                        }
                         <div class="col-span-2">จบ</div>
                       </div>
+
                       <div class="space-y-1.5">
                         ${ex.sets.map((s, sIdx) => {
+                          const sType = s.type || 'normal';
+                          if (sType !== 'warmup') workingNum += 1;
+                          const badgeTxt = formatSetBadge(sType, workingNum);
                           const p = prev[sIdx];
-                          const prevTxt = p ? `${p.kg}×${p.reps}` : '-';
+                          const prevTxt = formatPrevText(p, mode);
                           return `
-                            <div class="grid grid-cols-12 gap-1.5 items-center text-xs p-1 rounded-xl ${s.done ? 'bg-brand-500/10' : ''}">
-                              <div class="col-span-1 text-center font-semibold text-slate-400">${sIdx + 1}</div>
-                              <div class="col-span-3 text-center text-[11px] text-slate-500">${prevTxt}</div>
-                              <div class="col-span-3">
-                                <input type="number" step="0.5" inputmode="decimal" value="${s.kg}" placeholder="0" onchange="PanHoonWorkout.updateSetField(${exIdx},${sIdx},'kg',this.value)" class="w-full py-1.5 px-1 rounded-lg bg-zinc-950 border border-zinc-800 text-center text-white text-xs outline-none focus:border-brand-500">
+                            <div class="grid grid-cols-12 gap-1.5 items-center text-xs p-1 rounded-xl ${s.done ? 'bg-sky-500/10' : ''}">
+                              <div class="col-span-2 flex justify-center">
+                                <button type="button" onclick="PanHoonWorkout.cycleSetTypeAt(${exIdx},${sIdx})" title="${setTypeTitle(sType)}" class="w-9 h-9 rounded-lg font-bold text-xs tabular-nums flex items-center justify-center active:scale-95 transition ${setBadgeClass(sType)}">${badgeTxt}</button>
                               </div>
-                              <div class="col-span-3">
-                                <input type="number" inputmode="numeric" value="${s.reps}" placeholder="0" onchange="PanHoonWorkout.updateSetField(${exIdx},${sIdx},'reps',this.value)" class="w-full py-1.5 px-1 rounded-lg bg-zinc-950 border border-zinc-800 text-center text-white text-xs outline-none focus:border-brand-500">
+                              <div class="col-span-2 flex justify-center">
+                                ${p
+                                  ? `<button type="button" onclick="PanHoonWorkout.applyPreviousSet(${exIdx},${sIdx})" title="แตะเพื่อกรอกค่าจากรอบก่อน" class="w-full h-9 px-1 rounded-lg bg-zinc-950/70 border border-zinc-800/80 text-[10px] text-slate-300 hover:text-sky-400 hover:border-sky-500/40 tabular-nums truncate active:scale-95 transition">${prevTxt}</button>`
+                                  : `<span class="text-[11px] text-slate-600">-</span>`
+                                }
                               </div>
-                              <div class="col-span-2 flex items-center justify-center gap-1">
-                                <button type="button" onclick="PanHoonWorkout.toggleSetDone(${exIdx},${sIdx})" class="w-8 h-8 rounded-lg flex items-center justify-center ${s.done ? 'bg-brand-500 text-zinc-950' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">
+                              ${mode === 'duration_sec'
+                                ? `<div class="col-span-6">
+                                    <input type="number" inputmode="numeric" value="${s.reps}" placeholder="วินาที" onchange="PanHoonWorkout.updateSetField(${exIdx},${sIdx},'reps',this.value)" class="w-full h-9 px-2 rounded-lg bg-zinc-950 border border-zinc-800 text-center text-white text-xs tabular-nums outline-none focus:border-sky-500">
+                                  </div>`
+                                : `<div class="col-span-3">
+                                    <input type="number" step="0.5" inputmode="decimal" value="${s.kg}" placeholder="${mode === 'bodyweight_reps' ? '0' : '0'}" onchange="PanHoonWorkout.updateSetField(${exIdx},${sIdx},'kg',this.value)" class="w-full h-9 px-1 rounded-lg bg-zinc-950 border border-zinc-800 text-center text-white text-xs tabular-nums outline-none focus:border-sky-500">
+                                  </div>
+                                  <div class="col-span-3">
+                                    <input type="number" inputmode="numeric" value="${s.reps}" placeholder="0" onchange="PanHoonWorkout.updateSetField(${exIdx},${sIdx},'reps',this.value)" class="w-full h-9 px-1 rounded-lg bg-zinc-950 border border-zinc-800 text-center text-white text-xs tabular-nums outline-none focus:border-sky-500">
+                                  </div>`
+                              }
+                              <div class="col-span-2 flex items-center justify-center">
+                                <button type="button" onclick="PanHoonWorkout.toggleSetDone(${exIdx},${sIdx})" aria-label="จบเซตที่ ${sIdx + 1}" class="w-9 h-9 rounded-lg flex items-center justify-center active:scale-95 transition ${s.done ? 'bg-sky-500 text-zinc-950' : 'bg-zinc-950 border border-zinc-800 text-slate-400'}">
                                   <i class="ph-bold ph-check"></i>
                                 </button>
                               </div>
@@ -772,10 +1219,14 @@
                           `;
                         }).join('')}
                       </div>
-                      <div class="flex items-center justify-between pt-1">
-                        <button type="button" onclick="PanHoonWorkout.addSet(${exIdx})" class="text-[11px] font-medium text-brand-400 flex items-center gap-1">
-                          <i class="ph-bold ph-plus"></i> เพิ่มเซต
-                        </button>
+
+                      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                        <div class="flex items-center gap-3">
+                          <button type="button" onclick="PanHoonWorkout.addSet(${exIdx})" class="text-[11px] font-semibold text-sky-400 flex items-center gap-1">
+                            <i class="ph-bold ph-plus"></i> เพิ่มเซต
+                          </button>
+                          ${prev.length > 0 ? `<button type="button" onclick="PanHoonWorkout.applyAllPreviousSets(${exIdx})" class="text-[11px] font-medium text-slate-300 hover:text-sky-400 flex items-center gap-1"><i class="ph-bold ph-clock-counter-clockwise"></i> กรอกรอบก่อน</button>` : ''}
+                        </div>
                         ${ex.sets.length > 1 ? `<button type="button" onclick="PanHoonWorkout.removeSet(${exIdx},${ex.sets.length - 1})" class="text-[11px] text-slate-500 hover:text-rose-400">ลบเซตสุดท้าย</button>` : ''}
                       </div>
                     </div>
@@ -784,7 +1235,7 @@
             }
           </div>
 
-          <button type="button" onclick="PanHoonWorkout.openPicker('active')" class="w-full py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-brand-400 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <button type="button" onclick="PanHoonWorkout.openPicker('active')" class="w-full py-3 rounded-2xl bg-zinc-900 border border-sky-500/30 text-sky-400 text-xs font-semibold flex items-center justify-center gap-1.5">
             <i class="ph-bold ph-plus-circle text-base"></i> เพิ่มท่าออกกำลังกาย
           </button>
         </div>
@@ -800,7 +1251,7 @@
       return;
     }
 
-    // Idle Workout Hub: Summary + Routines + History
+    // Idle Workout Hub: Summary + Routines + History (Electric Sky/Cobalt theme)
     const workouts = loadWorkouts();
     const routines = loadRoutines();
     const weekAgo = new Date();
@@ -810,7 +1261,6 @@
     const weekVolume = weekWorkouts.reduce((s, w) => s + (Number(w.totalVolume) || 0), 0);
     const weekBurn = weekWorkouts.reduce((s, w) => s + (Number(w.estBurnKcal) || 0), 0);
 
-    // Weekly Muscle Distribution Heatmap (สไตล์ Hevy)
     const muscleSetCounts = {};
     let maxMuscleSets = 0;
     weekWorkouts.forEach((w) => {
@@ -838,39 +1288,44 @@
 
     container.innerHTML = `
       <div class="space-y-5">
-        <!-- Weekly Workout Summary + Hevy-Style Muscle Heatmap -->
-        <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
+        <!-- Weekly Workout Summary + Muscle Heatmap -->
+        <div class="p-4 rounded-2xl bg-zinc-900 border border-sky-500/30 space-y-3">
           <div class="flex items-center justify-between">
             <div class="text-xs font-semibold text-white flex items-center gap-1.5">
-              <i class="ph-bold ph-barbell text-brand-400 text-base"></i> สรุปเวท 7 วันล่าสุด
+              <i class="ph-bold ph-barbell text-sky-400 text-base"></i> สรุปเวท 7 วันล่าสุด
             </div>
-            <span class="text-[11px] text-brand-400 font-medium">${weekWorkouts.length} ครั้ง</span>
+            <span class="text-[11px] text-sky-400 font-medium tabular-nums">${weekWorkouts.length} ครั้ง</span>
           </div>
           ${weeklyMapHtml}
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
               <div class="text-[10px] text-slate-400">จำนวนครั้ง</div>
-              <div class="text-sm font-semibold text-white mt-0.5">${weekWorkouts.length} วัน</div>
+              <div class="text-sm font-semibold text-white mt-0.5 tabular-nums">${weekWorkouts.length} วัน</div>
             </div>
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
               <div class="text-[10px] text-slate-400">น้ำหนักยกรวม</div>
-              <div class="text-sm font-semibold text-brand-400 mt-0.5">${weekVolume.toLocaleString()} kg</div>
+              <div class="text-sm font-semibold text-sky-400 mt-0.5 tabular-nums">${weekVolume.toLocaleString()} kg</div>
             </div>
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
               <div class="text-[10px] text-slate-400">เบิร์นโดยประมาณ</div>
-              <div class="text-sm font-semibold text-amber-400 mt-0.5">~${weekBurn} kcal</div>
+              <div class="text-sm font-semibold text-amber-400 mt-0.5 tabular-nums">~${weekBurn} kcal</div>
             </div>
           </div>
-          <button type="button" onclick="PanHoonWorkout.startWorkout()" class="w-full py-3 rounded-xl bg-brand-500 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5">
-            <i class="ph-bold ph-play-fill"></i> เริ่มเล่นเวทแบบอิสระ
-          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="PanHoonWorkout.startWorkout()" class="flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <i class="ph-bold ph-play-fill"></i> เริ่มเล่นเวทแบบอิสระ
+            </button>
+            <button type="button" onclick="PanHoonWorkout.openPlateCalc(-1, -1, 60)" title="คำนวณแผ่นเหล็กบาร์เบล" aria-label="คำนวณแผ่นเหล็กบาร์เบล" class="px-3.5 py-3 rounded-xl bg-zinc-950 border border-sky-500/35 text-sky-400 text-xs font-semibold flex items-center justify-center gap-1 active:scale-[0.98] transition whitespace-nowrap">
+              <i class="ph-bold ph-disc text-base"></i><span>แผ่นเหล็ก</span>
+            </button>
+          </div>
         </div>
 
         <!-- My Routines -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
             <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ตารางเวทของคุณ</div>
-            <button type="button" onclick="PanHoonWorkout.openRoutineEditor()" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-brand-400 flex items-center gap-1">
+            <button type="button" onclick="PanHoonWorkout.openRoutineEditor()" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-sky-500/30 text-[11px] font-medium text-sky-400 flex items-center gap-1">
               <i class="ph-bold ph-plus"></i> สร้างตารางใหม่
             </button>
           </div>
@@ -878,16 +1333,16 @@
             ${routines.map((rt) => `
               <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="text-xs font-semibold text-white truncate">${rt.name}</div>
+                  <div class="text-xs font-semibold text-white truncate">${escHtml(rt.name)}</div>
                   <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <button type="button" onclick="PanHoonWorkout.openRoutineEditor('${rt.id}')" title="แก้ไขท่าในตาราง" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-brand-400 text-[11px] font-medium flex items-center gap-1">
+                    <button type="button" onclick="PanHoonWorkout.openRoutineEditor('${escHtml(rt.id)}')" title="แก้ไขท่าในตาราง" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-slate-300 hover:text-sky-400 text-[11px] font-medium flex items-center gap-1">
                       <i class="ph-bold ph-pencil-simple"></i> แก้ไข
                     </button>
-                    <button type="button" onclick="PanHoonWorkout.startWorkout('${rt.id}')" class="px-3 py-1.5 rounded-lg bg-brand-500 text-zinc-950 text-[11px] font-semibold">เริ่มเล่น</button>
-                    <button type="button" onclick="PanHoonWorkout.deleteRoutine('${rt.id}')" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                    <button type="button" onclick="PanHoonWorkout.startWorkout('${escHtml(rt.id)}')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-zinc-950 text-[11px] font-semibold">เริ่มเล่น</button>
+                    <button type="button" onclick="PanHoonWorkout.deleteRoutine('${escHtml(rt.id)}')" aria-label="ลบตาราง" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
                   </div>
                 </div>
-                <div class="text-[11px] text-slate-400 truncate">${(rt.exercises || []).map((e) => e.name).join(' · ')}</div>
+                <div class="text-[11px] text-slate-400 truncate">${(rt.exercises || []).map((e) => escHtml(e.name)).join(' · ')}</div>
               </div>
             `).join('')}
           </div>
@@ -904,20 +1359,33 @@
                     <div class="flex items-start justify-between gap-2">
                       <div>
                         <div class="text-xs font-semibold text-white flex items-center gap-1.5">
-                          <span>${w.name}</span>
+                          <span>${escHtml(w.name)}</span>
                           ${w.prCount > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px]">PR ×${w.prCount}</span>` : ''}
                         </div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">${w.date} · ${Math.round((w.durationSec || 0) / 60)} นาที · ${w.totalSets || 0} เซต · ${(w.totalVolume || 0).toLocaleString()} kg</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${escHtml(w.date)} · ${Math.round((w.durationSec || 0) / 60)} นาที · ${w.totalSets || 0} เซต · ${(w.totalVolume || 0).toLocaleString()} kg</div>
                       </div>
                       <div class="flex items-center gap-1">
-                        <button type="button" onclick="PanHoonWorkout.saveAsRoutine('${w.id}')" title="เซฟเป็นตารางไว้ใช้ซ้ำ" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-brand-400 text-xs"><i class="ph-bold ph-bookmark-simple"></i></button>
-                        <button type="button" onclick="PanHoonWorkout.deleteWorkout('${w.id}')" title="ลบ" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
+                        <button type="button" onclick="PanHoonWorkout.saveAsRoutine('${escHtml(w.id)}')" title="เซฟเป็นตารางไว้ใช้ซ้ำ" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-sky-400 text-xs"><i class="ph-bold ph-bookmark-simple"></i></button>
+                        <button type="button" onclick="PanHoonWorkout.deleteWorkout('${escHtml(w.id)}')" title="ลบ" class="p-1.5 rounded-lg bg-zinc-950 text-slate-400 hover:text-rose-400 text-xs"><i class="ph-bold ph-trash"></i></button>
                       </div>
                     </div>
                     <div class="text-[11px] text-slate-400 space-y-0.5">
                       ${(w.exercises || []).map((ex) => {
-                        const maxSet = (ex.sets || []).reduce((best, s) => (Number(s.kg) || 0) > (Number(best.kg) || 0) ? s : best, { kg: 0, reps: 0 });
-                        return `<div>• ${ex.name} (${(ex.sets || []).length} เซต · สูงสุด ${maxSet.kg}kg×${maxSet.reps})${ex.isPR ? ' <span class="text-amber-400 font-medium">PR</span>' : ''}</div>`;
+                        const mode = ex.mode || getTrackingModeFor(ex);
+                        const sets = ex.sets || [];
+                        if (mode === 'duration_sec') {
+                          const maxSec = sets.reduce((m, s) => Math.max(m, Number(s.reps) || 0), 0);
+                          return `<div>• ${escHtml(ex.name)} (${sets.length} เซต · สูงสุด ${maxSec} วิ)</div>`;
+                        }
+                        if (mode === 'cardio_min') {
+                          const minSum = sets.reduce((m, s) => m + (Number(s.reps) || 0), 0);
+                          return `<div>• ${escHtml(ex.name)} (${minSum} นาที)</div>`;
+                        }
+                        const maxSet = sets.reduce((best, s) => (Number(s.kg) || 0) > (Number(best.kg) || 0) ? s : best, { kg: 0, reps: 0 });
+                        const detail = mode === 'bodyweight_reps' && Number(maxSet.kg) === 0
+                          ? `สูงสุด ${maxSet.reps} ครั้ง`
+                          : `สูงสุด ${maxSet.kg}kg×${maxSet.reps}`;
+                        return `<div>• ${escHtml(ex.name)} (${sets.length} เซต · ${detail})${ex.isPR ? ' <span class="text-amber-400 font-medium">PR</span>' : ''}</div>`;
                       }).join('')}
                     </div>
                   </div>
@@ -933,6 +1401,12 @@
     KEY_WORKOUTS,
     KEY_ROUTINES,
     KEY_CUSTOM_EX,
+    KEY_EX_NOTES,
+    SET_TYPE_ORDER,
+    getTrackingMode,
+    cycleSetType,
+    formatSetBadge,
+    calcBarbellPlates,
     calcEpley1RM,
     renderWorkoutView,
     startWorkout,
@@ -941,6 +1415,9 @@
     removeSet,
     removeExercise,
     updateSetField,
+    cycleSetTypeAt,
+    applyPreviousSet,
+    applyAllPreviousSets,
     toggleSetDone,
     cancelWorkout,
     finishWorkout,
@@ -953,14 +1430,23 @@
     removeRoutineEx,
     saveEditedRoutine,
     toggleCue,
+    toggleNote,
+    setExerciseNote,
     deleteWorkout,
     deleteRoutine,
     openPicker: openExercisePicker,
+    openSwapPicker,
     closePicker: closeExercisePicker,
     setPickerMuscle,
     renderPicker: renderExercisePicker,
     pickExercise,
     addCustomExercise,
+    openPlateCalc,
+    closePlateCalc,
+    setPlateCalcTarget,
+    adjustPlateCalcTarget,
+    setPlateCalcBar,
+    applyPlateCalcToSet,
     setDefaultRest: (s) => { setDefaultRestSec(s); renderWorkoutView(); },
     adjustRest: adjustRestTimer,
     stopRest: stopRestTimer
