@@ -559,7 +559,7 @@
 
   // รายการท่าที่เรนเดอร์ไฟล์ 3D Anatomical MP4 (Blender + Z-Anatomy) ไว้ใน /demos/<id>.mp4 แล้ว
   const READY_3D_VIDEOS = {
-    bicep_curl_db: '/demos/bicep_curl_db.mp4'
+    bicep_curl_db: '/demos/bicep_curl_db.mp4?v=2'
   };
 
   function toggleVideoPause(uid) {
